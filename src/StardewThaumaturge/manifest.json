@@ -1,10 +1,13 @@
 {
   "Name": "Stardew Thaumaturge",
   "Author": "afterian",
-  "Version": "0.0.1",
-  "Description": "Work in progress.",
+  "Version": "0.1.0",
+  "Description": "See wellsprings, scan the world and learn magic. A Thaumcraft-inspired mod, early in development.",
   "UniqueID": "afterian.StardewThaumaturge",
   "EntryDll": "StardewThaumaturge.dll",
   "MinimumApiVersion": "4.5.2",
-  "UpdateKeys": []
+  "UpdateKeys": [],
+  "Dependencies": [
+    { "UniqueID": "spacechase0.GenericModConfigMenu", "IsRequired": false }
+  ]
 }

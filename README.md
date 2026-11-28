@@ -1,6 +1,6 @@
 # Stardew Thaumaturge
 
-A Stardew Valley SMAPI mod by afterian: find hidden wellsprings, fill your wand, study, and build Junimo golems to help on the farm. Work in progress: features are not built yet.
+A Stardew Valley SMAPI mod by afterian: find hidden wellsprings, fill your wand, study, and build Junimo golems to help on the farm. Early in development: the lens, wellsprings, scanning and the Almanac work; the wand is next.
 
 - [Handoff](docs/HANDOFF.md): status, decisions, next steps. **Start here.**
 - [Design plan](docs/design-plan.md): the design.
@@ -22,7 +22,7 @@ Needs Stardew Valley 1.6+, SMAPI 4.5.2+ and the .NET 8 SDK (same as the other mo
 dotnet build src/StardewThaumaturge/StardewThaumaturge.csproj
 ```
 
-ModBuildConfig copies the built mod into the game's `Mods` folder. Start the game through SMAPI and type `thaumaturge` in the SMAPI console to check it loaded.
+ModBuildConfig copies the built mod into the game's `Mods` folder. Start the game through SMAPI and type `thaumaturge` in the SMAPI console to check it loaded. `deploy\selftest.bat` runs the in-game play-test.
 
 ## Steam Decks
 

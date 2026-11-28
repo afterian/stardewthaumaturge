@@ -1,6 +1,6 @@
 # Stardew Thaumaturge - Handoff
 
-Date: 2026-11-28. Status: **scaffold built; design v4 (three rounds of user feedback); no features built; the user is reviewing the plan.** A hello-world SMAPI mod (`src/StardewThaumaturge/`) that loads, logs its version and adds a `thaumaturge` console command; a game-independent `StardewThaumaturge.Core` library; xUnit tests and CI.
+Date: 2026-11-28. Status: **M0 and M1 (Sight) built and passing the in-game play-test; M2 (the wand) is next.** The user approved building on 2026-11-28.
 
 ## Read these, in order
 
@@ -11,13 +11,24 @@ Date: 2026-11-28. Status: **scaffold built; design v4 (three rounds of user feed
 5. `docs/art-asset-list.md`: sprites by milestone.
 6. `docs/decisions.md`: confirmed decisions and open questions.
 
+## Build and test
+
+- `dotnet test tests/StardewThaumaturge.Tests` runs without the game.
+- `deploy\selftest.bat` builds, starts the game with only this mod, loads the latest save (never saved), plays every scenario and writes screenshots to `%LOCALAPPDATA%\StardewThaumaturge\selftestesults`. Close the game first; check no other mod's test is running.
+- By hand: `docs/testing/m1-sight.md`.
+
+## Code map
+
+- `src/StardewThaumaturge.Core`: wellspring spawning, scan log and mini game, Almanac contents, art catalogue.
+- `src/StardewThaumaturge`: `Content/` (items, letter, textures), `Wellsprings/` (saved in the farm's modData), `Scanning/`, `UI/AlmanacMenu`, `Testing/SelfTest`. Player progress lives in the player's modData.
+
 ## Open items
 
-- [ ] **Art:** an art team is working from `docs/art-asset-list.md` (style: `docs/art-direction-v02.md`, their notes in `docs/art-production-handoff.md`). Their files in `artwork/`, `tools/` and their docs are not committed: leave them to the art pass unless the user asks. Engineer answers: `docs/art-answers-01.md`.
-- [ ] **Proposals:** the user to check design plan section 13.
-- [ ] **First in-game load:** on a Steam Deck (or the PC), check SMAPI lists Stardew Thaumaturge.
+- [ ] **The user to try M1** and say how wellsprings and the scanning game feel.
+- [ ] **Not done in M1:** Lost Pages, Mine wellsprings, Woods and Railroad spawns (gated areas), farmhand play (untested).
+- [ ] **Art not committed:** `artwork/review`, `artwork/source`, `tools/` and the art team's docs are still local. Only `artwork/exports` is committed.
+- [ ] **Art still to come for later milestones:** the held candidates (see `docs/art-answers-01.md`).
 
 ## Next steps
 
-1. Wait for the art style and the first art batches. No placeholder art.
-2. Once art arrives and the user says go, build M0 then each milestone as its batch lands.
+1. M2: Twig Wand, draining, respawn elsewhere, essence meter, buying the wand chapter, crystal rocks.

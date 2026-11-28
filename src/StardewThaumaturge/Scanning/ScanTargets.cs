@@ -1,0 +1,129 @@
+using Microsoft.Xna.Framework;
+using StardewModdingAPI;
+using StardewThaumaturge.Core;
+using StardewThaumaturge.Wellsprings;
+using StardewValley;
+using StardewValley.Characters;
+using StardewValley.Monsters;
+using StardewValley.TerrainFeatures;
+using SObject = StardewValley.Object;
+
+namespace StardewThaumaturge.Scanning;
+
+/// <summary>Something under the scanner: what it is called, how it is remembered, and where it is drawn.</summary>
+internal sealed record ScanTarget(string Key, string Name, ScanGroup Group, Rectangle Bounds)
+{
+    public Vector2 Centre => new(Bounds.Center.X, Bounds.Center.Y);
+}
+
+/// <summary>Works out what is at a world position. The first match wins: wellsprings, creatures, then things.</summary>
+internal sealed class ScanTargets
+{
+    private readonly ITranslationHelper text;
+    private readonly WellspringService wellsprings;
+
+    public ScanTargets(ITranslationHelper text, WellspringService wellsprings)
+    {
+        this.text = text;
+        this.wellsprings = wellsprings;
+    }
+
+    private string T(string key) => text.Get(key);
+
+    public ScanTarget? At(GameLocation location, Vector2 world)
+    {
+        var tile = new Vector2((int)Math.Floor(world.X / 64), (int)Math.Floor(world.Y / 64));
+        var tileRect = new Rectangle((int)tile.X * 64, (int)tile.Y * 64, 64, 64);
+        var pixel = new Point((int)world.X, (int)world.Y);
+
+        foreach (var w in wellsprings.In(location))
+        {
+            var c = WellspringRenderer.WorldCentre(w);
+            if (Vector2.Distance(c, world) <= 56)
+                return new ScanTarget($"Wellspring:{w.Type}", T("wellspring." + w.Type), ScanGroup.Wonder,
+                    new Rectangle((int)c.X - 48, (int)c.Y - 48, 96, 96));
+        }
+
+        foreach (var c in location.characters)
+        {
+            var box = c.GetBoundingBox();
+            box = new Rectangle(box.X, box.Y - 64, box.Width, box.Height + 64);
+            if (!box.Contains(pixel) || c.IsInvisible)
+                continue;
+            string kind = c is Monster ? "Monster" : c is Pet ? "Pet" : "NPC";
+            string id = c is Pet pet ? pet.petType.Value : c.Name;
+            return new ScanTarget($"{kind}:{id}", c.displayName, ScanGroup.Creature, box);
+        }
+
+        foreach (var animal in location.animals.Values)
+        {
+            var box = animal.GetBoundingBox();
+            box = new Rectangle(box.X, box.Y - 48, box.Width, box.Height + 48);
+            if (box.Contains(pixel))
+                return new ScanTarget($"Animal:{animal.type.Value}", animal.displayType, ScanGroup.Creature, box);
+        }
+
+        // A tall object (machine, sprinkler) also covers the tile above its own.
+        foreach (var at in new[] { tile, tile + new Vector2(0, 1) })
+        {
+            if (location.objects.TryGetValue(at, out SObject obj) && (at == tile || obj.bigCraftable.Value))
+            {
+                var bounds = new Rectangle((int)at.X * 64, (int)at.Y * 64 - (obj.bigCraftable.Value ? 64 : 0), 64, obj.bigCraftable.Value ? 128 : 64);
+                var group = obj.bigCraftable.Value || obj.Category == SObject.GemCategory || obj.Category == SObject.FishCategory || obj.Type == "Arch"
+                    ? ScanGroup.Valley : ScanGroup.Everyday;
+                return new ScanTarget(obj.QualifiedItemId, obj.DisplayName, group, bounds);
+            }
+        }
+
+        foreach (var furniture in location.furniture)
+        {
+            if (furniture.boundingBox.Value.Contains(pixel))
+                return new ScanTarget(furniture.QualifiedItemId, furniture.DisplayName, ScanGroup.Everyday, furniture.boundingBox.Value);
+        }
+
+        var building = location.getBuildingAt(tile);
+        if (building != null)
+        {
+            var bounds = new Rectangle(building.tileX.Value * 64, building.tileY.Value * 64, building.tilesWide.Value * 64, building.tilesHigh.Value * 64);
+            return new ScanTarget($"Building:{building.buildingType.Value}", building.buildingType.Value, ScanGroup.Valley, bounds);
+        }
+
+        foreach (var clump in location.resourceClumps)
+        {
+            if (clump.getBoundingBox().Contains(pixel))
+                return new ScanTarget($"Clump:{clump.parentSheetIndex.Value}", T("scan.clump"), ScanGroup.Valley, clump.getBoundingBox());
+        }
+
+        if (location.terrainFeatures.TryGetValue(tile, out TerrainFeature feature))
+        {
+            switch (feature)
+            {
+                case Tree tree:
+                    return new ScanTarget($"Tree:{tree.treeType.Value}", T("scan.tree"), ScanGroup.Valley, tileRect);
+                case FruitTree fruit:
+                    return new ScanTarget($"FruitTree:{fruit.treeId.Value}", T("scan.fruit-tree"), ScanGroup.Valley, tileRect);
+                case HoeDirt dirt when dirt.crop?.indexOfHarvest.Value is { Length: > 0 } harvest:
+                    return new ScanTarget($"Crop:{harvest}", ItemRegistry.GetDataOrErrorItem("(O)" + harvest).DisplayName, ScanGroup.Everyday, tileRect);
+                case HoeDirt:
+                    return new ScanTarget("Ground:Tilled", T("scan.tilled"), ScanGroup.Everyday, tileRect);
+                case Grass:
+                    return new ScanTarget("Ground:Grass", T("scan.grass"), ScanGroup.Everyday, tileRect);
+                case Flooring floor:
+                    return new ScanTarget($"Floor:{floor.whichFloor.Value}", T("scan.floor"), ScanGroup.Everyday, tileRect);
+            }
+        }
+
+        // Trees stand taller than their tile.
+        for (int up = 1; up <= 3; up++)
+        {
+            var below = tile + new Vector2(0, up);
+            if (location.terrainFeatures.TryGetValue(below, out var tall) && tall is Tree t && t.growthStage.Value >= 5)
+                return new ScanTarget($"Tree:{t.treeType.Value}", T("scan.tree"), ScanGroup.Valley, new Rectangle((int)below.X * 64, (int)below.Y * 64, 64, 64));
+        }
+
+        if (location.isWaterTile((int)tile.X, (int)tile.Y))
+            return new ScanTarget($"Water:{location.Name}", T("scan.water"), ScanGroup.Everyday, tileRect);
+
+        return null;
+    }
+}
