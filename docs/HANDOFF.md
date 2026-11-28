@@ -13,10 +13,11 @@ Date: 2026-11-28. Status: **scaffold built; design v4 (three rounds of user feed
 
 ## Open items
 
+- [ ] **Art direction:** the user takes the art brief (`docs/art-asset-list.md`) to an art director for the style.
 - [ ] **Proposals:** the user to check design plan section 13.
 - [ ] **First in-game load:** on a Steam Deck (or the PC), check SMAPI lists Stardew Thaumaturge.
 
 ## Next steps
 
-1. Build M0 (foundations and spikes S2, S3) from the implementation plan, once the user says to start.
-2. Art for M1 to M4 can be made alongside.
+1. Wait for the art style and the first art batches. No placeholder art.
+2. Once art arrives and the user says go, build M0 then each milestone as its batch lands.

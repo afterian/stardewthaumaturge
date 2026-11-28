@@ -10,4 +10,4 @@ Start every session by reading `docs/HANDOFF.md`. It holds the status, decisions
 - **Testing:** game-independent logic lives in `src/StardewThaumaturge.Core` (no game references; a test enforces it) with xUnit tests in `tests/`: `dotnet test tests/StardewThaumaturge.Tests`. The SMAPI mod itself can only be built on the PC, where the game is installed.
 - **Deploy:** the mod pack loader lives in afterian/stardewmodmaster (`deploy/mods.json`, entry `StardewThaumaturge`). Every commit pushed to `main` is built by the PC watcher and installed on the Steam Decks, so keep `main` loadable. Check the `pc-build` tick or cross: `gh api repos/afterian/stardewthaumaturge/commits/<sha>/status`.
 - **This repo is public:** never commit secrets, game files or game assets.
-- **Art:** placeholders until PNGs appear in `artwork/exports/`; the build copies them to `assets/sprites/`.
+- **Art:** no placeholder art (user, 2026-11-28). `docs/art-asset-list.md` is the art director's brief; build a feature only once its real PNGs are in `artwork/exports/` (the build copies them to `assets/sprites/`).

@@ -6,7 +6,7 @@ Written 2026-11-28 from [design-plan.md](design-plan.md). The design plan says *
 
 - **Data first.** Research entries, recipes, essence values, golem bodies and cores are data tables in Core, not code. Most of the depth is then adding rows plus a test.
 - **Core first.** Rules that don't need the game live in `StardewThaumaturge.Core` with xUnit tests.
-- **Placeholders.** Every sprite loads through one `TextureRegistry` that draws a placeholder of the right size until the export exists.
+- **No placeholder art.** Nothing is drawn with stand-ins. A milestone is built once its art batch from [art-asset-list.md](art-asset-list.md) is in `artwork/exports/`; a test checks each file's size and frame count.
 - **Every feature is play tested** by a scenario in an in-game self-test, enforced by a `PlayTestCoverage` test.
 
 ## 2. Layout
@@ -68,7 +68,7 @@ SaveModel { SchemaVersion;
 
 | M | Core | Game side | Play tests |
 | --- | --- | --- | --- |
-| M0 | AssetCatalog, SaveModel, GateEvaluator, test helpers | Ids, TextureRegistry, settings menu, test mode, self-test runner (start from Mod Master's), spikes S2 and S3 | `boot`, `save-reload` |
+| M0 | AssetCatalog, SaveModel, GateEvaluator, test helpers | Ids, TextureRegistry (loads the real exports), settings menu, test mode, self-test runner (start from Mod Master's), spikes S2 and S3 | `boot`, `save-reload` |
 | M1 | SpawnDirector, ScanLog, ScanMinigame | Wizard mail, Lens, wellspring drawing, scan cursor and game, Almanac chapter 1 and collection | `first-letter`, `scan-minigame`, `see-wellsprings` |
 | M2 | DrainRules, HungryRules, CostCalculator, ResearchTree | Twig Wand, charge HUD, draining, respawn, buying entries, crystal rocks | `drain-respawn`, `spread-season`, `hungry-eats`, `overflow`, `research` |
 | M3 | DistillTable, cauldron recipes, wild tree spawn rules | Cauldron, Distiller, Essence Jars, materials, Elderwood (planted and wild), Cinder Flower, Hungry Chest | `cauldron-recipes`, `distil-to-jar`, `grow-trees`, `wild-trees` |

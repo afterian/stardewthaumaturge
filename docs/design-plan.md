@@ -225,7 +225,7 @@ The guidebook and the research tree in one, like the Tinkerer's Journal: chapter
 
 | M | Name | Done when |
 | --- | --- | --- |
-| M0 | Foundations | Core rules, placeholder art, test mode and self-test run on PC and Decks |
+| M0 | Foundations | Core rules, test mode and self-test run on PC and Decks |
 | M1 | Sight | Lens shows wellsprings; scanning game gives Insight; Almanac chapter 1 |
 | M2 | Wand | Draining a wellspring dry makes a new one appear elsewhere; spread stays even over a season |
 | M3 | Cauldron and Garden | First recipes, Distiller and jars work; magic trees grow, planted and wild |
@@ -235,11 +235,13 @@ The guidebook and the research tree in one, like the Tinkerer's Journal: chapter
 | M7 | Deep magic | Murk and the spa; mirrors and the Self-Stirring Cauldron |
 | M8 | The Beyond and release | Boss beaten; two Decks pass online co-op; Nexus page |
 
+**Art comes first.** The next step is the art brief: an art director defines the style and the art is made. There is no placeholder art, so each milestone is built once its art batch has arrived.
+
 **First pass: M0 to M4.** Art: [art-asset-list.md](art-asset-list.md). Build details: [implementation-plan.md](implementation-plan.md).
 
 ## 13. Decisions and proposals
 
-**Said by the user (2026-11-28):** own Stardew-style names; scanning is a mini game with a build-style scanner cursor; warp and taint tiny, maybe visual, washed off at the spa, gentle spread in the house; golems are exo-suits Junimos drive, in the first pass; no blood magic; new trees and plants; simplify to be more Stardew; wellsprings do not refill but respawn randomly, evenly spread; Hungry ones eat things; go deeper; magic trees also spawn wild in forests, rarer; the Imbuing Altar is an active ritual with items placed on pedestals, one layout, indoors or out, fed by essence jars and distilled ingredients, steadied by decor and plants in range with no symmetry rule; jars that hold essence and wellsprings should look beautiful.
+**Said by the user (2026-11-28):** own Stardew-style names; scanning is a mini game with a build-style scanner cursor; warp and taint tiny, maybe visual, washed off at the spa, gentle spread in the house; golems are exo-suits Junimos drive, in the first pass; no blood magic; new trees and plants; simplify to be more Stardew; wellsprings do not refill but respawn randomly, evenly spread; Hungry ones eat things; go deeper; magic trees also spawn wild in forests, rarer; the Imbuing Altar is an active ritual with items placed on pedestals, one layout, indoors or out, fed by essence jars and distilled ingredients, steadied by decor and plants in range with no symmetry rule; jars that hold essence and wellsprings should look beautiful; no placeholder art, the next step is an art list for an art director, and building waits for real art.
 
 **Claude's proposals, please check:**
 
