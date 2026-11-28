@@ -1,0 +1,499 @@
+{
+  "revision": "V03 trees + V04 lanterns",
+  "ground_contact_pixel": [
+    24,
+    94
+  ],
+  "parts_xywh": {
+    "mature": [
+      0,
+      0,
+      48,
+      96
+    ],
+    "stump": [
+      0,
+      96,
+      16,
+      32
+    ],
+    "young": [
+      16,
+      96,
+      16,
+      32
+    ],
+    "debris": [
+      32,
+      96,
+      16,
+      16
+    ],
+    "seed": [
+      0,
+      128,
+      16,
+      32
+    ],
+    "sprout": [
+      16,
+      128,
+      16,
+      32
+    ],
+    "sapling": [
+      32,
+      128,
+      16,
+      32
+    ]
+  },
+  "trees": {
+    "tree-elderwood-spring": {
+      "base": {
+        "file": "tree-elderwood-spring.png",
+        "size": [
+          48,
+          160
+        ],
+        "sha256": "3a3bf32c831b28166ca6eabf174c7c79e690145a66b7afa3c1584d07f70af45a"
+      },
+      "overlay_offset": [
+        0,
+        0
+      ],
+      "ornament": {
+        "file": "tree-elderwood-spring-ornament.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "e63b55a551334b02af2bafc089834e866c55af8b9f005373fac43566f1e7d50f",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            13,
+            42
+          ],
+          [
+            37,
+            42
+          ],
+          [
+            11,
+            57
+          ]
+        ]
+      },
+      "emission": {
+        "file": "tree-elderwood-spring-emission.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "1fae925c67472745a658fb38054e50f72923021ee440769d27be17192d42be8b",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            13,
+            42
+          ],
+          [
+            37,
+            42
+          ],
+          [
+            11,
+            57
+          ]
+        ]
+      }
+    },
+    "tree-elderwood-summer": {
+      "base": {
+        "file": "tree-elderwood-summer.png",
+        "size": [
+          48,
+          160
+        ],
+        "sha256": "bcaf8bf1e263f469fed388421501b1baae2e83d2b7b60744782c0dd38fa8cb4f"
+      },
+      "overlay_offset": [
+        0,
+        0
+      ],
+      "ornament": {
+        "file": "tree-elderwood-summer-ornament.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "11489fadc108bab5711c61eb0d3f3d61cc5c90c9151879563b957ef3c443f14c",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            12,
+            43
+          ],
+          [
+            38,
+            43
+          ],
+          [
+            11,
+            57
+          ]
+        ]
+      },
+      "emission": {
+        "file": "tree-elderwood-summer-emission.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "c8a861db2ec8a7bb9d9c7d9cb16ca34cdddb028690108ec33a447b0edb9bfa14",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            12,
+            43
+          ],
+          [
+            38,
+            43
+          ],
+          [
+            11,
+            57
+          ]
+        ]
+      }
+    },
+    "tree-elderwood-fall": {
+      "base": {
+        "file": "tree-elderwood-fall.png",
+        "size": [
+          48,
+          160
+        ],
+        "sha256": "faaf15c0ffa72058c9f21a31a9d0b1c74c3d0119f0f838523b7fc3891256aabd"
+      },
+      "overlay_offset": [
+        0,
+        0
+      ],
+      "ornament": {
+        "file": "tree-elderwood-fall-ornament.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "5dcea2dfde97ce92efd93b579d185be753a266ccac51240e111f93b0803f5e20",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            12,
+            43
+          ],
+          [
+            38,
+            43
+          ],
+          [
+            11,
+            57
+          ]
+        ]
+      },
+      "emission": {
+        "file": "tree-elderwood-fall-emission.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "c8a861db2ec8a7bb9d9c7d9cb16ca34cdddb028690108ec33a447b0edb9bfa14",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            12,
+            43
+          ],
+          [
+            38,
+            43
+          ],
+          [
+            11,
+            57
+          ]
+        ]
+      }
+    },
+    "tree-elderwood-winter": {
+      "base": {
+        "file": "tree-elderwood-winter.png",
+        "size": [
+          48,
+          160
+        ],
+        "sha256": "7c37e2401950aebb23cc7df8eba157c98eb5eba7c730e3f8b8d94b8f207ee284"
+      },
+      "overlay_offset": [
+        0,
+        0
+      ],
+      "ornament": {
+        "file": "tree-elderwood-winter-ornament.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "c1442e630de78c50250cc14d79d0aecc826d6c7f44a746f52086dc68f96cfc10",
+        "intentionally_blank": true,
+        "anchor_xy": []
+      },
+      "emission": {
+        "file": "tree-elderwood-winter-emission.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "c1442e630de78c50250cc14d79d0aecc826d6c7f44a746f52086dc68f96cfc10",
+        "intentionally_blank": true,
+        "anchor_xy": []
+      }
+    },
+    "tree-moonwood-spring": {
+      "base": {
+        "file": "tree-moonwood-spring.png",
+        "size": [
+          48,
+          160
+        ],
+        "sha256": "3871ae10837c35937e7b35806ddaf892c936af910cd1d2d153550d136d2982fe"
+      },
+      "overlay_offset": [
+        0,
+        0
+      ],
+      "ornament": {
+        "file": "tree-moonwood-spring-ornament.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "1560415c95634f63031ef4d6d4ee6dd066ebb4496ce87f82f4eeda83a6837fc2",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            8,
+            47
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            35,
+            8
+          ]
+        ]
+      },
+      "emission": {
+        "file": "tree-moonwood-spring-emission.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "9e8dd71c60833d5366412cb0b2731122198d9c9c35b03cfa43e67bf5da1263f0",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            8,
+            47
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            35,
+            8
+          ]
+        ]
+      }
+    },
+    "tree-moonwood-summer": {
+      "base": {
+        "file": "tree-moonwood-summer.png",
+        "size": [
+          48,
+          160
+        ],
+        "sha256": "c2fbcda4ff196d63cde0f938c036dcc5dbd2ab2e31f08b896e7afa9753ca4766"
+      },
+      "overlay_offset": [
+        0,
+        0
+      ],
+      "ornament": {
+        "file": "tree-moonwood-summer-ornament.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "6635a7065e9e3c9d6c4411b8c2a5270a987a44cb9073d84b0eac4c32abbad563",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            8,
+            47
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            35,
+            8
+          ]
+        ]
+      },
+      "emission": {
+        "file": "tree-moonwood-summer-emission.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "9e8dd71c60833d5366412cb0b2731122198d9c9c35b03cfa43e67bf5da1263f0",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            8,
+            47
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            35,
+            8
+          ]
+        ]
+      }
+    },
+    "tree-moonwood-fall": {
+      "base": {
+        "file": "tree-moonwood-fall.png",
+        "size": [
+          48,
+          160
+        ],
+        "sha256": "81abc572deeb5ce27603e368d3deecd444244cc4a2fb45ba29cd3a78fd48e747"
+      },
+      "overlay_offset": [
+        0,
+        0
+      ],
+      "ornament": {
+        "file": "tree-moonwood-fall-ornament.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "bbfe3eea8a78f614105bff7ceb3b84f62e53a4b10baca22001144095c60cac38",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            8,
+            47
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            35,
+            8
+          ]
+        ]
+      },
+      "emission": {
+        "file": "tree-moonwood-fall-emission.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "9e8dd71c60833d5366412cb0b2731122198d9c9c35b03cfa43e67bf5da1263f0",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            8,
+            47
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            35,
+            8
+          ]
+        ]
+      }
+    },
+    "tree-moonwood-winter": {
+      "base": {
+        "file": "tree-moonwood-winter.png",
+        "size": [
+          48,
+          160
+        ],
+        "sha256": "2120b268b16d9f59a9cba79c74214173b991873367a664e59960e8a6bc97ea1d"
+      },
+      "overlay_offset": [
+        0,
+        0
+      ],
+      "ornament": {
+        "file": "tree-moonwood-winter-ornament.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "bcbd2408494e773586a235d5e3ee309760916ec076adc35a0ee74aeee0b5e491",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            43,
+            28
+          ],
+          [
+            35,
+            8
+          ]
+        ]
+      },
+      "emission": {
+        "file": "tree-moonwood-winter-emission.png",
+        "size": [
+          48,
+          96
+        ],
+        "sha256": "506d2db8a3a9be4546e8efaa634939fa5b5cc20eb45277858b86141d26303ca4",
+        "intentionally_blank": false,
+        "anchor_xy": [
+          [
+            43,
+            28
+          ],
+          [
+            35,
+            8
+          ]
+        ]
+      }
+    }
+  }
+}

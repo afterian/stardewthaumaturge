@@ -1,0 +1,226 @@
+{
+  "cauldron.png": {
+    "cell": [
+      16,
+      32
+    ],
+    "states": [
+      "empty",
+      "simmer-1",
+      "simmer-2",
+      "ready"
+    ],
+    "size": [
+      64,
+      32
+    ]
+  },
+  "distiller.png": {
+    "cell": [
+      16,
+      32
+    ],
+    "states": [
+      "idle",
+      "working-1",
+      "working-2",
+      "working-3"
+    ],
+    "size": [
+      64,
+      32
+    ]
+  },
+  "hungry-chest.png": {
+    "cell": [
+      16,
+      32
+    ],
+    "states": [
+      "closed",
+      "open",
+      "chomp"
+    ],
+    "size": [
+      48,
+      32
+    ]
+  },
+  "arcane-workbench.png": {
+    "cell": [
+      16,
+      32
+    ],
+    "states": [
+      "idle",
+      "working"
+    ],
+    "size": [
+      32,
+      32
+    ]
+  },
+  "charging-pedestal.png": {
+    "cell": [
+      16,
+      32
+    ],
+    "states": [
+      "empty",
+      "charging-1",
+      "charging-2"
+    ],
+    "size": [
+      48,
+      32
+    ]
+  },
+  "arcane-lamp.png": {
+    "cell": [
+      16,
+      32
+    ],
+    "states": [
+      "unlit",
+      "lit"
+    ],
+    "size": [
+      32,
+      32
+    ]
+  },
+  "imbuing-altar.png": {
+    "cell": [
+      32,
+      32
+    ],
+    "states": [
+      "idle",
+      "ready",
+      "active-1",
+      "active-2",
+      "collapsed"
+    ],
+    "size": [
+      160,
+      32
+    ]
+  },
+  "imbuing-pedestal.png": {
+    "cell": [
+      16,
+      32
+    ],
+    "states": [
+      "idle",
+      "holding",
+      "active"
+    ],
+    "size": [
+      48,
+      32
+    ]
+  },
+  "garden-lamps.png": {
+    "cell": [
+      16,
+      32
+    ],
+    "states": [
+      "growth",
+      "fertility"
+    ],
+    "size": [
+      32,
+      32
+    ]
+  },
+  "twin-mirrors.png": {
+    "cell": [
+      16,
+      32
+    ],
+    "states": [
+      "idle",
+      "active"
+    ],
+    "size": [
+      32,
+      32
+    ]
+  },
+  "self-stirring-cauldron.png": {
+    "cell": [
+      16,
+      32
+    ],
+    "states": [
+      "idle",
+      "stirring-1",
+      "stirring-2",
+      "stirring-3"
+    ],
+    "size": [
+      64,
+      32
+    ]
+  },
+  "ritual-effects.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "states": [
+      "stream-1",
+      "stream-2",
+      "stream-3",
+      "stream-4",
+      "stream-5",
+      "stream-6",
+      "lift-1",
+      "lift-2",
+      "lift-3",
+      "lift-4",
+      "mote-1",
+      "mote-2",
+      "mote-3",
+      "mote-4"
+    ],
+    "size": [
+      224,
+      16
+    ]
+  },
+  "ritual-mishaps.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "states": [
+      "murk-puff-1",
+      "murk-puff-2",
+      "murk-puff-3",
+      "murk-puff-4",
+      "dry-jar",
+      "fallen-item"
+    ],
+    "size": [
+      96,
+      16
+    ]
+  },
+  "stability-gauge.png": {
+    "cell": [
+      48,
+      8
+    ],
+    "states": [
+      "frame",
+      "fill"
+    ],
+    "size": [
+      96,
+      8
+    ]
+  }
+}

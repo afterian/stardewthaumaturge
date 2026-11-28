@@ -1,0 +1,148 @@
+{
+  "project": "Stardew Thaumaturge",
+  "basis": "approved Stillroom V02; hand-authored native cell masters",
+  "notes": [
+    "Strip horizontal with no gutter. Each individual 16\u00d732 frames uses anchor (8,31).",
+    "Jar draw order: back, tinted fill, front, lid, tag at (7,13).",
+    "Two frames at zero fill intentionally transparent.",
+    "Bell draw order: back, tinted swirl at (0,8), front, base/cap; capture cels are FX overlays."
+  ],
+  "assets": {
+    "essence-jar.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        48,
+        32
+      ],
+      "order": [
+        "back glass",
+        "front glass",
+        "lid and fittings"
+      ],
+      "sha256": "cd7798b8e5c590472303220706307cf470ab44fcb4551212bc54229199b88551"
+    },
+    "essence-jar-fill.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        256,
+        32
+      ],
+      "order": [
+        "fill 0/7, shimmer 0",
+        "fill 0/7, shimmer 1",
+        "fill 1/7, shimmer 0",
+        "fill 1/7, shimmer 1",
+        "fill 2/7, shimmer 0",
+        "fill 2/7, shimmer 1",
+        "fill 3/7, shimmer 0",
+        "fill 3/7, shimmer 1",
+        "fill 4/7, shimmer 0",
+        "fill 4/7, shimmer 1",
+        "fill 5/7, shimmer 0",
+        "fill 5/7, shimmer 1",
+        "fill 6/7, shimmer 0",
+        "fill 6/7, shimmer 1",
+        "fill 7/7, shimmer 0",
+        "fill 7/7, shimmer 1"
+      ],
+      "sha256": "700033310c56bc86afe71eb8113a4ce9e428bc211773c8d31ae954edcb7848b3"
+    },
+    "essence-tags.png": {
+      "cell": [
+        9,
+        9
+      ],
+      "strip": [
+        54,
+        9
+      ],
+      "order": [
+        "Air",
+        "Water",
+        "Fire",
+        "Earth",
+        "Light",
+        "Shadow"
+      ],
+      "sha256": "9e3eb2424d894e6750088b8c4b0f7bfe93782e079ff8cf6faf5d1d39579b3753"
+    },
+    "essence-icons.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        96,
+        16
+      ],
+      "order": [
+        "Air",
+        "Water",
+        "Fire",
+        "Earth",
+        "Light",
+        "Shadow"
+      ],
+      "sha256": "f5bd8e8e0a475c61984687cda1b3d5136f23612c10b8072efc570910325a860f"
+    },
+    "wellspring-jar.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        112,
+        32
+      ],
+      "order": [
+        "back glass",
+        "front glass",
+        "base and cap",
+        "capture contact",
+        "capture curl",
+        "capture condense",
+        "capture settle"
+      ],
+      "sha256": "923f2afa9fd2b41a5ef687cf71354c11c74b2477f90eeff9b76dc327bb715b6c"
+    },
+    "wellspring-jar-swirls.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        320,
+        16
+      ],
+      "order": [
+        "calm 0",
+        "calm 1",
+        "calm 2",
+        "calm 3",
+        "radiant 0",
+        "radiant 1",
+        "radiant 2",
+        "radiant 3",
+        "gloom 0",
+        "gloom 1",
+        "gloom 2",
+        "gloom 3",
+        "hungry 0",
+        "hungry 1",
+        "hungry 2",
+        "hungry 3",
+        "murky 0",
+        "murky 1",
+        "murky 2",
+        "murky 3"
+      ],
+      "sha256": "439612e5b8039bc825aa0f97483c556ba10a4c56b4013ad0eeb837f156259f04"
+    }
+  }
+}

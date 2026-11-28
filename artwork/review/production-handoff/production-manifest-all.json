@@ -1,0 +1,1217 @@
+{
+  "files": {
+    "seers-lens.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 1,
+      "group": "sight",
+      "sha256": "a7afbd566f88757600257eeef41314a0581d659d1e88779b7fd9a7301d424815",
+      "path": "artwork/review/production-sight/candidate/seers-lens.png",
+      "empty_cels": []
+    },
+    "almanac.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 2,
+      "group": "sight",
+      "sha256": "8533b8291a77d2a47f8030e8e5a7da6f059144088910b76a3eb8bbbea10ff8b7",
+      "path": "artwork/review/production-sight/candidate/almanac.png",
+      "empty_cels": []
+    },
+    "wellspring.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        256,
+        96
+      ],
+      "frames": 24,
+      "layout": "grid",
+      "row": 3,
+      "group": "sight",
+      "sha256": "65bfb375ac1996e71882e506dc17ebfca50745add912c12aaa6d19ced04f60d1",
+      "path": "artwork/review/production-sight/candidate/wellspring.png",
+      "empty_cels": []
+    },
+    "wellspring-types.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 4,
+      "group": "sight",
+      "sha256": "e9bf5dcb087099391b4d5fe2430cf95e76120fe23f7dc0302110b40998219ad0",
+      "path": "artwork/review/production-sight/candidate/wellspring-types.png",
+      "empty_cels": []
+    },
+    "wellspring-hungry.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        320,
+        32
+      ],
+      "frames": 10,
+      "layout": "horizontal",
+      "row": 5,
+      "group": "sight",
+      "sha256": "450a72e4f0dcb562d39f34f0addd6140933829cfa5abfadbdb8e9be490ebac6a",
+      "path": "artwork/review/production-sight/candidate/wellspring-hungry.png",
+      "empty_cels": []
+    },
+    "wellspring-pop.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        192,
+        32
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 6,
+      "group": "sight",
+      "sha256": "e0cd2b60aa369c9773a5a6e0bc4bd488ebdfb9223aa2b78438fcae6ce55d299a",
+      "path": "artwork/review/production-sight/candidate/wellspring-pop.png",
+      "empty_cels": []
+    },
+    "lost-page.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 8,
+      "group": "sight",
+      "sha256": "08f173a3b8e5113de35c0f29430e130327d6b0a6e0370e3dd5cee250cd2d746d",
+      "path": "artwork/review/production-sight/candidate/lost-page.png",
+      "empty_cels": []
+    },
+    "almanac-frame.png": {
+      "cell": [
+        48,
+        48
+      ],
+      "strip": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 9,
+      "group": "sight",
+      "sha256": "fb37a038fcd6be890cbccfc27713f5ce69a97ac740ecdf1ad11453ee32136b64",
+      "path": "artwork/review/production-sight/candidate/almanac-frame.png",
+      "empty_cels": []
+    },
+    "almanac-chapters.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        128,
+        16
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "row": 10,
+      "group": "sight",
+      "sha256": "5ff84ebbedb9e026158852786ccadf6af2c91049aafc110ff565e1c12813da80",
+      "path": "artwork/review/production-sight/candidate/almanac-chapters.png",
+      "empty_cels": []
+    },
+    "scan-cursor.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        64,
+        16
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 11,
+      "group": "sight",
+      "sha256": "ff3bcb520480cb72f9c097c93d74475b883ae025b8a03b0fa93d6e0e9d48bc79",
+      "path": "artwork/review/production-sight/candidate/scan-cursor.png",
+      "empty_cels": []
+    },
+    "scan-minigame.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        384,
+        32
+      ],
+      "frames": 12,
+      "layout": "horizontal",
+      "row": 12,
+      "group": "sight",
+      "sha256": "220d5150c4cdbe2b3b7220eaf6815c8c6437ff5dbb23e876ff3ab68aa51a8a81",
+      "path": "artwork/review/production-sight/candidate/scan-minigame.png",
+      "empty_cels": []
+    },
+    "scan-sparkle.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        96,
+        16
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 13,
+      "group": "sight",
+      "sha256": "d427acdd1191fb0ee4489a88af04d6d499e2d247391284e978ac17ca150c1e09",
+      "path": "artwork/review/production-sight/candidate/scan-sparkle.png",
+      "empty_cels": []
+    },
+    "witchlight.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        64,
+        16
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 24,
+      "group": "sight",
+      "sha256": "280c3ad7b8e6f05e4a6c6268e909cb429e667a58ef1f9c82da7bb190bc2bce8c",
+      "path": "artwork/review/production-sight/candidate/witchlight.png",
+      "empty_cels": []
+    },
+    "murk.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        128,
+        16
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "row": 70,
+      "group": "sight",
+      "sha256": "8cbb36409d0a32c7f460d96c6356a5cf2e5fcef7ee5a66b08ac3379aedbab535",
+      "path": "artwork/review/production-sight/candidate/murk.png",
+      "empty_cels": []
+    },
+    "essence-icons.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        96,
+        16
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 7,
+      "group": "glass",
+      "sha256": "f5bd8e8e0a475c61984687cda1b3d5136f23612c10b8072efc570910325a860f",
+      "path": "artwork/review/production-glass/candidate/essence-icons.png",
+      "empty_cels": []
+    },
+    "essence-jar.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        48,
+        32
+      ],
+      "frames": 3,
+      "layout": "horizontal",
+      "row": 21,
+      "group": "glass",
+      "sha256": "cd7798b8e5c590472303220706307cf470ab44fcb4551212bc54229199b88551",
+      "path": "artwork/review/production-glass/candidate/essence-jar.png",
+      "empty_cels": []
+    },
+    "essence-jar-fill.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        256,
+        32
+      ],
+      "frames": 16,
+      "layout": "horizontal",
+      "row": 22,
+      "group": "glass",
+      "sha256": "700033310c56bc86afe71eb8113a4ce9e428bc211773c8d31ae954edcb7848b3",
+      "path": "artwork/review/production-glass/candidate/essence-jar-fill.png",
+      "empty_cels": [
+        0,
+        1
+      ]
+    },
+    "essence-tags.png": {
+      "cell": [
+        9,
+        9
+      ],
+      "strip": [
+        54,
+        9
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 23,
+      "group": "glass",
+      "sha256": "9e3eb2424d894e6750088b8c4b0f7bfe93782e079ff8cf6faf5d1d39579b3753",
+      "path": "artwork/review/production-glass/candidate/essence-tags.png",
+      "empty_cels": []
+    },
+    "wellspring-jar.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        112,
+        32
+      ],
+      "frames": 7,
+      "layout": "horizontal",
+      "row": 59,
+      "group": "glass",
+      "sha256": "923f2afa9fd2b41a5ef687cf71354c11c74b2477f90eeff9b76dc327bb715b6c",
+      "path": "artwork/review/production-glass/candidate/wellspring-jar.png",
+      "empty_cels": []
+    },
+    "wellspring-jar-swirls.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        320,
+        16
+      ],
+      "frames": 20,
+      "layout": "horizontal",
+      "row": 60,
+      "group": "glass",
+      "sha256": "439612e5b8039bc825aa0f97483c556ba10a4c56b4013ad0eeb837f156259f04",
+      "path": "artwork/review/production-glass/candidate/wellspring-jar-swirls.png",
+      "empty_cels": []
+    },
+    "wands.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        64,
+        16
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 14,
+      "group": "focus",
+      "sha256": "b1948ec53c4d1061610573509345334da30739722e2e5fbcfa761d316314f283",
+      "path": "artwork/review/production-focus/wands.png",
+      "empty_cels": []
+    },
+    "essence-crystals.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        96,
+        16
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 15,
+      "group": "focus",
+      "sha256": "dd48181b05bde07b496097f01a5b55fbfe2a35e5a8c836f9f6bfcaac5ce8d067",
+      "path": "artwork/review/production-focus/essence-crystals.png",
+      "empty_cels": []
+    },
+    "crystal-rocks.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        192,
+        16
+      ],
+      "frames": 12,
+      "layout": "horizontal",
+      "row": 16,
+      "group": "focus",
+      "sha256": "b755f138820ffdd4c25ee311198688dcb0ffbd525ddf2129fe8039a26f4271ef",
+      "path": "artwork/review/production-focus/crystal-rocks.png",
+      "empty_cels": []
+    },
+    "essence-meter.png": {
+      "cell": [
+        8,
+        48
+      ],
+      "strip": [
+        16,
+        48
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 17,
+      "group": "focus",
+      "sha256": "63edbdcd996ec3d80f982bf8a7268339b2478bdbd4f4b41fa007e313fda04570",
+      "path": "artwork/review/production-focus/essence-meter.png",
+      "empty_cels": []
+    },
+    "drain-stream.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        96,
+        16
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 18,
+      "group": "focus",
+      "sha256": "d343fe79f409f9554e9e612afd4ee2fb5c049a60c58dfc495430d1627e16fed2",
+      "path": "artwork/review/production-focus/drain-stream.png",
+      "empty_cels": []
+    },
+    "foci.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        144,
+        16
+      ],
+      "frames": 9,
+      "layout": "horizontal",
+      "row": 44,
+      "group": "focus",
+      "sha256": "0a889768de5df247b1d992be3941b4ddae5aea0af2225d3167ca48afba16dcb6",
+      "path": "artwork/review/production-focus/foci.png",
+      "empty_cels": []
+    },
+    "focus-upgrades.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        64,
+        16
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 45,
+      "group": "focus",
+      "sha256": "e064e4347e4ffd6a218c6f4f7c84515904d4b6ac6c6e908ecad1d8389d3fd734",
+      "path": "artwork/review/production-focus/focus-upgrades.png",
+      "empty_cels": []
+    },
+    "focus-wheel.png": {
+      "cell": [
+        64,
+        64
+      ],
+      "strip": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 46,
+      "group": "focus",
+      "sha256": "58397b6e1e7af871af67d393584802b497eb6633d324c48475c927e842f4c0b2",
+      "path": "artwork/review/production-focus/focus-wheel.png",
+      "empty_cels": []
+    },
+    "focus-effects.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        64,
+        144
+      ],
+      "frames": 36,
+      "layout": "grid",
+      "row": 47,
+      "group": "focus",
+      "sha256": "0166e389dbc20ddf52c28124f1f54a510e547efef64f73b5b83007610324ecfb",
+      "path": "artwork/review/production-focus/focus-effects.png",
+      "empty_cels": []
+    },
+    "seers-spectacles.png": {
+      "cell": [
+        20,
+        20
+      ],
+      "strip": [
+        20,
+        80
+      ],
+      "frames": 4,
+      "layout": "vertical",
+      "row": 48,
+      "group": "focus",
+      "sha256": "7c20e604aa3fa8078c8fea08d4a37e8e32216f38cc068094e51eec173f483349",
+      "path": "artwork/review/production-focus/seers-spectacles.png",
+      "empty_cels": []
+    },
+    "wayfarer-boots.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 49,
+      "group": "focus",
+      "sha256": "611154a2186a2726b35dc584a8d8570354eb09d95fb49fa496bbb6dc16f11a13",
+      "path": "artwork/review/production-focus/wayfarer-boots.png",
+      "empty_cels": []
+    },
+    "essence-locket.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 50,
+      "group": "focus",
+      "sha256": "c7f05c207c2ce31a67989f60e9a66ceb86a9a975bff2a77800ac210dac4c17a8",
+      "path": "artwork/review/production-focus/essence-locket.png",
+      "empty_cels": []
+    },
+    "paving.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        32,
+        16
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 52,
+      "group": "focus",
+      "sha256": "9909f2813355a09eada369817deb1692086bf8c7bd0c3a7ed4d2df4eee55cbb7",
+      "path": "artwork/review/production-focus/paving.png",
+      "empty_cels": []
+    },
+    "empower-marks.png": {
+      "cell": [
+        9,
+        9
+      ],
+      "strip": [
+        45,
+        9
+      ],
+      "frames": 5,
+      "layout": "horizontal",
+      "row": 61,
+      "group": "focus",
+      "sha256": "36cb509758b055928748a866087e31149f7af7aba4a889db51338bec9eb75a0d",
+      "path": "artwork/review/production-focus/empower-marks.png",
+      "empty_cels": []
+    },
+    "ward-ring.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        48,
+        16
+      ],
+      "frames": 3,
+      "layout": "horizontal",
+      "row": 62,
+      "group": "focus",
+      "sha256": "90d5cbf109cd4b1cd9920a7b67021add7c306d3ec107d85ca31628ef0f410943",
+      "path": "artwork/review/production-focus/ward-ring.png",
+      "empty_cels": []
+    },
+    "cauldron.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        64,
+        32
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 19,
+      "group": "stillroom",
+      "sha256": "f91ef0bd2bac0fb9fb3d2c01ba42a92a81f16d27662a224347f4201561416170",
+      "path": "artwork/review/production-stillroom/native/cauldron.png",
+      "empty_cels": []
+    },
+    "distiller.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        64,
+        32
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 20,
+      "group": "stillroom",
+      "sha256": "c1020244625fe3ecb81b7b6bdc4a5b7326ccf016a12a39f6f22d440520fb0eb5",
+      "path": "artwork/review/production-stillroom/native/distiller.png",
+      "empty_cels": []
+    },
+    "hungry-chest.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        48,
+        32
+      ],
+      "frames": 3,
+      "layout": "horizontal",
+      "row": 34,
+      "group": "stillroom",
+      "sha256": "15ca5ad9fd8c5a6eb7e4fc546c584d87feebca214606e07c10f9e15a33cdd5b0",
+      "path": "artwork/review/production-stillroom/native/hungry-chest.png",
+      "empty_cels": []
+    },
+    "arcane-workbench.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 43,
+      "group": "stillroom",
+      "sha256": "2c09a23507acffecf37fb435f24174251dba68068b7e90bccd1957af87e57443",
+      "path": "artwork/review/production-stillroom/native/arcane-workbench.png",
+      "empty_cels": []
+    },
+    "charging-pedestal.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        48,
+        32
+      ],
+      "frames": 3,
+      "layout": "horizontal",
+      "row": 51,
+      "group": "stillroom",
+      "sha256": "3af5bdf48254aacd20cc20875ad7dce21115255cdce7b6cef284905bab0d6483",
+      "path": "artwork/review/production-stillroom/native/charging-pedestal.png",
+      "empty_cels": []
+    },
+    "arcane-lamp.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 53,
+      "group": "stillroom",
+      "sha256": "1695ebc9f67d778abd22793eb8f647abeb6e8d6c9423e7023c4881c9ff14c2b3",
+      "path": "artwork/review/production-stillroom/native/arcane-lamp.png",
+      "empty_cels": []
+    },
+    "imbuing-altar.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        160,
+        32
+      ],
+      "frames": 5,
+      "layout": "horizontal",
+      "row": 54,
+      "group": "stillroom",
+      "sha256": "ddeb657360c7e1254aaeb77be0c73a6c14bfbbe4fed5f083a9154188e3d790a5",
+      "path": "artwork/review/production-stillroom/native/imbuing-altar.png",
+      "empty_cels": []
+    },
+    "imbuing-pedestal.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        48,
+        32
+      ],
+      "frames": 3,
+      "layout": "horizontal",
+      "row": 55,
+      "group": "stillroom",
+      "sha256": "912f28e0c7e94fe6d9012abf60c6634f2a1613a0d4b18ebaf98ea13098cdec15",
+      "path": "artwork/review/production-stillroom/native/imbuing-pedestal.png",
+      "empty_cels": []
+    },
+    "ritual-effects.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        224,
+        16
+      ],
+      "frames": 14,
+      "layout": "horizontal",
+      "row": 56,
+      "group": "stillroom",
+      "sha256": "ae72c1ca97df5b244b01b2733d616b412f1f701b5ba778dc2204d25739ac309e",
+      "path": "artwork/review/production-stillroom/native/ritual-effects.png",
+      "empty_cels": []
+    },
+    "ritual-mishaps.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        96,
+        16
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 57,
+      "group": "stillroom",
+      "sha256": "b5cd71b47845b34dd820e7a98db89d925cbdd52890eb55a2b01f3d3263242be8",
+      "path": "artwork/review/production-stillroom/native/ritual-mishaps.png",
+      "empty_cels": []
+    },
+    "stability-gauge.png": {
+      "cell": [
+        48,
+        8
+      ],
+      "strip": [
+        96,
+        8
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 58,
+      "group": "stillroom",
+      "sha256": "5183441f72ee781635770803d94d235501ff1d933469a40acf67b47fdde90856",
+      "path": "artwork/review/production-stillroom/native/stability-gauge.png",
+      "empty_cels": []
+    },
+    "garden-lamps.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 63,
+      "group": "stillroom",
+      "sha256": "3889e681aaaf809bc8c8b59b676a0c1763d77572ed6b85ffd55209e037fe9dd3",
+      "path": "artwork/review/production-stillroom/native/garden-lamps.png",
+      "empty_cels": []
+    },
+    "twin-mirrors.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 68,
+      "group": "stillroom",
+      "sha256": "827a85690e456851f1244a3dc05a669e08696ed7ae49492211e78fd9334c98b3",
+      "path": "artwork/review/production-stillroom/native/twin-mirrors.png",
+      "empty_cels": []
+    },
+    "self-stirring-cauldron.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        64,
+        32
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 69,
+      "group": "stillroom",
+      "sha256": "17394680d006357eca295c54f4b528092caa44279885d3018ab70e3eae4944ed",
+      "path": "artwork/review/production-stillroom/native/self-stirring-cauldron.png",
+      "empty_cels": []
+    },
+    "bright-coal.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 25,
+      "group": "garden",
+      "sha256": "5d43d938cf39d59cd607de1e9f680a6806b33c298f6313a7b8cc67e5da1c908c",
+      "path": "artwork/review/production-garden/bright-coal.png",
+      "empty_cels": []
+    },
+    "arcane-alloy.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 26,
+      "group": "garden",
+      "sha256": "4ca9709749e0755037a6f26c7451e40cb62dfabf1f29b9f42660e2765303a41c",
+      "path": "artwork/review/production-garden/arcane-alloy.png",
+      "empty_cels": []
+    },
+    "woven-cloth.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 27,
+      "group": "garden",
+      "sha256": "78d20aaa68cd5ef3bde94d971500f6203b777f2589ddaceae809e05b625712ef",
+      "path": "artwork/review/production-garden/woven-cloth.png",
+      "empty_cels": []
+    },
+    "magic-plants.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        48,
+        16
+      ],
+      "frames": 3,
+      "layout": "horizontal",
+      "row": 28,
+      "group": "garden",
+      "sha256": "87cec34c627f11f31344a9ea8a8147eb7fbf923a97494cc9cc65a8766ae8a56a",
+      "path": "artwork/review/production-garden/magic-plants.png",
+      "empty_cels": []
+    },
+    "saplings.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        32,
+        16
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 30,
+      "group": "garden",
+      "sha256": "90feadd51a1b49d2524926b9d1460690cfe73df77f11280d2d4454b69ffc693c",
+      "path": "artwork/review/production-garden/saplings.png",
+      "empty_cels": []
+    },
+    "woods.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        32,
+        16
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 31,
+      "group": "garden",
+      "sha256": "c810c1c41e34bb910af8ad8605dec19d9461027dc3470d94eb94f6f92f2305b8",
+      "path": "artwork/review/production-garden/woods.png",
+      "empty_cels": []
+    },
+    "starmetal.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        32,
+        16
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 73,
+      "group": "garden",
+      "sha256": "57bc5f22bb68aa79e277ad01ee8703f8a65753723e6452867e2c152843da20e2",
+      "path": "artwork/review/production-garden/starmetal.png",
+      "empty_cels": []
+    },
+    "golem-straw.png": {
+      "cell": [
+        16,
+        24
+      ],
+      "strip": [
+        64,
+        96
+      ],
+      "frames": 16,
+      "layout": "grid",
+      "row": 35,
+      "group": "companions",
+      "sha256": "7ca4bb996344f2b5d7121eba4ddcdd8019c6d936d5de20668a1d34fe26870435",
+      "path": "artwork/review/production-companions/native/golem-straw.png",
+      "empty_cels": []
+    },
+    "golem-elderwood.png": {
+      "cell": [
+        16,
+        24
+      ],
+      "strip": [
+        64,
+        96
+      ],
+      "frames": 16,
+      "layout": "grid",
+      "row": 36,
+      "group": "companions",
+      "sha256": "df4d1c716c038584a92ee0cb2d4328a588c586cdac3b8604583483b6ea053b9c",
+      "path": "artwork/review/production-companions/native/golem-elderwood.png",
+      "empty_cels": []
+    },
+    "golem-stone.png": {
+      "cell": [
+        16,
+        24
+      ],
+      "strip": [
+        64,
+        96
+      ],
+      "frames": 16,
+      "layout": "grid",
+      "row": 37,
+      "group": "companions",
+      "sha256": "b1a4f67c6fb1dde7ce13c057a9a28999af9b376194ff6cae512e901e6f8b9daa",
+      "path": "artwork/review/production-companions/native/golem-stone.png",
+      "empty_cels": []
+    },
+    "golem-items.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        64,
+        16
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 39,
+      "group": "companions",
+      "sha256": "511ccf89f84782a10ff21229584fd051763ceaddc3ac5a97a9436fbd3282f2cd",
+      "path": "artwork/review/production-companions/native/golem-items.png",
+      "empty_cels": []
+    },
+    "job-hats.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        112,
+        16
+      ],
+      "frames": 7,
+      "layout": "horizontal",
+      "row": 40,
+      "group": "companions",
+      "sha256": "17f07875b0a7d147d0605cc86b0fc3b560d3b39140328591d3686b33f82091bb",
+      "path": "artwork/review/production-companions/native/job-hats.png",
+      "empty_cels": []
+    },
+    "golem-bell.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 41,
+      "group": "companions",
+      "sha256": "26f24fb25d165788d0863878eb732f3e85be038a71feaee019661e1e31b96866",
+      "path": "artwork/review/production-companions/native/golem-bell.png",
+      "empty_cels": []
+    },
+    "golem-markers.png": {
+      "cell": [
+        9,
+        9
+      ],
+      "strip": [
+        63,
+        9
+      ],
+      "frames": 7,
+      "layout": "horizontal",
+      "row": 42,
+      "group": "companions",
+      "sha256": "d0c5aa7fecf43e959b12173cac7c00632f8c4808c1d030bf9b79fb46b16467cb",
+      "path": "artwork/review/production-companions/native/golem-markers.png",
+      "empty_cels": []
+    },
+    "golem-iron.png": {
+      "cell": [
+        16,
+        24
+      ],
+      "strip": [
+        64,
+        96
+      ],
+      "frames": 16,
+      "layout": "grid",
+      "row": 64,
+      "group": "companions",
+      "sha256": "bc5bfae09f30ec00ae140c62e76619199b90d689b4edc390c8f1499f79568993",
+      "path": "artwork/review/production-companions/native/golem-iron.png",
+      "empty_cels": []
+    },
+    "job-hats-late.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        32,
+        16
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "row": 66,
+      "group": "companions",
+      "sha256": "353004c8b51e67424ee0c2d77a5e12dc0a6564e03056e77bd53c53b81c856d4b",
+      "path": "artwork/review/production-companions/native/job-hats-late.png",
+      "empty_cels": []
+    },
+    "golem-cosmetic-hats.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        64,
+        16
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 71,
+      "group": "companions",
+      "sha256": "62dc6ac024b323a62118dd9db7f4715566827dbd8cbcf37f5aae622dc706d19a",
+      "path": "artwork/review/production-companions/native/golem-cosmetic-hats.png",
+      "empty_cels": []
+    },
+    "mod-icon.png": {
+      "cell": [
+        64,
+        64
+      ],
+      "strip": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 76,
+      "group": "promo",
+      "sha256": "16a6520d8ca804fd35e940481ec42d59c2c2ae25023e26d9c61ca4405f19fef4",
+      "path": "artwork/review/production-promo/mod-icon.png",
+      "empty_cels": []
+    },
+    "nexus-banner.png": {
+      "cell": [
+        480,
+        120
+      ],
+      "strip": [
+        480,
+        120
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 77,
+      "group": "promo",
+      "sha256": "27a077744e976e4df65f59180864465adcd76124f867f3fd132b2a1a8649faec",
+      "path": "artwork/review/production-promo/nexus-banner.png",
+      "empty_cels": []
+    }
+  },
+  "not_promoted": [
+    [
+      "bean-crop.png",
+      "REVIEW ONLY",
+      "Bean crop runtime growth-phase and tinted-pod layout unspecified.",
+      0
+    ],
+    [
+      "tree-elderwood.png",
+      "REVIEW ONLY",
+      "Seasonal naming/frame-to-runtime map unspecified.",
+      0
+    ],
+    [
+      "tree-moonwood.png",
+      "REVIEW ONLY",
+      "Seasonal naming/frame-to-runtime map unspecified.",
+      0
+    ],
+    [
+      "golem-work.png",
+      "REVIEW ONLY",
+      "Work pose matrix is a proposal; runtime slot to pose mapping unspecified.",
+      1
+    ],
+    [
+      "golem-upgrades.png",
+      "REVIEW ONLY",
+      "Candidate upgrade art; runtime slot mapping still proposed.",
+      1
+    ],
+    [
+      "trotting-trunk.png",
+      "REVIEW ONLY",
+      "Candidate trunk locomotion; runtime facings and pivot need confirmation.",
+      1
+    ],
+    [
+      "hoarder.png",
+      "REVIEW ONLY",
+      "Candidate Hoarder locomotion; runtime actor contract needs confirmation.",
+      1
+    ],
+    [
+      "beyond-tiles.png",
+      "UNSPECIFIED",
+      "Beyond terrain and gate layout unspecified."
+    ],
+    [
+      "beyond-monsters.png",
+      "UNSPECIFIED",
+      "Beyond guardian/boss size, facings, and clips unspecified."
+    ]
+  ]
+}

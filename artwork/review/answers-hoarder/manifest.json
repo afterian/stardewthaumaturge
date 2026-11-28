@@ -1,0 +1,34 @@
+{
+  "rows": [
+    72,
+    79
+  ],
+  "review_only": true,
+  "anchor": [
+    7,
+    28
+  ],
+  "walk_preserved": true,
+  "portraits": [
+    "neutral",
+    "pleased"
+  ],
+  "assets": [
+    {
+      "file": "hoarder.png",
+      "size": [
+        64,
+        160
+      ],
+      "sha256": "fec4cd015d774d0fcd216a6b85511ca3a911c9066af44bed085b57fc666767b6"
+    },
+    {
+      "file": "hoarder-portrait.png",
+      "size": [
+        128,
+        64
+      ],
+      "sha256": "d00906782682204a678e763b9ca6f7fa5a5aca45f7277d50a7341ae9ca76519d"
+    }
+  ]
+}

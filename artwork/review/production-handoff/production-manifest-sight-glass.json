@@ -1,0 +1,359 @@
+{
+  "files": {
+    "seers-lens.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 1,
+      "group": "sight",
+      "sha256": "a7afbd566f88757600257eeef41314a0581d659d1e88779b7fd9a7301d424815",
+      "path": "artwork/review/production-sight/candidate/seers-lens.png",
+      "empty_cels": []
+    },
+    "almanac.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 2,
+      "group": "sight",
+      "sha256": "8533b8291a77d2a47f8030e8e5a7da6f059144088910b76a3eb8bbbea10ff8b7",
+      "path": "artwork/review/production-sight/candidate/almanac.png",
+      "empty_cels": []
+    },
+    "wellspring.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        256,
+        96
+      ],
+      "frames": 24,
+      "layout": "grid",
+      "row": 3,
+      "group": "sight",
+      "sha256": "65bfb375ac1996e71882e506dc17ebfca50745add912c12aaa6d19ced04f60d1",
+      "path": "artwork/review/production-sight/candidate/wellspring.png",
+      "empty_cels": []
+    },
+    "wellspring-types.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 4,
+      "group": "sight",
+      "sha256": "e9bf5dcb087099391b4d5fe2430cf95e76120fe23f7dc0302110b40998219ad0",
+      "path": "artwork/review/production-sight/candidate/wellspring-types.png",
+      "empty_cels": []
+    },
+    "wellspring-hungry.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        320,
+        32
+      ],
+      "frames": 10,
+      "layout": "horizontal",
+      "row": 5,
+      "group": "sight",
+      "sha256": "450a72e4f0dcb562d39f34f0addd6140933829cfa5abfadbdb8e9be490ebac6a",
+      "path": "artwork/review/production-sight/candidate/wellspring-hungry.png",
+      "empty_cels": []
+    },
+    "wellspring-pop.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        192,
+        32
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 6,
+      "group": "sight",
+      "sha256": "e0cd2b60aa369c9773a5a6e0bc4bd488ebdfb9223aa2b78438fcae6ce55d299a",
+      "path": "artwork/review/production-sight/candidate/wellspring-pop.png",
+      "empty_cels": []
+    },
+    "lost-page.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 8,
+      "group": "sight",
+      "sha256": "08f173a3b8e5113de35c0f29430e130327d6b0a6e0370e3dd5cee250cd2d746d",
+      "path": "artwork/review/production-sight/candidate/lost-page.png",
+      "empty_cels": []
+    },
+    "almanac-frame.png": {
+      "cell": [
+        48,
+        48
+      ],
+      "strip": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "row": 9,
+      "group": "sight",
+      "sha256": "fb37a038fcd6be890cbccfc27713f5ce69a97ac740ecdf1ad11453ee32136b64",
+      "path": "artwork/review/production-sight/candidate/almanac-frame.png",
+      "empty_cels": []
+    },
+    "almanac-chapters.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        128,
+        16
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "row": 10,
+      "group": "sight",
+      "sha256": "5ff84ebbedb9e026158852786ccadf6af2c91049aafc110ff565e1c12813da80",
+      "path": "artwork/review/production-sight/candidate/almanac-chapters.png",
+      "empty_cels": []
+    },
+    "scan-cursor.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        64,
+        16
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 11,
+      "group": "sight",
+      "sha256": "ff3bcb520480cb72f9c097c93d74475b883ae025b8a03b0fa93d6e0e9d48bc79",
+      "path": "artwork/review/production-sight/candidate/scan-cursor.png",
+      "empty_cels": []
+    },
+    "scan-minigame.png": {
+      "cell": [
+        32,
+        32
+      ],
+      "strip": [
+        384,
+        32
+      ],
+      "frames": 12,
+      "layout": "horizontal",
+      "row": 12,
+      "group": "sight",
+      "sha256": "220d5150c4cdbe2b3b7220eaf6815c8c6437ff5dbb23e876ff3ab68aa51a8a81",
+      "path": "artwork/review/production-sight/candidate/scan-minigame.png",
+      "empty_cels": []
+    },
+    "scan-sparkle.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        96,
+        16
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 13,
+      "group": "sight",
+      "sha256": "d427acdd1191fb0ee4489a88af04d6d499e2d247391284e978ac17ca150c1e09",
+      "path": "artwork/review/production-sight/candidate/scan-sparkle.png",
+      "empty_cels": []
+    },
+    "witchlight.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        64,
+        16
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "row": 24,
+      "group": "sight",
+      "sha256": "280c3ad7b8e6f05e4a6c6268e909cb429e667a58ef1f9c82da7bb190bc2bce8c",
+      "path": "artwork/review/production-sight/candidate/witchlight.png",
+      "empty_cels": []
+    },
+    "murk.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        128,
+        16
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "row": 70,
+      "group": "sight",
+      "sha256": "8cbb36409d0a32c7f460d96c6356a5cf2e5fcef7ee5a66b08ac3379aedbab535",
+      "path": "artwork/review/production-sight/candidate/murk.png",
+      "empty_cels": []
+    },
+    "essence-icons.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        96,
+        16
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 7,
+      "group": "glass",
+      "sha256": "f5bd8e8e0a475c61984687cda1b3d5136f23612c10b8072efc570910325a860f",
+      "path": "artwork/review/production-glass/candidate/essence-icons.png",
+      "empty_cels": []
+    },
+    "essence-jar.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        48,
+        32
+      ],
+      "frames": 3,
+      "layout": "horizontal",
+      "row": 21,
+      "group": "glass",
+      "sha256": "cd7798b8e5c590472303220706307cf470ab44fcb4551212bc54229199b88551",
+      "path": "artwork/review/production-glass/candidate/essence-jar.png",
+      "empty_cels": []
+    },
+    "essence-jar-fill.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        256,
+        32
+      ],
+      "frames": 16,
+      "layout": "horizontal",
+      "row": 22,
+      "group": "glass",
+      "sha256": "700033310c56bc86afe71eb8113a4ce9e428bc211773c8d31ae954edcb7848b3",
+      "path": "artwork/review/production-glass/candidate/essence-jar-fill.png",
+      "empty_cels": [
+        0,
+        1
+      ]
+    },
+    "essence-tags.png": {
+      "cell": [
+        9,
+        9
+      ],
+      "strip": [
+        54,
+        9
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "row": 23,
+      "group": "glass",
+      "sha256": "9e3eb2424d894e6750088b8c4b0f7bfe93782e079ff8cf6faf5d1d39579b3753",
+      "path": "artwork/review/production-glass/candidate/essence-tags.png",
+      "empty_cels": []
+    },
+    "wellspring-jar.png": {
+      "cell": [
+        16,
+        32
+      ],
+      "strip": [
+        112,
+        32
+      ],
+      "frames": 7,
+      "layout": "horizontal",
+      "row": 59,
+      "group": "glass",
+      "sha256": "923f2afa9fd2b41a5ef687cf71354c11c74b2477f90eeff9b76dc327bb715b6c",
+      "path": "artwork/review/production-glass/candidate/wellspring-jar.png",
+      "empty_cels": []
+    },
+    "wellspring-jar-swirls.png": {
+      "cell": [
+        16,
+        16
+      ],
+      "strip": [
+        320,
+        16
+      ],
+      "frames": 20,
+      "layout": "horizontal",
+      "row": 60,
+      "group": "glass",
+      "sha256": "439612e5b8039bc825aa0f97483c556ba10a4c56b4013ad0eeb837f156259f04",
+      "path": "artwork/review/production-glass/candidate/wellspring-jar-swirls.png",
+      "empty_cels": []
+    }
+  },
+  "not_promoted": [
+    [
+      "beyond-tiles.png",
+      "UNSPECIFIED",
+      "Beyond terrain and gate layout unspecified."
+    ],
+    [
+      "beyond-monsters.png",
+      "UNSPECIFIED",
+      "Beyond guardian/boss size, facings, and clips unspecified."
+    ]
+  ]
+}

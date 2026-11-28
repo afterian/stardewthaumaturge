@@ -1,0 +1,342 @@
+{
+  "art_direction": "The Wizard’s Stillroom V02",
+  "scope": "Sight (excluding shared essence icons), wild wellsprings, witchlight and murk",
+  "files": {
+    "seers-lens.png": {
+      "row": 1,
+      "size": [
+        16,
+        16
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "cols": 1,
+      "rows": 1,
+      "order": [
+        "lens"
+      ],
+      "tintable": false,
+      "sha256": "a7afbd566f88757600257eeef41314a0581d659d1e88779b7fd9a7301d424815"
+    },
+    "almanac.png": {
+      "row": 2,
+      "size": [
+        16,
+        16
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "cols": 1,
+      "rows": 1,
+      "order": [
+        "bound guide"
+      ],
+      "tintable": false,
+      "sha256": "8533b8291a77d2a47f8030e8e5a7da6f059144088910b76a3eb8bbbea10ff8b7"
+    },
+    "wellspring.png": {
+      "row": 3,
+      "size": [
+        256,
+        96
+      ],
+      "cell": [
+        32,
+        32
+      ],
+      "cols": 8,
+      "rows": 3,
+      "order": [
+        "small 1",
+        "small 2",
+        "small 3",
+        "small 4",
+        "small 5",
+        "small 6",
+        "small 7",
+        "small 8",
+        "medium 1",
+        "medium 2",
+        "medium 3",
+        "medium 4",
+        "medium 5",
+        "medium 6",
+        "medium 7",
+        "medium 8",
+        "large 1",
+        "large 2",
+        "large 3",
+        "large 4",
+        "large 5",
+        "large 6",
+        "large 7",
+        "large 8"
+      ],
+      "tintable": "all",
+      "sha256": "65bfb375ac1996e71882e506dc17ebfca50745add912c12aaa6d19ced04f60d1"
+    },
+    "wellspring-types.png": {
+      "row": 4,
+      "size": [
+        128,
+        32
+      ],
+      "cell": [
+        32,
+        32
+      ],
+      "cols": 4,
+      "rows": 1,
+      "order": [
+        "radiant",
+        "gloom",
+        "flickering",
+        "murky"
+      ],
+      "tintable": false,
+      "sha256": "e9bf5dcb087099391b4d5fe2430cf95e76120fe23f7dc0302110b40998219ad0"
+    },
+    "wellspring-hungry.png": {
+      "row": 5,
+      "size": [
+        320,
+        32
+      ],
+      "cell": [
+        32,
+        32
+      ],
+      "cols": 10,
+      "rows": 1,
+      "order": [
+        "idle 1",
+        "idle 2",
+        "idle 3",
+        "idle 4",
+        "chomp 1",
+        "chomp 2",
+        "chomp 3",
+        "chomp 4",
+        "full 1",
+        "full 2"
+      ],
+      "tintable": false,
+      "sha256": "450a72e4f0dcb562d39f34f0addd6140933829cfa5abfadbdb8e9be490ebac6a"
+    },
+    "wellspring-pop.png": {
+      "row": 6,
+      "size": [
+        192,
+        32
+      ],
+      "cell": [
+        32,
+        32
+      ],
+      "cols": 6,
+      "rows": 1,
+      "order": [
+        "burst 1",
+        "burst 2",
+        "burst 3",
+        "burst 4",
+        "burst 5",
+        "burst 6"
+      ],
+      "tintable": "all",
+      "sha256": "e0cd2b60aa369c9773a5a6e0bc4bd488ebdfb9223aa2b78438fcae6ce55d299a"
+    },
+    "lost-page.png": {
+      "row": 8,
+      "size": [
+        16,
+        16
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "cols": 1,
+      "rows": 1,
+      "order": [
+        "torn lore page"
+      ],
+      "tintable": false,
+      "sha256": "08f173a3b8e5113de35c0f29430e130327d6b0a6e0370e3dd5cee250cd2d746d"
+    },
+    "almanac-frame.png": {
+      "row": 9,
+      "size": [
+        48,
+        48
+      ],
+      "cell": [
+        48,
+        48
+      ],
+      "cols": 1,
+      "rows": 1,
+      "order": [
+        "open-cloth-bound-book nine-slice"
+      ],
+      "tintable": false,
+      "sha256": "fb37a038fcd6be890cbccfc27713f5ce69a97ac740ecdf1ad11453ee32136b64"
+    },
+    "almanac-chapters.png": {
+      "row": 10,
+      "size": [
+        128,
+        16
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "cols": 8,
+      "rows": 1,
+      "order": [
+        "eye",
+        "wand",
+        "cauldron",
+        "golem",
+        "workbench",
+        "altar",
+        "jar",
+        "star door"
+      ],
+      "tintable": false,
+      "sha256": "5ff84ebbedb9e026158852786ccadf6af2c91049aafc110ff565e1c12813da80"
+    },
+    "scan-cursor.png": {
+      "row": 11,
+      "size": [
+        64,
+        16
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "cols": 4,
+      "rows": 1,
+      "order": [
+        "ready",
+        "new",
+        "already scanned",
+        "busy"
+      ],
+      "tintable": false,
+      "sha256": "ff3bcb520480cb72f9c097c93d74475b883ae025b8a03b0fa93d6e0e9d48bc79"
+    },
+    "scan-minigame.png": {
+      "row": 12,
+      "size": [
+        384,
+        32
+      ],
+      "cell": [
+        32,
+        32
+      ],
+      "cols": 12,
+      "rows": 1,
+      "order": [
+        "closing ring 1",
+        "closing ring 2",
+        "closing ring 3",
+        "closing ring 4",
+        "closing ring 5",
+        "closing ring 6",
+        "mote 1",
+        "mote 2",
+        "mote 3",
+        "mote 4",
+        "hit",
+        "miss"
+      ],
+      "tintable": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "sha256": "220d5150c4cdbe2b3b7220eaf6815c8c6437ff5dbb23e876ff3ab68aa51a8a81"
+    },
+    "scan-sparkle.png": {
+      "row": 13,
+      "size": [
+        96,
+        16
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "cols": 6,
+      "rows": 1,
+      "order": [
+        "success 1",
+        "success 2",
+        "success 3",
+        "success 4",
+        "success 5",
+        "success 6"
+      ],
+      "tintable": false,
+      "sha256": "d427acdd1191fb0ee4489a88af04d6d499e2d247391284e978ac17ca150c1e09"
+    },
+    "witchlight.png": {
+      "row": 24,
+      "size": [
+        64,
+        16
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "cols": 4,
+      "rows": 1,
+      "order": [
+        "flame 1",
+        "flame 2",
+        "flame 3",
+        "flame 4"
+      ],
+      "tintable": false,
+      "sha256": "280c3ad7b8e6f05e4a6c6268e909cb429e667a58ef1f9c82da7bb190bc2bce8c"
+    },
+    "murk.png": {
+      "row": 70,
+      "size": [
+        128,
+        16
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "cols": 8,
+      "rows": 1,
+      "order": [
+        "floor patch 1",
+        "floor patch 2",
+        "floor patch 3",
+        "floor patch 4",
+        "haze 1",
+        "haze 2",
+        "haze 3",
+        "haze 4"
+      ],
+      "tintable": false,
+      "sha256": "8cbb36409d0a32c7f460d96c6356a5cf2e5fcef7ee5a66b08ac3379aedbab535"
+    }
+  },
+  "source": "source/draw_sight.py",
+  "preview": "sight-production-preview.png",
+  "stage_only": true
+}

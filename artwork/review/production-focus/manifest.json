@@ -1,0 +1,308 @@
+{
+  "wands.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      64,
+      16
+    ],
+    "columns": 4,
+    "rows": 1,
+    "order": [
+      "Twig",
+      "Elderwood",
+      "Moonwood",
+      "Starmetal staff"
+    ]
+  },
+  "essence-crystals.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      96,
+      16
+    ],
+    "columns": 6,
+    "rows": 1,
+    "order": [
+      "Air",
+      "Water",
+      "Fire",
+      "Earth",
+      "Light",
+      "Shadow"
+    ]
+  },
+  "foci.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      144,
+      16
+    ],
+    "columns": 9,
+    "rows": 1,
+    "order": [
+      "Ember",
+      "Rime",
+      "Spark",
+      "Delve",
+      "Bloom",
+      "Lantern",
+      "Blink",
+      "Mason",
+      "Starfall"
+    ]
+  },
+  "focus-upgrades.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      64,
+      16
+    ],
+    "columns": 4,
+    "rows": 1,
+    "order": [
+      "Stronger",
+      "Thrifty",
+      "Wider",
+      "Lucky"
+    ]
+  },
+  "wayfarer-boots.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      16,
+      16
+    ],
+    "columns": 1,
+    "rows": 1,
+    "order": [
+      "Wayfarer boots"
+    ]
+  },
+  "essence-locket.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      16,
+      16
+    ],
+    "columns": 1,
+    "rows": 1,
+    "order": [
+      "Essence locket"
+    ]
+  },
+  "ward-ring.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      48,
+      16
+    ],
+    "columns": 3,
+    "rows": 1,
+    "order": [
+      "Base",
+      "Upgrade I",
+      "Upgrade II"
+    ]
+  },
+  "empower-marks.png": {
+    "cell": [
+      9,
+      9
+    ],
+    "sheet": [
+      45,
+      9
+    ],
+    "columns": 5,
+    "rows": 1,
+    "order": [
+      "Axe",
+      "Pickaxe",
+      "Hoe",
+      "Watering can",
+      "Sword"
+    ]
+  },
+  "paving.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      32,
+      16
+    ],
+    "columns": 2,
+    "rows": 1,
+    "order": [
+      "Swift",
+      "Warding"
+    ]
+  },
+  "seers-spectacles.png": {
+    "cell": [
+      20,
+      20
+    ],
+    "sheet": [
+      20,
+      80
+    ],
+    "columns": 1,
+    "rows": 4,
+    "order": [
+      "Down",
+      "Right",
+      "Left",
+      "Up"
+    ]
+  },
+  "crystal-rocks.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      192,
+      16
+    ],
+    "columns": 12,
+    "rows": 1,
+    "order": [
+      "Air rock",
+      "Water rock",
+      "Fire rock",
+      "Earth rock",
+      "Light rock",
+      "Shadow rock",
+      "Air cluster",
+      "Water cluster",
+      "Fire cluster",
+      "Earth cluster",
+      "Light cluster",
+      "Shadow cluster"
+    ]
+  },
+  "essence-meter.png": {
+    "cell": [
+      8,
+      48
+    ],
+    "sheet": [
+      16,
+      48
+    ],
+    "columns": 2,
+    "rows": 1,
+    "order": [
+      "Vial",
+      "Tintable fill"
+    ]
+  },
+  "drain-stream.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      96,
+      16
+    ],
+    "columns": 6,
+    "rows": 1,
+    "order": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ]
+  },
+  "focus-wheel.png": {
+    "cell": [
+      64,
+      64
+    ],
+    "sheet": [
+      64,
+      64
+    ],
+    "columns": 1,
+    "rows": 1,
+    "order": [
+      "Selector"
+    ]
+  },
+  "focus-effects.png": {
+    "cell": [
+      16,
+      16
+    ],
+    "sheet": [
+      64,
+      144
+    ],
+    "columns": 4,
+    "rows": 9,
+    "order": [
+      "Ember 1",
+      "Ember 2",
+      "Ember 3",
+      "Ember 4",
+      "Rime 1",
+      "Rime 2",
+      "Rime 3",
+      "Rime 4",
+      "Spark 1",
+      "Spark 2",
+      "Spark 3",
+      "Spark 4",
+      "Delve 1",
+      "Delve 2",
+      "Delve 3",
+      "Delve 4",
+      "Bloom 1",
+      "Bloom 2",
+      "Bloom 3",
+      "Bloom 4",
+      "Lantern 1",
+      "Lantern 2",
+      "Lantern 3",
+      "Lantern 4",
+      "Blink 1",
+      "Blink 2",
+      "Blink 3",
+      "Blink 4",
+      "Mason 1",
+      "Mason 2",
+      "Mason 3",
+      "Mason 4",
+      "Starfall 1",
+      "Starfall 2",
+      "Starfall 3",
+      "Starfall 4"
+    ]
+  }
+}

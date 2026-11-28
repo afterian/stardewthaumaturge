@@ -1,0 +1,368 @@
+{
+  "tree-elderwood-spring-ornament.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        13,
+        42
+      ],
+      [
+        37,
+        42
+      ],
+      [
+        11,
+        57
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-elderwood-spring-emission.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        13,
+        42
+      ],
+      [
+        37,
+        42
+      ],
+      [
+        11,
+        57
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-elderwood-summer-ornament.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        12,
+        43
+      ],
+      [
+        38,
+        43
+      ],
+      [
+        11,
+        57
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-elderwood-summer-emission.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        12,
+        43
+      ],
+      [
+        38,
+        43
+      ],
+      [
+        11,
+        57
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-elderwood-fall-ornament.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        12,
+        43
+      ],
+      [
+        38,
+        43
+      ],
+      [
+        11,
+        57
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-elderwood-fall-emission.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        12,
+        43
+      ],
+      [
+        38,
+        43
+      ],
+      [
+        11,
+        57
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-elderwood-winter-ornament.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [],
+    "optional_blank": true
+  },
+  "tree-elderwood-winter-emission.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [],
+    "optional_blank": true
+  },
+  "tree-moonwood-spring-ornament.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        8,
+        47
+      ],
+      [
+        43,
+        28
+      ],
+      [
+        35,
+        8
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-moonwood-spring-emission.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        8,
+        47
+      ],
+      [
+        43,
+        28
+      ],
+      [
+        35,
+        8
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-moonwood-summer-ornament.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        8,
+        47
+      ],
+      [
+        43,
+        28
+      ],
+      [
+        35,
+        8
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-moonwood-summer-emission.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        8,
+        47
+      ],
+      [
+        43,
+        28
+      ],
+      [
+        35,
+        8
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-moonwood-fall-ornament.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        8,
+        47
+      ],
+      [
+        43,
+        28
+      ],
+      [
+        35,
+        8
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-moonwood-fall-emission.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        8,
+        47
+      ],
+      [
+        43,
+        28
+      ],
+      [
+        35,
+        8
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-moonwood-winter-ornament.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        43,
+        28
+      ],
+      [
+        35,
+        8
+      ]
+    ],
+    "optional_blank": false
+  },
+  "tree-moonwood-winter-emission.png": {
+    "size": [
+      48,
+      96
+    ],
+    "pivot_offset": [
+      0,
+      0
+    ],
+    "anchor_xy": [
+      [
+        43,
+        28
+      ],
+      [
+        35,
+        8
+      ]
+    ],
+    "optional_blank": false
+  }
+}

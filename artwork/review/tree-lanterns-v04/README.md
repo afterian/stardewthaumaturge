@@ -1,0 +1,3 @@
+# Tree lanterns V04 (review only)
+
+Run draw_tree_lanterns.py with Pillow; it uses only the project V03 original art. Two 48x96 overlays per tree/season register at the mature tree origin. The ornament layer uses hard alpha; the optional emission mask uses tint and graded opacity. No depicted halos are baked into either layer. Fall lanterns are amber, spring lanterns are paler buds, Elderwood's winter overlays are intentionally blank, and Moonwood keeps two dim winter lights. Moonwood ornament and emission remain outside the upper middle wellspring area. No inventory, harvesting, auto-deployment or runtime code changes; the glows remain ornamental unless designed into gameplay later.

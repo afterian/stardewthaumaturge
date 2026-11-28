@@ -1,0 +1,254 @@
+{
+  "bean-crop.png": {
+    "row": 29,
+    "source": "artwork/review/answers-garden/bean-crop.png",
+    "dimensions": [
+      112,
+      32
+    ],
+    "cell": [
+      16,
+      32
+    ],
+    "intentionally_empty": [],
+    "sha256": "3b1dd85f70e554140071e4b5d8211a60b08ed94f6c51ca70038a26ba2b1754c0"
+  },
+  "bean-crop-pods.png": {
+    "row": 29,
+    "source": "artwork/review/answers-garden/bean-crop-pods.png",
+    "dimensions": [
+      112,
+      32
+    ],
+    "cell": [
+      16,
+      32
+    ],
+    "intentionally_empty": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "sha256": "5696b12775762a9e0d2a75465da60b5dd8dbaf8f86f67e0c83b69125ebb245a3"
+  },
+  "tree-elderwood-spring.png": {
+    "row": 32,
+    "source": "artwork/review/answers-garden/tree-elderwood-spring.png",
+    "dimensions": [
+      48,
+      160
+    ],
+    "cell": null,
+    "intentionally_empty": [],
+    "sha256": "49b773574221f37b6ef2b34d08cef45baabf5cf01fd7c8c4fc6d2f2f0edfbd3f"
+  },
+  "tree-elderwood-summer.png": {
+    "row": 32,
+    "source": "artwork/review/answers-garden/tree-elderwood-summer.png",
+    "dimensions": [
+      48,
+      160
+    ],
+    "cell": null,
+    "intentionally_empty": [],
+    "sha256": "d2470756ca5f2005e5729accf8edc958ff974e5717d9d8fe5e605d186774a4fd"
+  },
+  "tree-elderwood-fall.png": {
+    "row": 32,
+    "source": "artwork/review/answers-garden/tree-elderwood-fall.png",
+    "dimensions": [
+      48,
+      160
+    ],
+    "cell": null,
+    "intentionally_empty": [],
+    "sha256": "a87e7201cc066d5c4fabb1240aebd4a23c2b2c0b6c9d6a3081b0e8674313a88d"
+  },
+  "tree-elderwood-winter.png": {
+    "row": 32,
+    "source": "artwork/review/answers-garden/tree-elderwood-winter.png",
+    "dimensions": [
+      48,
+      160
+    ],
+    "cell": null,
+    "intentionally_empty": [],
+    "sha256": "628fd576c25e77b3749d57ff96f75a12c3cebbe3b8ca9ec4ba83e83efd360689"
+  },
+  "tree-moonwood-spring.png": {
+    "row": 33,
+    "source": "artwork/review/answers-garden/tree-moonwood-spring.png",
+    "dimensions": [
+      48,
+      160
+    ],
+    "cell": null,
+    "intentionally_empty": [],
+    "sha256": "12f07281ca26805b2cd22a377db0e4e9e1a6e417a723ca16e5cc7b08f12584da"
+  },
+  "tree-moonwood-summer.png": {
+    "row": 33,
+    "source": "artwork/review/answers-garden/tree-moonwood-summer.png",
+    "dimensions": [
+      48,
+      160
+    ],
+    "cell": null,
+    "intentionally_empty": [],
+    "sha256": "2921f750bdda904bd6be4c1b6da0fe5b7bed042bdf21738f76c523f2eebb9ba9"
+  },
+  "tree-moonwood-fall.png": {
+    "row": 33,
+    "source": "artwork/review/answers-garden/tree-moonwood-fall.png",
+    "dimensions": [
+      48,
+      160
+    ],
+    "cell": null,
+    "intentionally_empty": [],
+    "sha256": "0f65ac0b1fb9e01b186e5930da4a67c6873efd449fcdc83f61e021b15d82243d"
+  },
+  "tree-moonwood-winter.png": {
+    "row": 33,
+    "source": "artwork/review/answers-garden/tree-moonwood-winter.png",
+    "dimensions": [
+      48,
+      160
+    ],
+    "cell": null,
+    "intentionally_empty": [],
+    "sha256": "85004584d637c69391be6cc4600eaa49afec121b0d9fd99997b4ca15626b3e25"
+  },
+  "golem-work-straw.png": {
+    "row": 38,
+    "source": "artwork/review/answers-golem/golem-work-straw.png",
+    "dimensions": [
+      64,
+      96
+    ],
+    "cell": [
+      16,
+      24
+    ],
+    "intentionally_empty": [],
+    "sha256": "5c9cbf7a8a685febb51a4f763e64f5a29b1ff3613542f88396fb2629facb9b82"
+  },
+  "golem-work-elderwood.png": {
+    "row": 38,
+    "source": "artwork/review/answers-golem/golem-work-elderwood.png",
+    "dimensions": [
+      64,
+      96
+    ],
+    "cell": [
+      16,
+      24
+    ],
+    "intentionally_empty": [],
+    "sha256": "8e29740076742cc8db9c57089ddf809cdabd6b03bcbe1b425f068843adbf305c"
+  },
+  "golem-work-stone.png": {
+    "row": 38,
+    "source": "artwork/review/answers-golem/golem-work-stone.png",
+    "dimensions": [
+      64,
+      96
+    ],
+    "cell": [
+      16,
+      24
+    ],
+    "intentionally_empty": [],
+    "sha256": "b570b1db90bb13e41fd7e6b2237d8feb4a6be3a1659b5583c8905c1d653b2388"
+  },
+  "golem-work-iron.png": {
+    "row": 38,
+    "source": "artwork/review/answers-golem/golem-work-iron.png",
+    "dimensions": [
+      64,
+      96
+    ],
+    "cell": [
+      16,
+      24
+    ],
+    "intentionally_empty": [],
+    "sha256": "fe8c1af6789068b57f0e75acb845a9046b191a3ffaa8146881ea780980d6f956"
+  },
+  "golem-upgrades.png": {
+    "row": 65,
+    "source": "artwork/review/production-companions/native/golem-upgrades.png",
+    "dimensions": [
+      96,
+      16
+    ],
+    "cell": [
+      16,
+      16
+    ],
+    "intentionally_empty": [],
+    "sha256": "d64b8daf8cf447226316ba2a8234b9db4af6eae7d82c90d8e7a236a16b78a801"
+  },
+  "golem-socket.png": {
+    "row": 78,
+    "source": "artwork/review/answers-upgrade/golem-socket.png",
+    "dimensions": [
+      3,
+      3
+    ],
+    "cell": [
+      3,
+      3
+    ],
+    "intentionally_empty": [],
+    "sha256": "32c50bc07a193fcda9d42405c4680215af2f12105ac1fa2251600644ba493acf"
+  },
+  "trotting-trunk.png": {
+    "row": 67,
+    "source": "artwork/review/answers-trunk/trotting-trunk.png",
+    "dimensions": [
+      64,
+      120
+    ],
+    "cell": [
+      16,
+      24
+    ],
+    "intentionally_empty": [
+      18,
+      19
+    ],
+    "sha256": "64c111222ec555fbe1ebd8d313b413efd596491623bb7cb7d9ada78d48e9fbde"
+  },
+  "hoarder.png": {
+    "row": 72,
+    "source": "artwork/review/answers-hoarder/hoarder.png",
+    "dimensions": [
+      64,
+      160
+    ],
+    "cell": [
+      16,
+      32
+    ],
+    "intentionally_empty": [],
+    "sha256": "fec4cd015d774d0fcd216a6b85511ca3a911c9066af44bed085b57fc666767b6"
+  },
+  "hoarder-portrait.png": {
+    "row": 79,
+    "source": "artwork/review/answers-hoarder/hoarder-portrait.png",
+    "dimensions": [
+      128,
+      64
+    ],
+    "cell": [
+      64,
+      64
+    ],
+    "intentionally_empty": [],
+    "sha256": "d00906782682204a678e763b9ca6f7fa5a5aca45f7277d50a7341ae9ca76519d"
+  }
+}

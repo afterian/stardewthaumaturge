@@ -1,0 +1,238 @@
+{
+  "golem-work-straw.png": {
+    "sheet": [
+      64,
+      96
+    ],
+    "frame": [
+      16,
+      24
+    ],
+    "rows": [
+      "down",
+      "right",
+      "up",
+      "left"
+    ],
+    "columns": [
+      "brace",
+      "bend",
+      "full reach",
+      "recover"
+    ],
+    "ground_y_new_rows": 22,
+    "hat_points": [
+      [
+        7,
+        4
+      ],
+      [
+        9,
+        4
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        6,
+        4
+      ]
+    ],
+    "socket_points": [
+      [
+        7,
+        18
+      ],
+      [
+        8,
+        18
+      ],
+      [
+        7,
+        18
+      ],
+      [
+        5,
+        18
+      ]
+    ]
+  },
+  "golem-work-elderwood.png": {
+    "sheet": [
+      64,
+      96
+    ],
+    "frame": [
+      16,
+      24
+    ],
+    "rows": [
+      "down",
+      "right",
+      "up",
+      "left"
+    ],
+    "columns": [
+      "brace",
+      "bend",
+      "full reach",
+      "recover"
+    ],
+    "ground_y_new_rows": 22,
+    "hat_points": [
+      [
+        7,
+        4
+      ],
+      [
+        9,
+        4
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        6,
+        4
+      ]
+    ],
+    "socket_points": [
+      [
+        7,
+        18
+      ],
+      [
+        8,
+        18
+      ],
+      [
+        7,
+        18
+      ],
+      [
+        5,
+        18
+      ]
+    ]
+  },
+  "golem-work-stone.png": {
+    "sheet": [
+      64,
+      96
+    ],
+    "frame": [
+      16,
+      24
+    ],
+    "rows": [
+      "down",
+      "right",
+      "up",
+      "left"
+    ],
+    "columns": [
+      "brace",
+      "bend",
+      "full reach",
+      "recover"
+    ],
+    "ground_y_new_rows": 22,
+    "hat_points": [
+      [
+        7,
+        4
+      ],
+      [
+        9,
+        4
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        6,
+        4
+      ]
+    ],
+    "socket_points": [
+      [
+        7,
+        18
+      ],
+      [
+        8,
+        18
+      ],
+      [
+        7,
+        18
+      ],
+      [
+        5,
+        18
+      ]
+    ]
+  },
+  "golem-work-iron.png": {
+    "sheet": [
+      64,
+      96
+    ],
+    "frame": [
+      16,
+      24
+    ],
+    "rows": [
+      "down",
+      "right",
+      "up",
+      "left"
+    ],
+    "columns": [
+      "brace",
+      "bend",
+      "full reach",
+      "recover"
+    ],
+    "ground_y_new_rows": 22,
+    "hat_points": [
+      [
+        7,
+        4
+      ],
+      [
+        9,
+        4
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        6,
+        4
+      ]
+    ],
+    "socket_points": [
+      [
+        7,
+        18
+      ],
+      [
+        8,
+        18
+      ],
+      [
+        7,
+        18
+      ],
+      [
+        5,
+        18
+      ]
+    ]
+  }
+}

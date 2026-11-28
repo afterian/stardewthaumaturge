@@ -1,0 +1,424 @@
+{
+  "assets": [
+    {
+      "row": 35,
+      "name": "golem-straw.png",
+      "cell": [
+        16,
+        24
+      ],
+      "size": [
+        64,
+        96
+      ],
+      "count": 16,
+      "cols": 4,
+      "order": [
+        "down stride 1",
+        "down stride 2",
+        "down stride 3",
+        "down stride 4",
+        "right stride 1",
+        "right stride 2",
+        "right stride 3",
+        "right stride 4",
+        "up stride 1",
+        "up stride 2",
+        "up stride 3",
+        "up stride 4",
+        "left stride 1",
+        "left stride 2",
+        "left stride 3",
+        "left stride 4"
+      ],
+      "layout_is_confirmed": true
+    },
+    {
+      "row": 36,
+      "name": "golem-elderwood.png",
+      "cell": [
+        16,
+        24
+      ],
+      "size": [
+        64,
+        96
+      ],
+      "count": 16,
+      "cols": 4,
+      "order": [
+        "down stride 1",
+        "down stride 2",
+        "down stride 3",
+        "down stride 4",
+        "right stride 1",
+        "right stride 2",
+        "right stride 3",
+        "right stride 4",
+        "up stride 1",
+        "up stride 2",
+        "up stride 3",
+        "up stride 4",
+        "left stride 1",
+        "left stride 2",
+        "left stride 3",
+        "left stride 4"
+      ],
+      "layout_is_confirmed": true
+    },
+    {
+      "row": 37,
+      "name": "golem-stone.png",
+      "cell": [
+        16,
+        24
+      ],
+      "size": [
+        64,
+        96
+      ],
+      "count": 16,
+      "cols": 4,
+      "order": [
+        "down stride 1",
+        "down stride 2",
+        "down stride 3",
+        "down stride 4",
+        "right stride 1",
+        "right stride 2",
+        "right stride 3",
+        "right stride 4",
+        "up stride 1",
+        "up stride 2",
+        "up stride 3",
+        "up stride 4",
+        "left stride 1",
+        "left stride 2",
+        "left stride 3",
+        "left stride 4"
+      ],
+      "layout_is_confirmed": true
+    },
+    {
+      "row": 38,
+      "name": "golem-work.png",
+      "cell": [
+        16,
+        24
+      ],
+      "size": [
+        64,
+        96
+      ],
+      "count": 16,
+      "cols": 4,
+      "order": [
+        "straw work 1",
+        "straw work 2",
+        "straw work 3",
+        "straw work 4",
+        "elderwood work 1",
+        "elderwood work 2",
+        "elderwood work 3",
+        "elderwood work 4",
+        "stone work 1",
+        "stone work 2",
+        "stone work 3",
+        "stone work 4",
+        "iron work 1",
+        "iron work 2",
+        "iron work 3",
+        "iron work 4"
+      ],
+      "layout_is_confirmed": false
+    },
+    {
+      "row": 39,
+      "name": "golem-items.png",
+      "cell": [
+        16,
+        16
+      ],
+      "size": [
+        64,
+        16
+      ],
+      "count": 4,
+      "cols": 4,
+      "order": [
+        "straw",
+        "elderwood",
+        "stone",
+        "iron"
+      ],
+      "layout_is_confirmed": true
+    },
+    {
+      "row": 40,
+      "name": "job-hats.png",
+      "cell": [
+        16,
+        16
+      ],
+      "size": [
+        112,
+        16
+      ],
+      "count": 7,
+      "cols": 7,
+      "order": [
+        "gather",
+        "harvest",
+        "water",
+        "porter",
+        "lumber",
+        "rancher",
+        "tender"
+      ],
+      "layout_is_confirmed": true
+    },
+    {
+      "row": 41,
+      "name": "golem-bell.png",
+      "cell": [
+        16,
+        16
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "count": 1,
+      "cols": 1,
+      "order": [
+        "command bell"
+      ],
+      "layout_is_confirmed": true
+    },
+    {
+      "row": 42,
+      "name": "golem-markers.png",
+      "cell": [
+        9,
+        9
+      ],
+      "size": [
+        63,
+        9
+      ],
+      "count": 7,
+      "cols": 7,
+      "order": [
+        "home",
+        "area",
+        "take",
+        "give",
+        "stuck",
+        "idle",
+        "full"
+      ],
+      "layout_is_confirmed": true
+    },
+    {
+      "row": 64,
+      "name": "golem-iron.png",
+      "cell": [
+        16,
+        24
+      ],
+      "size": [
+        64,
+        96
+      ],
+      "count": 16,
+      "cols": 4,
+      "order": [
+        "down stride 1",
+        "down stride 2",
+        "down stride 3",
+        "down stride 4",
+        "right stride 1",
+        "right stride 2",
+        "right stride 3",
+        "right stride 4",
+        "up stride 1",
+        "up stride 2",
+        "up stride 3",
+        "up stride 4",
+        "left stride 1",
+        "left stride 2",
+        "left stride 3",
+        "left stride 4"
+      ],
+      "layout_is_confirmed": true
+    },
+    {
+      "row": 65,
+      "name": "golem-upgrades.png",
+      "cell": [
+        16,
+        16
+      ],
+      "size": [
+        96,
+        16
+      ],
+      "count": 6,
+      "cols": 6,
+      "order": [
+        "air",
+        "water",
+        "fire",
+        "earth",
+        "light",
+        "shadow"
+      ],
+      "layout_is_confirmed": false
+    },
+    {
+      "row": 66,
+      "name": "job-hats-late.png",
+      "cell": [
+        16,
+        16
+      ],
+      "size": [
+        32,
+        16
+      ],
+      "count": 2,
+      "cols": 2,
+      "order": [
+        "guard",
+        "fisher"
+      ],
+      "layout_is_confirmed": true
+    },
+    {
+      "row": 67,
+      "name": "trotting-trunk.png",
+      "cell": [
+        16,
+        24
+      ],
+      "size": [
+        64,
+        96
+      ],
+      "count": 16,
+      "cols": 4,
+      "order": [
+        "down stride 1",
+        "down stride 2",
+        "down stride 3",
+        "down stride 4",
+        "right stride 1",
+        "right stride 2",
+        "right stride 3",
+        "right stride 4",
+        "up stride 1",
+        "up stride 2",
+        "up stride 3",
+        "up stride 4",
+        "left stride 1",
+        "left stride 2",
+        "left stride 3",
+        "left stride 4"
+      ],
+      "layout_is_confirmed": false
+    },
+    {
+      "row": 71,
+      "name": "golem-cosmetic-hats.png",
+      "cell": [
+        16,
+        16
+      ],
+      "size": [
+        64,
+        16
+      ],
+      "count": 4,
+      "cols": 4,
+      "order": [
+        "top hat",
+        "red cap",
+        "bow tie",
+        "spectacles"
+      ],
+      "layout_is_confirmed": true
+    },
+    {
+      "row": 72,
+      "name": "hoarder.png",
+      "cell": [
+        16,
+        32
+      ],
+      "size": [
+        64,
+        128
+      ],
+      "count": 16,
+      "cols": 4,
+      "order": [
+        "down stride 1",
+        "down stride 2",
+        "down stride 3",
+        "down stride 4",
+        "right stride 1",
+        "right stride 2",
+        "right stride 3",
+        "right stride 4",
+        "up stride 1",
+        "up stride 2",
+        "up stride 3",
+        "up stride 4",
+        "left stride 1",
+        "left stride 2",
+        "left stride 3",
+        "left stride 4"
+      ],
+      "layout_is_confirmed": false
+    }
+  ],
+  "provisional": [
+    "Row 38 does not prescribe layout/facing. Sheet is one down-facing work loop per material row (straw, elderwood, stone, iron).",
+    "Row 65 elements use the canonical six-element art order, no alternate order specified.",
+    "Rows 67 and 72 inherit walk order and facings from golems; integration not asserted."
+  ],
+  "anchor": {
+    "golem_stance_baseline": [
+      7,
+      22
+    ],
+    "trunk_ground": [
+      7,
+      23
+    ],
+    "hoarder_ground": [
+      7,
+      28
+    ],
+    "hat_head_provisional": {
+      "down": [
+        7,
+        4
+      ],
+      "right": [
+        9,
+        4
+      ],
+      "up": [
+        7,
+        4
+      ],
+      "left": [
+        6,
+        4
+      ]
+    },
+    "eyes_note": "No 20x80 vanilla player hats generated: these rows request 16x16 inventory/golem overlays. Bow tie and spectacles need their own attachment offsets during implementation."
+  },
+  "review": "Original stand-ins for set scale only; no vanilla source pixels; review at 4x over wood/slate and black-free color ramps."
+}

@@ -1,0 +1,24 @@
+{
+  "status": "review only",
+  "direction": "Stillroom V02",
+  "assets": [
+    {
+      "row": 76,
+      "file": "mod-icon.png",
+      "width": 64,
+      "height": 64,
+      "mode": "RGBA",
+      "method": "native original",
+      "sha256": "16a6520d8ca804fd35e940481ec42d59c2c2ae25023e26d9c61ca4405f19fef4"
+    },
+    {
+      "row": 77,
+      "file": "nexus-banner.png",
+      "width": 480,
+      "height": 120,
+      "mode": "RGB",
+      "method": "generated with custom typography",
+      "sha256": "27a077744e976e4df65f59180864465adcd76124f867f3fd132b2a1a8649faec"
+    }
+  ]
+}
