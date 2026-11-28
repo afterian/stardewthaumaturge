@@ -99,13 +99,30 @@ The Almanac keeps a **scan collection** with pages to fill, like the shipping an
 | Station | Works like | Does |
 | --- | --- | --- |
 | Cauldron | Crafting table plus wand essence | Alchemy recipes |
-| Distiller | Keg | Breaks an item down into liquid essence overnight, poured into a matching jar nearby (or held until you collect it) |
+| Distiller | Keg | Melts an item down into liquid essence overnight, poured into a matching jar nearby (or held until you collect it) |
 | Arcane Workbench | Crafting table plus wand essence | Foci and magic gear |
 | Imbuing Altar | A live ritual (section 7) | Builds the best magic items while you watch and tend it |
-| Essence Jar | Chest | A glass jar holding one essence, filled by the Distiller or your wand; the altar and pedestals draw from jars nearby |
+| Essence Jar | Chest | A glass jar holding one liquid essence, filled by melting items in the Distiller; the altar and pedestals draw from jars nearby |
 | Charging Pedestal | Machine | Refills your wand from jars |
 
 ## 7. Imbuing and jars
+
+### Filling the jars: melt ingredients down
+
+Imbuing runs on liquid essence, and you get it by **melting ingredients down** in the Distiller. Put items in, come back the next morning, and the liquid has poured into the matching jar nearby. If an item holds two essences, each goes into its own jar. The wand's essence does not go into these jars, so a big ritual means gathering and melting first.
+
+| Melt this | Get (starting numbers) |
+| --- | --- |
+| Fiber, Bat Wing | Air 1; Air 5 |
+| Any fish, Aquamarine, Frozen Tear | Water 3 to 5 |
+| Coal, Fire Quartz | Fire 3; Fire 8 |
+| Stone, Earth Crystal | Earth 1 per 5; Earth 8 |
+| Quartz, Solar Essence | Light 3; Light 8 |
+| Slime, Void Essence | Shadow 1; Shadow 8 |
+| Crops and forage | Earth plus a second essence that suits them |
+| Essence Crystals | 10 of that essence |
+
+Every item you melt shows its essences in its tooltip once you have scanned it. One other source exists: a captured wellspring in a Wellspring Jar can feed the altar directly.
 
 ### The Imbuing Altar
 
@@ -121,7 +138,7 @@ P . . . P
 
 1. Place the item you are improving on the altar.
 2. Walk round and set an ingredient on each pedestal. You see every item sitting there.
-3. Make sure **Essence Jars** nearby hold what the recipe needs. Jar essence comes from distilling, so preparing for a big ritual is part of the fun.
+3. Make sure **Essence Jars** nearby hold what the recipe needs. Jar essence comes from melting ingredients down, so preparing for a big ritual is part of the fun.
 4. Tap the altar with your wand. The ritual plays out live, about half a minute: essence streams from the jars, and the pedestal items lift and are drawn in one by one.
 5. Tend it. An unsteady ritual has little mishaps you can fix: an item hops off a pedestal (put it back), a puff of Murk appears (swat it), a jar runs dry (the ritual waits).
 
@@ -233,7 +250,7 @@ The guidebook and the research tree in one, like the Tinkerer's Journal: chapter
 5. Job hats on the Junimos instead of carved golem cores.
 6. The altar layout (four corner pedestals, 5 x 5), the half-minute ritual and its three mishaps, and that a collapse only costs one ingredient.
 7. Wellspring Jars arrive with Imbuing (chapter 6), are reusable, and the altar can drink from them.
-8. Jars and the altar use the six essences. If "other ingredients you had to distill" meant the original's extra essence kinds (life, metal, beast and so on), say so and a few can come back.
+8. Jars are filled only by melting items down (not from the wand). Jars and the altar use the six essences. If "other ingredients you had to distill" meant the original's extra essence kinds (life, metal, beast and so on), say so and a few can come back.
 
 ## 14. Credits and limits
 
