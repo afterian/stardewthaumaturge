@@ -1,6 +1,6 @@
-# Stardew Thaumaturge - Design plan (v3)
+# Stardew Thaumaturge - Design plan (v4)
 
-Updated 2026-11-28 with the user's second round of feedback: make it simpler and more Stardew, wellsprings respawn instead of refilling, and go deeper. Background on the original mod: [research/thaumcraft-inventory.md](research/thaumcraft-inventory.md). Numbers are starting points to tune in play tests.
+Updated 2026-11-28 with the user's third round of feedback: a hands-on Imbuing Altar, jars that hold essence and wellsprings, and wild magic trees. Background on the original mod: [research/thaumcraft-inventory.md](research/thaumcraft-inventory.md). Numbers are starting points to tune in play tests.
 
 ## 1. Brief and pillars
 
@@ -85,7 +85,7 @@ The Almanac keeps a **scan collection** with pages to fill, like the shipping an
 
 ## 6. Growing and making
 
-**New trees** (saplings from the Wizard, grow like vanilla trees, can be tapped):
+**New trees** grow like vanilla trees and can be tapped. Plant saplings from the Wizard, or find them **growing wild**: they spawn at random in the forests (Cindersap, the mountain woods, the Secret Woods), much rarer than ordinary trees, Moonwood rarest of all. Chopping a wild one gives wood and seeds, and another can sprout elsewhere later.
 
 - **Elderwood:** big, gold-flecked; wood for wands and golems. Sometimes grows **Essence Bean pods**.
 - **Moonwood:** pale and rare; once grown it may **hold a small wellspring in its branches**, a new one some weeks after you drain it.
@@ -99,13 +99,50 @@ The Almanac keeps a **scan collection** with pages to fill, like the shipping an
 | Station | Works like | Does |
 | --- | --- | --- |
 | Cauldron | Crafting table plus wand essence | Alchemy recipes |
-| Distiller | Keg | Turns an item into essence crystals overnight |
+| Distiller | Keg | Breaks an item down into liquid essence overnight, poured into a matching jar nearby (or held until you collect it) |
 | Arcane Workbench | Crafting table plus wand essence | Foci and magic gear |
-| Imbuing Altar | A big ritual | Item in the middle, ingredients on 4 to 8 pedestals, ready next morning. Untidy rituals add a little Murk |
-| Essence Jar | Chest | Stores essence; stations and pedestals draw from jars nearby |
+| Imbuing Altar | A live ritual (section 7) | Builds the best magic items while you watch and tend it |
+| Essence Jar | Chest | A glass jar holding one essence, filled by the Distiller or your wand; the altar and pedestals draw from jars nearby |
 | Charging Pedestal | Machine | Refills your wand from jars |
 
-## 7. Junimo golems
+## 7. Imbuing and jars
+
+### The Imbuing Altar
+
+A hands-on ritual, built **indoors or outdoors**. There is **one layout**: the altar in the middle and a pedestal at each corner of a 5 x 5 square.
+
+```
+P . . . P
+. . . . .
+. . A . .
+. . . . .
+P . . . P
+```
+
+1. Place the item you are improving on the altar.
+2. Walk round and set an ingredient on each pedestal. You see every item sitting there.
+3. Make sure **Essence Jars** nearby hold what the recipe needs. Jar essence comes from distilling, so preparing for a big ritual is part of the fun.
+4. Tap the altar with your wand. The ritual plays out live, about half a minute: essence streams from the jars, and the pedestal items lift and are drawn in one by one.
+5. Tend it. An unsteady ritual has little mishaps you can fix: an item hops off a pedestal (put it back), a puff of Murk appears (swat it), a jar runs dry (the ritual waits).
+
+**Stability** comes from things placed within 6 tiles: candles, torches and lamps, crystal clusters, flowers and potted plants, statues and decor, Shimmer Leaf. No symmetry is needed. Different kinds of things count for more than piles of one, so a nicely decorated ritual room is a safe one. A gauge shows the stability before you start. If a ritual does collapse, you lose one pedestal ingredient and gain a little Murk; the item on the altar is always safe.
+
+### Essence Jars
+
+One essence per jar, with the level visible through the glass and a little label for the essence. A row of full jars should look like something you are proud of in your house. Jars keep their contents when picked up and moved.
+
+### Wellspring Jars
+
+Yes, **a jar can capture a wellspring, and you can use it**.
+
+- Craft an empty Wellspring Jar, hold it to a wellspring and hold the wand button. The whole wellspring is pulled in, with whatever essence it has left.
+- Carry it home and set it down anywhere, inside or out. It floats and glows in the glass.
+- **Use it:** draw from it with your wand whenever you like, or leave it near the altar or a Charging Pedestal, which drink from it like an essence jar.
+- It does not refill. When it runs dry the jar is empty again and can catch another. Capturing counts as taking it from the world, so a new wellspring appears elsewhere.
+- A **Hungry** wellspring in a jar is the exception: feed it spare items and it keeps making essence, a home supply and a recycler in one.
+- Radiant, Gloom and Murky ones keep their nature in the jar. Flickering ones stop fading once caught.
+
+## 8. Junimo golems
 
 A golem is a **tiny exo-suit that a Junimo climbs into and drives**.
 
@@ -138,11 +175,11 @@ A golem is a **tiny exo-suit that a Junimo climbs into and drives**.
 
 **Getting them:** unlocked when the Junimos appear (one Community Center bundle; on the Joja route, 3 hearts with the Wizard). Golems never trample crops or block doors.
 
-## 8. Murk
+## 9. Murk
 
 A gentle stand-in for warp and taint. A faint purple haze and a tiny debuff on you, from gloomy or murky wellsprings and untidy rituals. It can spread a little **inside your house** as dusty patches: slow, capped, wiped with one swing. A soak in the town spa washes it off you. Shimmer Leaf blooms tidy patches by themselves. Never touches crops, animals or items. Can be switched off.
 
-## 9. The Almanac
+## 10. The Almanac
 
 The guidebook and the research tree in one, like the Tinkerer's Journal: chapters, goals that tick off per player, live recipes, a thank-you letter and gift per chapter. Each entry is bought with **Insight** once its chapter is open. Costs in brackets.
 
@@ -153,50 +190,51 @@ The guidebook and the research tree in one, like the Tinkerer's Journal: chapter
 | **3. Cauldron and Garden** (Mines 40, Wizard 2 hearts) | Cauldron (10), Witchlight (5), Bright Coal (5), Arcane Alloy (10), Woven Cloth (10), Elderwood (10), Cinder Flower (5), Transmute bars (15), Ore doubling (20), Copy materials: clay, slime, fibre (15), Distiller (15), Essence Jar (10), Hungry Chest (10) |
 | **4. Junimo Helpers** (Junimos appear) | Golem Bell and Straw rig (10), Gather (5), Harvest (10), Porter (10), Water (10), Elderwood rig (15), Lumber (10), Rancher (15), Tender (15), Stone rig (20), Golem hats (5) |
 | **5. Artifice** (Mines 80, Wizard 4 hearts) | Arcane Workbench (15), Elderwood Wand (20), Ember, Rime, Delve, Spark, Lantern, Bloom foci (10 each), Focus upgrades (20), Seer's Spectacles (15), Wayfarer Boots (15), Essence Locket (15), Charging Pedestal (15), Swift and Warding paving (5 each), Arcane Lamp (10) |
-| **6. Imbuing** (Mines 120, Wizard 5 hearts) | Imbuing Altar (25), Moonwood (20), Empowered axe, pickaxe, hoe, can, sword (15 each), Extra enchants (20), Ward Ring (20), Growth and Fertility Lamps (15 each), Iron rig (25), Golem upgrades (20), Guard and Fisher (20), Trotting Trunk (25) |
-| **7. Deep Magic** (Skull Cavern 25, Wizard 7 hearts) | Moonwood Wand (30), Blink and Mason foci (15 each), Bottled Wellspring (30), Twin Mirrors (25), Self-Stirring Cauldron (25), Murk lore and Shimmer Leaf (10), Essence Beans (20), The Hoarder, a night trader (15) |
+| **6. Imbuing** (Mines 120, Wizard 5 hearts) | Imbuing Altar and pedestals (25), Moonwood (20), Wellspring Jar (30), Empowered axe, pickaxe, hoe, can, sword (15 each), Extra enchants (20), Ward Ring (20), Growth and Fertility Lamps (15 each), Iron rig (25), Golem upgrades (20), Guard and Fisher (20), Trotting Trunk (25) |
+| **7. Deep Magic** (Skull Cavern 25, Wizard 7 hearts) | Moonwood Wand (30), Blink and Mason foci (15 each), Twin Mirrors (25), Self-Stirring Cauldron (25), Murk lore and Shimmer Leaf (10), Essence Beans (20), The Hoarder, a night trader (15) |
 | **8. The Beyond** (Ginger Island volcano) | Beyond Gate (40), Starmetal (30), Starmetal Staff (40), Starfall focus (40), the boss |
 
 **Empowered tools** add one power to your own iridium tool: the axe fells a whole tree and pulls the drops to you; the pickaxe hints at ore and gems in rocks; the hoe tills a wide patch; the watering can keeps soil wet two days; the sword pushes monsters back with a gust.
 
-**Bottled Wellspring:** catch a wellspring and set it on the farm. It still does not refill, except a Hungry one, which you can keep fed with spare items as a home supply.
-
 **Lost Pages** turn up in chests, fishing treasure, trash cans and artifact spots and give free Insight.
 
-## 10. Multiplayer, settings, other pack mods
+## 11. Multiplayer, settings, other pack mods
 
 - Wellsprings, golems and stations are shared and run by the host. Insight, unlocks and wand essence are per player (a setting can share research).
 - Settings: drain speed, wellspring count, research cost, skip scanning game, tier gates, Murk on/off, golem limit. **Test mode** (off by default).
 - Mod Master already waters and pets; golem jobs that overlap matter when those tweaks are off. Golems can deliver into Energistics chests. The Fisher golem never opens Fisherman's minigame.
 
-## 11. Roadmap
+## 12. Roadmap
 
 | M | Name | Done when |
 | --- | --- | --- |
 | M0 | Foundations | Core rules, placeholder art, test mode and self-test run on PC and Decks |
 | M1 | Sight | Lens shows wellsprings; scanning game gives Insight; Almanac chapter 1 |
 | M2 | Wand | Draining a wellspring dry makes a new one appear elsewhere; spread stays even over a season |
-| M3 | Cauldron and Garden | First recipes, Distiller and jars work; Elderwood grows |
+| M3 | Cauldron and Garden | First recipes, Distiller and jars work; magic trees grow, planted and wild |
 | M4 | Junimo golems | Harvest golem and Porter fill a chest for a week untouched |
 | M5 | Artifice | Wand upgrade and four foci |
-| M6 | Imbuing | An empowered tool; golem upgrades |
-| M7 | Deep magic | Bottled Hungry wellspring at home; Murk and the spa |
+| M6 | Imbuing | A live ritual makes an empowered tool; a captured wellspring charges a wand at home; golem upgrades |
+| M7 | Deep magic | Murk and the spa; mirrors and the Self-Stirring Cauldron |
 | M8 | The Beyond and release | Boss beaten; two Decks pass online co-op; Nexus page |
 
 **First pass: M0 to M4.** Art: [art-asset-list.md](art-asset-list.md). Build details: [implementation-plan.md](implementation-plan.md).
 
-## 12. Decisions and proposals
+## 13. Decisions and proposals
 
-**Said by the user (2026-11-28):** own Stardew-style names; scanning is a mini game with a build-style scanner cursor; warp and taint tiny, maybe visual, washed off at the spa, gentle spread in the house; golems are exo-suits Junimos drive, in the first pass; no blood magic; new trees and plants; simplify to be more Stardew; wellsprings do not refill but respawn randomly, evenly spread; Hungry ones eat things; go deeper.
+**Said by the user (2026-11-28):** own Stardew-style names; scanning is a mini game with a build-style scanner cursor; warp and taint tiny, maybe visual, washed off at the spa, gentle spread in the house; golems are exo-suits Junimos drive, in the first pass; no blood magic; new trees and plants; simplify to be more Stardew; wellsprings do not refill but respawn randomly, evenly spread; Hungry ones eat things; go deeper; magic trees also spawn wild in forests, rarer; the Imbuing Altar is an active ritual with items placed on pedestals, one layout, indoors or out, fed by essence jars and distilled ingredients, steadied by decor and plants in range with no symmetry rule; jars that hold essence and wellsprings should look beautiful.
 
-**Claude's proposals in v3, please check:**
+**Claude's proposals, please check:**
 
 1. "Juno mod" read as Junimo: golems unlock when the Junimos appear.
 2. Hungry wellsprings are the one exception to "no refill": eating makes them grow.
 3. Cut to simplify: the eight compound essences, wand caps, the Study Desk (buy research in the Almanac), the clay golem, node preserving and stabilising, altar symmetry maths.
 4. Overflow essence becomes Insight, so a full wand never blocks a respawn.
 5. Job hats on the Junimos instead of carved golem cores.
+6. The altar layout (four corner pedestals, 5 x 5), the half-minute ritual and its three mishaps, and that a collapse only costs one ingredient.
+7. Wellspring Jars arrive with Imbuing (chapter 6), are reusable, and the altar can drink from them.
+8. Jars and the altar use the six essences. If "other ingredients you had to distill" meant the original's extra essence kinds (life, metal, beast and so on), say so and a few can come back.
 
-## 13. Credits and limits
+## 14. Credits and limits
 
 Inspired by Thaumcraft by Azanor. Not affiliated with or endorsed by its author. No code, art, sounds or text from it is used. This repo is public.

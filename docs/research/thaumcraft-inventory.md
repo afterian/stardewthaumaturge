@@ -31,7 +31,7 @@ Researched 2026-11-28. This is reference material for what the original does and
 | Node recharge and draining | Nodes slowly refill; draining one empty can damage it | Change | No refill: a drained wellspring pops and a new one spawns elsewhere | 2 |
 | Nodes feeding on each other | Big nodes eat small ones | Cut | Too fiddly | |
 | Node Tapping I/II, Node Preserver | Drain faster; never empty a node | Simplify | Faster draining only; you want to empty them | 2 |
-| Node in a Jar | Carry a node home; it stops recharging | Keep | **Bottled Wellspring**, placed on the farm | 7 |
+| Node in a Jar | Carry a node home; it stops recharging | Keep | **Wellspring Jar**: capture, place and use | 6 |
 | Node stabilizers, transducer, energized nodes | Industrialise nodes for constant power | Cut | A fed Hungry wellspring in a bottle is the home supply | |
 | Ores and crystal shards | Six elemental crystals found underground | Keep | **Essence Crystals** from Mine rocks and geodes | 1-2 |
 | Greatwood and Silverwood trees | Magic woods for wands | Keep | **Elderwood** and **Moonwood** saplings (Wizard's mail) | 5 |
@@ -98,7 +98,7 @@ Researched 2026-11-28. This is reference material for what the original does and
 | Thaumcraft feature | What it does | Verdict | In Thaumaturge | M |
 | --- | --- | --- | --- | --- |
 | Arcane Worktable | Crafting that costs wand vis | Keep | **Arcane Workbench** | 5 |
-| Infusion altar and pedestals, with instability | Big rituals that build the best items | Keep | **Imbuing Altar** with pedestals; symmetry lowers risk | 6 |
+| Infusion altar and pedestals, with instability | Big rituals that build the best items | Keep | **Imbuing Altar**: live ritual, one layout, decor in range steadies it | 6 |
 | Infusion enchanting | Enchantments by ritual | Simplify | Extra enchants at the altar | 7 |
 | Elemental tools (axe, pick, sword, shovel, hoe) | Tools with powers | Keep | Rituals that add a power to your own iridium tools and sword | 6 |
 | Boots of the Traveler, Thaumostatic Harness and Girdle | Speed, flight | Simplify | **Wayfarer Boots**; no flight | 5 |

@@ -1,6 +1,6 @@
 # Stardew Thaumaturge - Code implementation plan (draft)
 
-Written 2026-11-28 from [design-plan.md](design-plan.md). The design plan says *what*; this says *how and in what order*. Matches design plan v3.
+Written 2026-11-28 from [design-plan.md](design-plan.md). The design plan says *what*; this says *how and in what order*. Matches design plan v4.
 
 ## 1. Approach
 
@@ -18,7 +18,7 @@ src/StardewThaumaturge.Core/        no game references
   Wand/         WandTier, FocusSpec, FocusUpgrade, CostCalculator
   Research/     AlmanacEntry, ResearchTree, Insight, ScanLog
   Scanning/     ScanMinigame (motes, timing, scoring), ScanTargets
-  Alchemy/      CauldronRecipe, AltarRecipe
+  Alchemy/      CauldronRecipe, AltarRecipe, Stability, RitualRunner (stages and mishaps)
   Golems/       RigSpec, JobPlanner, TaskQueue, FilterRules
   Murk/         MurkLevel, SpreadRules
   Progression/  TierGate, GateEvaluator
@@ -30,7 +30,7 @@ src/StardewThaumaturge/
   Content/      items, big craftables, recipes, mail, maps (via AssetRequested)
   World/        WellspringRenderer, LensOverlay, ScanCursor, drain effects
   Wand/         input handling, charge HUD, foci
-  Blocks/       Cauldron, Distiller, Jar, Workbench, Altar, ChargingPedestal
+  Blocks/       Cauldron, Distiller, Jar, Workbench, Altar, Pedestal, WellspringJar, ChargingPedestal
   Golems/       spawning, pathing, job execution
   UI/           AlmanacMenu (guide, research, collection), ScanMinigameView, WorkbenchMenu, GolemMenu, FocusWheel
   Multiplayer/  messages, host router
@@ -52,6 +52,7 @@ tests/StardewThaumaturge.Tests/
 | S8 | Online co-op for per-player research with host-owned world | Host-authoritative messages, same pattern as Energistics | M2, hardened M8 |
 | S9 | New trees and plants through the vanilla tree and crop systems | `Data/WildTrees`, `Data/Crops`, forage spawn entries | M3 |
 | S10 | A Hungry wellspring pulling in debris and forage safely | Only touch dropped items, forage, weeds and loose stones; never placed objects | M2 |
+| S11 | A live ritual: items drawn on pedestals, essence streams, mishaps, works in multiplayer and survives being interrupted | Host runs the ritual as a timed state machine; clients only draw it; leaving or saving cancels it with nothing lost | M6 (prototype during M3) |
 
 ## 4. Saved data
 
@@ -70,11 +71,11 @@ SaveModel { SchemaVersion;
 | M0 | AssetCatalog, SaveModel, GateEvaluator, test helpers | Ids, TextureRegistry, settings menu, test mode, self-test runner (start from Mod Master's), spikes S2 and S3 | `boot`, `save-reload` |
 | M1 | SpawnDirector, ScanLog, ScanMinigame | Wizard mail, Lens, wellspring drawing, scan cursor and game, Almanac chapter 1 and collection | `first-letter`, `scan-minigame`, `see-wellsprings` |
 | M2 | DrainRules, HungryRules, CostCalculator, ResearchTree | Twig Wand, charge HUD, draining, respawn, buying entries, crystal rocks | `drain-respawn`, `spread-season`, `hungry-eats`, `overflow`, `research` |
-| M3 | DistillTable, cauldron recipes | Cauldron, Distiller, jars, materials, Elderwood, Cinder Flower, Hungry Chest | `cauldron-recipes`, `distil`, `grow-trees` |
+| M3 | DistillTable, cauldron recipes, wild tree spawn rules | Cauldron, Distiller, Essence Jars, materials, Elderwood (planted and wild), Cinder Flower, Hungry Chest | `cauldron-recipes`, `distil-to-jar`, `grow-trees`, `wild-trees` |
 | M4 | RigSpec, JobPlanner, TaskQueue | Golem Bell, rigs (Straw, Elderwood, Stone), seven job hats, golem menu | one per job, `golem-week`, `golem-save-reload` |
 | M5 | Wand tiers, focus specs | Arcane Workbench, wand upgrade at the Wizard, foci, focus wheel, Spectacles, boots, locket, pedestal, paving | `wand-upgrade`, one per focus |
-| M6 | AltarRecipe, upgrades, filters | Altar, empowered tools, Moonwood, lamps, Iron rig, golem upgrades, Guard, Fisher, Trunk | `ritual`, one per tool power and upgrade |
-| M7 | MurkLevel, SpreadRules | Moonwood Wand, bottled wellsprings, mirrors, Self-Stirring Cauldron, Murk and spa, Essence Beans, the Hoarder | `bottle-hungry`, `murk-spread-and-clean`, `murk-off` |
+| M6 | AltarRecipe, Stability, RitualRunner, upgrades | Altar and pedestals, live ritual, Wellspring Jar, empowered tools, Moonwood, lamps, Iron rig, golem upgrades, Guard, Fisher, Trunk | `ritual-steady`, `ritual-mishaps`, `ritual-indoors`, `capture-and-use`, one per tool power and upgrade |
+| M7 | MurkLevel, SpreadRules | Moonwood Wand, mirrors, Self-Stirring Cauldron, Murk and spa, Essence Beans, the Hoarder | `murk-spread-and-clean`, `murk-off` |
 | M8 | Beyond layout | Realm, boss, questline, Staff, multiplayer hardening, Nexus page | `playthrough` (day one to the last Almanac page) |
 
 The first pass is M0 to M4.

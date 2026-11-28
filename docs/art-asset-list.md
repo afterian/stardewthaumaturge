@@ -1,6 +1,6 @@
 # Stardew Thaumaturge - Art asset list (draft)
 
-Drafted 2026-11-28 from [design-plan.md](design-plan.md). Matches design plan v3. **The first pass is M1 to M4; make those first.** Item numbers are stable IDs, so they are not always in order. Editable originals go in `artwork/source/`, final PNGs in `artwork/exports/` with the file names below. Code uses placeholders until a file exists.
+Drafted 2026-11-28 from [design-plan.md](design-plan.md). Matches design plan v4. **The first pass is M1 to M4; make those first.** Item numbers are stable IDs, so they are not always in order. Editable originals go in `artwork/source/`, final PNGs in `artwork/exports/` with the file names below. Code uses placeholders until a file exists.
 
 ## Style guide
 
@@ -9,6 +9,16 @@ Drafted 2026-11-28 from [design-plan.md](design-plan.md). Matches design plan v3
 - **Essence colours, used everywhere:** Air pale yellow, Water blue, Fire red, Earth green, Light white-gold, Shadow violet.
 - **One magic accent:** a soft glowing rune marks anything that is "awake".
 - **Original only.** Do not copy or trace Thaumcraft or vanilla Stardew sprites. Junimo drivers are drawn fresh in the Stardew style.
+
+## Jars: the showpiece
+
+The user wants the jars to be well designed and lovely to look at; give them more polish than anything else, and do a concept pass before final frames.
+
+- **Glass** you can see into: a back layer, the essence inside, then a front layer with one or two crisp highlights, so code can draw the contents between them.
+- **Fittings** in warm wood and aged brass: cork or domed lid, a band, a small stand.
+- **Essence Jar:** a squat rounded apothecary jar with a hanging paper tag carrying the essence symbol. The liquid level reads at a glance and the surface shimmers.
+- **Wellspring Jar:** taller and grander, a bell jar on a carved base, with the captive swirl floating clear of the glass and casting a soft glow.
+- A shelf of six full essence jars should look like a set.
 
 ## Sprite specs
 
@@ -64,7 +74,10 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 | 21 | `magic-plants.png` | 16x16 | cinder flower, shimmer leaf, essence bean | Forage and produce items |
 | 83 | `bean-crop.png` | vanilla crop row | stages | Essence Bean plant, white pods for tinting |
 | 38 | `distiller.png` | 16x32 | idle, working 1, working 2 | Copper still with glass coil |
-| 39 | `essence-jar.png` | 16x32 | glass, fill mask, lid | Jar; fill tinted by code |
+| 39 | `essence-jar.png` | 16x32 | back glass, front glass, lid | Layered apothecary jar; see "Jars: the showpiece" |
+| 88 | `essence-jar-fill.png` | 16x32 | 8 levels x 2 shimmer | Liquid in white/grey for tinting |
+| 89 | `essence-tags.png` | 9x9 | air, water, fire, earth, light, shadow | Paper tags with each essence symbol |
+| 90 | `wild-saplings.png` | 16x16 | elderwood x 3, moonwood x 3 | Young wild growth stages, if the vanilla tree sheet layout does not already cover them |
 | 44 | `hungry-chest.png` | 16x32 | closed, open, chomp | Chest with a toothy lid, cute not scary |
 | 84 | `crystal-rocks.png` | 16x16 | 6 rocks, 6 clusters | Mine rocks and decorative clusters per essence |
 | 33 | `saplings.png` | 16x16 | elderwood, moonwood | Sapling items |
@@ -105,8 +118,13 @@ Each golem is a tiny exo-suit with a Junimo sitting in an open cockpit, visibly 
 
 | # | File | Size | Frames | Description |
 | --- | --- | --- | --- | --- |
-| 36 | `imbuing-altar.png` | 32x32 | idle, active 1, active 2, failed | Stone altar with a floating rune cube |
-| 37 | `imbuing-pedestal.png` | 16x32 | idle, active | Small pedestal; item drawn on top by code |
+| 36 | `imbuing-altar.png` | 32x32 | idle, ready, active 1, active 2, collapsed | Stone altar with an inlaid rune ring; reads well indoors and out |
+| 37 | `imbuing-pedestal.png` | 16x32 | idle, holding, active | Small carved pedestal; the item is drawn on top by code |
+| 91 | `ritual-effects.png` | 16x16 | stream x 6, lift x 4, mote x 4 | Essence streams (white for tinting), items lifting, sparks |
+| 92 | `ritual-mishaps.png` | 16x16 | murk puff x 4, dry jar, fallen item marker | Things to notice and fix during a ritual |
+| 93 | `stability-gauge.png` | 48x8 | frame, fill | Calm-to-wild gauge |
+| 94 | `wellspring-jar.png` | 16x32 | empty back, empty front, base, capturing x 4 | Bell jar showpiece; the captive swirl is item 95 |
+| 95 | `wellspring-jar-swirls.png` | 16x16 | calm x 4, radiant x 4, gloom x 4, hungry x 4, murky x 4 | Small swirls drawn inside the jar (white for tinting) |
 | 40 | `empower-marks.png` | 9x9 | axe, pick, sword, can, hoe | Rune badge drawn on an empowered tool |
 | 41 | `ward-ring.png` | 16x16 | base, upgrade 1, upgrade 2 | Ring with a small shield stone |
 | 42 | `lamps.png` | 16x32 | arcane, growth, fertility (lit) | Three brass lamps |
@@ -115,7 +133,6 @@ Each golem is a tiny exo-suit with a Junimo sitting in an open cockpit, visibly 
 
 | # | File | Size | Frames | Description |
 | --- | --- | --- | --- | --- |
-| 58 | `bottled-wellspring.png` | 16x32 | 4 | Large bell jar with a captive swirl |
 | 60 | `twin-mirrors.png` | 16x32 | idle, active | Oval mirror on a stand |
 | 62 | `murk.png` | 16x16 | 4 floor patches, 4 haze frames | Soft dusty violet patches for the house floor and a faint haze around the farmer; gentle, not gross |
 | 72 | `golem-hats.png` | 16x16 | 4 | Top hat, red cap, bow tie, spectacles |
@@ -133,4 +150,4 @@ Each golem is a tiny exo-suit with a Junimo sitting in an open cockpit, visibly 
 
 Items 64 to 70 are retired (blood magic is not part of this mod).
 
-Also retired by v3: items 6, 12, 23, 24, 25, 43, 45, 48, 59, 61, 63, 71 and 73.
+Also retired by v3: items 6, 12, 23, 24, 25, 43, 45, 48, 58, 59, 61, 63, 71 and 73.

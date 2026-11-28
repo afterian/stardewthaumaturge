@@ -1,11 +1,11 @@
 # Stardew Thaumaturge - Handoff
 
-Date: 2026-11-28. Status: **scaffold built; design v3 (two rounds of user feedback); no features built; the user is reviewing the plan.** A hello-world SMAPI mod (`src/StardewThaumaturge/`) that loads, logs its version and adds a `thaumaturge` console command; a game-independent `StardewThaumaturge.Core` library; xUnit tests and CI.
+Date: 2026-11-28. Status: **scaffold built; design v4 (three rounds of user feedback); no features built; the user is reviewing the plan.** A hello-world SMAPI mod (`src/StardewThaumaturge/`) that loads, logs its version and adds a `thaumaturge` console command; a game-independent `StardewThaumaturge.Core` library; xUnit tests and CI.
 
 ## Read these, in order
 
 1. `docs/HANDOFF.md`: this file.
-2. `docs/design-plan.md`: the design. Decisions and open proposals are in section 12.
+2. `docs/design-plan.md`: the design. Decisions and open proposals are in section 13.
 3. `docs/research/thaumcraft-inventory.md`: every feature of the original and what we do with it.
 4. `docs/implementation-plan.md`: code layout, spikes, milestones.
 5. `docs/art-asset-list.md`: sprites by milestone.
@@ -13,7 +13,7 @@ Date: 2026-11-28. Status: **scaffold built; design v3 (two rounds of user feedba
 
 ## Open items
 
-- [ ] **v3 proposals:** the user to check design plan section 12.
+- [ ] **Proposals:** the user to check design plan section 13.
 - [ ] **First in-game load:** on a Steam Deck (or the PC), check SMAPI lists Stardew Thaumaturge.
 
 ## Next steps
