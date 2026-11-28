@@ -1,6 +1,8 @@
 # Stardew Thaumaturge - Art brief and asset list
 
-For the art director. Updated 2026-11-28 from design plan v4. No art exists yet, and nothing in the mod is built with stand-in art: features wait for the real thing.
+For the art director. Updated 2026-11-28 from design plan v4. Nothing in the mod is built with stand-in art: features wait for the real thing.
+
+Frame-by-frame answers for rows 29, 32, 33, 38, 65, 67, 72, 74 and 75 are in [the engineer's answers](art-answers-01.md).
 
 ## The mod in one paragraph
 
@@ -95,11 +97,11 @@ Batches follow the build order. Batches 1 to 4 are the first release.
 | 26 | `arcane-alloy.png` | 16x16 | 1 | Magic metal bar |
 | 27 | `woven-cloth.png` | 16x16 | 1 | Magic cloth |
 | 28 | `magic-plants.png` | 16x16 | cinder flower, shimmer leaf, essence bean | New plant produce |
-| 29 | `bean-crop.png` | vanilla crop row | growth stages | Essence Bean plant. Pods tintable |
+| 29 | `bean-crop.png`, `bean-crop-pods.png` | 16x32 | seed A, seed B, sprout, low, tall, ready, regrow | Essence Bean plant. Pods in the second file, tintable, ready frame only |
 | 30 | `saplings.png` | 16x16 | elderwood, moonwood | Sapling items |
 | 31 | `woods.png` | 16x16 | elderwood, moonwood | Wood items |
-| 32 | `tree-elderwood.png` | 48x160 | one file per season look | Broad, deep brown, gold-flecked tree |
-| 33 | `tree-moonwood.png` | 48x160 | one file per season look | Pale, silvery, rare tree |
+| 32 | `tree-elderwood-<season>.png` | parts, up to 48x96 | seed, sprout, sapling, young, full, stump, leaf bits | Broad, deep brown, gold-flecked tree; four season files |
+| 33 | `tree-moonwood-<season>.png` | parts, up to 48x96 | same as row 32 | Pale, silvery, rare tree; four season files |
 | 34 | `hungry-chest.png` | 16x32 | closed, open, chomp | A chest with a toothy lid, cute |
 
 ### Batch 4: Junimo golems
@@ -109,7 +111,7 @@ Batches follow the build order. Batches 1 to 4 are the first release.
 | 35 | `golem-straw.png` | 16x24, sheet 64x96 | 4 walk x 4 facings | Exo-suit with a Junimo visibly driving, room for a hat |
 | 36 | `golem-elderwood.png` | 16x24, sheet 64x96 | 4 walk x 4 facings | Same proportions, in Elderwood |
 | 37 | `golem-stone.png` | 16x24, sheet 64x96 | 4 walk x 4 facings | Same proportions, in stone |
-| 38 | `golem-work.png` | 16x24 | per body x 4 | Bending and working pose |
+| 38 | `golem-work-<body>.png` (straw, elderwood, stone, iron) | 16x24, sheet 64x96 | 4 work frames x 4 facings | One shared reach-and-bend loop |
 | 39 | `golem-items.png` | 16x16 | one per body, including iron | Inventory figurines |
 | 40 | `job-hats.png` | 16x16 | gather, harvest, water, porter, lumber, rancher, tender | Tiny job hats, readable on the golem and in the inventory |
 | 41 | `golem-bell.png` | 16x16 | 1 | Bell used to command golems |
@@ -146,9 +148,9 @@ Batches follow the build order. Batches 1 to 4 are the first release.
 | 62 | `ward-ring.png` | 16x16 | base, upgrade 1, upgrade 2 | Shield ring |
 | 63 | `garden-lamps.png` | 16x32 | growth, fertility | Crop and animal lamps |
 | 64 | `golem-iron.png` | 16x24, sheet 64x96 | 4 walk x 4 facings | Iron exo-suit |
-| 65 | `golem-upgrades.png` | 16x16 | 6 | Gem upgrades, one per essence |
+| 65 | `golem-upgrades.png` | 16x16 | 6 | Gem icons, one per essence (inventory and menu) |
 | 66 | `job-hats-late.png` | 16x16 | guard, fisher | Two more hats |
-| 67 | `trotting-trunk.png` | 16x24 | 4 walk x 4 facings | A chest on stubby legs |
+| 67 | `trotting-trunk.png` | 16x24, sheet 64x120 | 4 hop x 4 facings, then half open, open | A chest on stubby legs |
 
 ### Batches 7 and 8: later, may change
 
@@ -158,10 +160,17 @@ Batches follow the build order. Batches 1 to 4 are the first release.
 | 69 | `self-stirring-cauldron.png` | 16x32 | idle, stirring x 3 | Automatic alchemy |
 | 70 | `murk.png` | 16x16 | 4 floor patches, 4 haze frames | Dusty violet patches and a faint haze; gentle, not gross |
 | 71 | `golem-cosmetic-hats.png` | 16x16 | 4 | Top hat, red cap, bow tie, spectacles |
-| 72 | `hoarder.png` | 16x32 | 4 walk x 4 facings | Small hooded night trader with a huge pack |
+| 72 | `hoarder.png` | 16x32, sheet 64x160 | 4 walk x 4 facings, then 4 waiting | Small hooded night trader with a huge pack |
 | 73 | `starmetal.png` | 16x16 | ore, bar | Dark blue metal with star flecks |
-| 74 | `beyond-tiles.png` | 16x16 tilesheet | to be specified | Endgame realm and its gate |
-| 75 | `beyond-monsters.png` | to be specified | to be specified | Two guardians and a boss |
+| 74 | `beyond-tiles.png`, `beyond-props.png`, `beyond-gate.png` | see answers | see answers | Endgame realm tiles, props and gate |
+| 75 | `beyond-drifter.png`, `beyond-sentinel.png`, `beyond-keeper.png` | 16x24, 32x32, 64x64 | see answers | Two guardians and a boss |
+
+### Added after the art team's questions
+
+| # | File | Size | Frames | What it is |
+| --- | --- | --- | --- | --- |
+| 78 | `golem-socket.png` | 3x3 | 1 | Glowing gem shown on a golem for each upgrade. Tintable |
+| 79 | `hoarder-portrait.png` | 64x64 | neutral, pleased | Shop portrait |
 
 ### Promotion
 

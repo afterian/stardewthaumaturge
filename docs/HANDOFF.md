@@ -13,7 +13,7 @@ Date: 2026-11-28. Status: **scaffold built; design v4 (three rounds of user feed
 
 ## Open items
 
-- [ ] **Art direction:** the user takes the art brief (`docs/art-asset-list.md`) to an art director for the style.
+- [ ] **Art:** an art team is working from `docs/art-asset-list.md` (style: `docs/art-direction-v02.md`, their notes in `docs/art-production-handoff.md`). Their files in `artwork/`, `tools/` and their docs are not committed: leave them to the art pass unless the user asks. Engineer answers: `docs/art-answers-01.md`.
 - [ ] **Proposals:** the user to check design plan section 13.
 - [ ] **First in-game load:** on a Steam Deck (or the PC), check SMAPI lists Stardew Thaumaturge.
 
