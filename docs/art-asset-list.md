@@ -1,6 +1,6 @@
 # Stardew Thaumaturge - Art asset list (draft)
 
-Drafted 2026-11-28 from [design-plan.md](design-plan.md). Names and contents may change until the design is approved, so **start with M1 and M2**, which are the least likely to move. Editable originals go in `artwork/source/`, final PNGs in `artwork/exports/` with the file names below. Code uses placeholders until a file exists.
+Drafted 2026-11-28 from [design-plan.md](design-plan.md). Updated with the user's answers the same day. **The first pass is M1 to M4; make those first.** Item numbers are stable IDs, so they are not always in order. Editable originals go in `artwork/source/`, final PNGs in `artwork/exports/` with the file names below. Code uses placeholders until a file exists.
 
 ## Style guide
 
@@ -8,7 +8,7 @@ Drafted 2026-11-28 from [design-plan.md](design-plan.md). Names and contents may
 - **Cottage wizardry.** Warm wood, aged brass, cloth, chalk, crystals and candlelight. Think the Wizard's tower and Junimo charm, not a dark fantasy lab.
 - **Essence colours, used everywhere:** Air pale yellow, Water blue, Fire red, Earth green, Light white-gold, Shadow violet.
 - **One magic accent:** a soft glowing rune marks anything that is "awake".
-- **Original only.** Do not copy or trace Thaumcraft, Blood Magic or vanilla Stardew sprites.
+- **Original only.** Do not copy or trace Thaumcraft or vanilla Stardew sprites. Junimo drivers are drawn fresh in the Stardew style.
 
 ## Sprite specs
 
@@ -32,13 +32,15 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 | 1 | `seers-lens.png` | 16x16 | 1 | Round crystal lens in a brass ring with a short wooden handle |
 | 2 | `almanac.png` | 16x16 | 1 | Thick leather book, brass corners, a six-pointed rune on the cover |
 | 3 | `wellspring-calm.png` | 32x32 | 8 | Floating swirl of soft light with orbiting motes; drawn in white/grey so code can tint it per essence |
-| 4 | `wellspring-types.png` | 32x32 | radiant, gloom, flickering, greedy, blighted | One overlay per type: halo; dark core; broken ring; toothy inward spiral; sickly drips |
+| 4 | `wellspring-types.png` | 32x32 | radiant, gloom, flickering, greedy, murky | One overlay per type: halo; dark core; broken ring; toothy inward spiral; dusty violet drips |
 | 5 | `essence-icons.png` | 16x16 | air, water, fire, earth, light, shadow | Six small emblem orbs, each readable by shape as well as colour |
 | 6 | `compound-icons.png` | 16x16 | life, growth, beast, metal, crystal, motion, mind, magic | Same style, eight emblems |
 | 7 | `lost-page.png` | 16x16 | 1 | Torn yellowed page with faint glyphs |
 | 8 | `almanac-frame.png` | 48x48 | 1 | 9-slice open-book border, parchment centre |
 | 9 | `almanac-chapters.png` | 16x16 | 9 | Chapter icons: eye, wand, cauldron, gear-and-quill, altar, golem head, jar, heart, star door |
 | 10 | `scan-sparkle.png` | 16x16 | 6 | Ring of sparks shown on a successful scan |
+| 79 | `scan-cursor.png` | 16x16 | ready, new target, already scanned, busy | Scanner icon used as a build-style cursor: a brass lens with corner brackets |
+| 80 | `scan-minigame.png` | 32x32 | ring x 6, mote x 4, hit, miss | Closing ring, drifting motes (white for tinting), hit and miss flashes |
 
 ## M2: Wand
 
@@ -50,7 +52,7 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 | 14 | `essence-meter.png` | 8x48 | frame, fill | Vertical vial; fill tinted by code |
 | 15 | `drain-stream.png` | 16x16 | 6 | Wisps flowing toward the wand, white for tinting |
 
-## M3: Alchemy
+## M3: Alchemy and growing
 
 | # | File | Size | Frames | Description |
 | --- | --- | --- | --- | --- |
@@ -60,8 +62,26 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 | 19 | `arcane-alloy.png` | 16x16 | 1 | Bar with a violet sheen and a rune stamp |
 | 20 | `woven-cloth.png` | 16x16 | 1 | Folded cloth with gold thread |
 | 21 | `magic-forage.png` | 16x16 | cinder flower, shimmer leaf | Two original forageables |
+| 33 | `saplings.png` | 16x16 | elderwood, moonwood | Sapling items |
+| 34 | `tree-elderwood.png` | vanilla tree sheet 48x160 | 4 seasons (one file each) | Broad, deep brown, golden leaf flecks |
+| 35 | `tree-moonwood.png` | vanilla tree sheet 48x160 | 4 seasons (one file each) | Pale silver bark, blue-white leaves |
 
-## M4: Artifice
+## M4: Junimo golems
+
+Each golem is a tiny exo-suit with a Junimo sitting in an open cockpit, visibly driving: the arms and legs belong to the suit, and the Junimo's face and stalk peek out the top.
+
+| # | File | Size | Frames | Description |
+| --- | --- | --- | --- | --- |
+| 46-50 | `golem-straw.png`, `golem-wood.png`, `golem-clay.png`, `golem-stone.png`, `golem-iron.png` | 16x24 per frame, sheet 64x96 | 4 walk x 4 facings | Five exo-suits with the same proportions, each built of its material, with a Junimo driver. If code is to tint the Junimo, it goes on its own white/grey layer (decided in spike S4). Iron can wait for M6 |
+| 51 | `golem-work.png` | 16x24 | 5 bodies x 4 | Working/bending pose for each body |
+| 52 | `golem-items.png` | 16x16 | 5 bodies | Placement figurines for inventory |
+| 53 | `golem-cores.png` | 16x16 | gather, harvest, water, porter, tender, lumber, rancher, guard, fisher | Round stones carved with a job symbol (guard and fisher can wait for M6) |
+| 54 | `golem-upgrades.png` | 16x16 | 6 primals | Gem inserts (M6) |
+| 55 | `golem-bell.png` | 16x16 | 1 | Brass handbell with a ribbon |
+| 56 | `golem-markers.png` | 9x9 | home, area, take, give, stuck, idle, full | Overlay markers |
+| 57 | `trotting-trunk.png` | 16x24 | 4 walk x 4 facings | Chest on stubby legs |
+
+## M5: Artifice
 
 | # | File | Size | Frames | Description |
 | --- | --- | --- | --- | --- |
@@ -76,11 +96,8 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 | 30 | `essence-locket.png` | 16x16 | 1 | Locket with six tiny stones |
 | 31 | `charging-pedestal.png` | 16x32 | empty, charging 1, charging 2 | Stone pedestal with brass claws |
 | 32 | `paving.png` | 16x16 | swift, warding | Two inlaid floor stones |
-| 33 | `saplings.png` | 16x16 | elderwood, moonwood | Sapling items |
-| 34 | `tree-elderwood.png` | vanilla tree sheet 48x160 | 4 seasons (one file each) | Broad, deep brown, golden leaf flecks |
-| 35 | `tree-moonwood.png` | vanilla tree sheet 48x160 | 4 seasons (one file each) | Pale silver bark, blue-white leaves |
 
-## M5: Imbuing
+## M6: Imbuing
 
 | # | File | Size | Frames | Description |
 | --- | --- | --- | --- | --- |
@@ -95,20 +112,7 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 | 44 | `hungry-chest.png` | 16x32 | closed, open, chomp | Chest with a toothy lid, cute not scary |
 | 45 | `flux-puddle.png` | 16x16 | 4 | Iridescent spill |
 
-## M6: Golems
-
-| # | File | Size | Frames | Description |
-| --- | --- | --- | --- | --- |
-| 46-50 | `golem-straw.png`, `golem-wood.png`, `golem-clay.png`, `golem-stone.png`, `golem-iron.png` | 16x24 per frame, sheet 64x96 | 4 walk x 4 facings | Five little helpers with the same proportions and a chest rune |
-| 51 | `golem-work.png` | 16x24 | 5 bodies x 4 | Working/bending pose for each body |
-| 52 | `golem-items.png` | 16x16 | 5 bodies | Placement figurines for inventory |
-| 53 | `golem-cores.png` | 16x16 | gather, harvest, water, porter, tender, lumber, rancher, guard, fisher | Round stones carved with a job symbol |
-| 54 | `golem-upgrades.png` | 16x16 | 6 primals | Gem inserts |
-| 55 | `golem-bell.png` | 16x16 | 1 | Brass handbell with a ribbon |
-| 56 | `golem-markers.png` | 9x9 | home, area, take, give, stuck, idle, full | Overlay markers |
-| 57 | `trotting-trunk.png` | 16x24 | 4 walk x 4 facings | Chest on stubby legs |
-
-## M7-M9 (later; may change)
+## M7-M8 (later; may change)
 
 | # | File | Size | Frames | Description |
 | --- | --- | --- | --- | --- |
@@ -116,15 +120,8 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 | 59 | `anchor-stone.png` | 16x32 | idle, active | Carved standing stone |
 | 60 | `twin-mirrors.png` | 16x32 | idle, active | Oval mirror on a stand |
 | 61 | `clearbloom.png` | 16x32 | 4 | White flower that sparkles while cleaning |
-| 62 | `blight.png` | 16x16 | 4 floor tiles | Violet-grey creeping patches |
+| 62 | `murk.png` | 16x16 | 4 floor patches, 4 haze frames | Soft dusty violet patches for the house floor and a faint haze around the farmer; gentle, not gross |
 | 63 | `wisp.png` | 16x16 | 4 | Small hostile spark creature |
-| 64 | `calming-salts.png` | 16x16 | 1 | Pouch of pink salts |
-| 65 | `heart-altar.png` | 32x32 | tier 1, 2, 3 x idle, active | Rose-stone basin |
-| 66 | `rune-stones.png` | 16x16 | capacity, speed, thrift | Floor-placed rune blocks |
-| 67 | `heart-orbs.png` | 16x16 | 3 | Glass orbs, increasingly ornate |
-| 68 | `slates.png` | 16x16 | 3 | Inscribed slates |
-| 69 | `charms.png` | 16x16 | water, haste, magnet, lantern, grove, harvest | Small pendants |
-| 70 | `ritual-stone.png` | 16x16 | idle, active | Floor rune |
 | 71 | `infused-seeds.png` | 16x16 | 6 | Seed packets per primal, plus crop sheets once breeding is designed |
 | 72 | `golem-hats.png` | 16x16 | 4 | Top hat, red cap, bow tie, spectacles |
 | 73 | `staff.png` | 16x16 | 1 | Tall staff with a starmetal crown |
@@ -138,3 +135,5 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 | --- | --- | --- | --- |
 | 77 | `mod-icon.png` | 64x64 | Lens and wand crest |
 | 78 | `nexus-banner.png` | 480x120 | Night farm with golems working and wellsprings glowing, title in a pixel font |
+
+Items 64 to 70 are retired (blood magic is not part of this mod).
