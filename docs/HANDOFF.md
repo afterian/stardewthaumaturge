@@ -1,6 +1,6 @@
 # Stardew Thaumaturge - Handoff
 
-Date: 2026-11-28. Status: **M0 and M1 (Sight) built and passing the in-game play-test; M2 (the wand) is next.** The user approved building on 2026-11-28.
+Date: 2026-11-28. Status: **0.7.0, milestones M0 to M7 built and passing the in-game play-test (129 checks). Next: the user's full feature play-test (`docs/testing/full-playtest.md`). M8 (The Beyond) waits for art.**
 
 ## Read these, in order
 
@@ -14,21 +14,18 @@ Date: 2026-11-28. Status: **M0 and M1 (Sight) built and passing the in-game play
 ## Build and test
 
 - `dotnet test tests/StardewThaumaturge.Tests` runs without the game.
-- `deploy\selftest.bat` builds, starts the game with only this mod, loads the latest save (never saved), plays every scenario and writes screenshots to `%LOCALAPPDATA%\StardewThaumaturge\selftestesults`. Close the game first; check no other mod's test is running.
-- By hand: `docs/testing/m1-sight.md`.
+- `deploy\selftest.bat` builds, starts the game with only this mod, loads the latest save (never saved), plays every scenario (`THAUM_SELFTEST_ONLY=a,b` for some) and writes screenshots to `%LOCALAPPDATA%\StardewThaumaturge\selftestesults`. Close the game first and check no other mod's test is running.
+- By hand: `docs/testing/full-playtest.md`.
 
 ## Code map
 
-- `src/StardewThaumaturge.Core`: wellspring spawning, scan log and mini game, Almanac contents, art catalogue.
-- `src/StardewThaumaturge`: `Content/` (items, letter, textures), `Wellsprings/` (saved in the farm's modData), `Scanning/`, `UI/AlmanacMenu`, `Testing/SelfTest`. Player progress lives in the player's modData.
+- `src/StardewThaumaturge.Core`: `Catalog` (items, recipes, rituals), `Almanac`, `Rules` (distil, jars, rituals, Murk, golems, foci), `Wand`, `Wellsprings`, `Scanning`, `Art`.
+- `src/StardewThaumaturge`: `Content/` (data, composed textures), `Wellsprings/`, `Scanning/`, `Magic/` (wand, foci, gear, Murk, trunk and Hoarder), `Stations/` (placed stations, altar ritual, drawing patch), `Golems/`, `World/`, `UI/`, `Testing/SelfTest`.
+- Saved data: player progress in the player's modData; wellsprings and golems in the farm's modData; station contents in each object's modData; paving and Murk patches in location modData. No custom game classes are saved.
 
 ## Open items
 
-- [ ] **The user to try M1** and say how wellsprings and the scanning game feel.
-- [ ] **Not done in M1:** Lost Pages, Mine wellsprings, Woods and Railroad spawns (gated areas), farmhand play (untested).
-- [ ] **Art not committed:** `artwork/review`, `artwork/source`, `tools/` and the art team's docs are still local. Only `artwork/exports` is committed.
-- [ ] **Art still to come for later milestones:** the held candidates (see `docs/art-answers-01.md`).
-
-## Next steps
-
-1. M2: Twig Wand, draining, respawn elsewhere, essence meter, buying the wand chapter, crystal rocks.
+- [ ] **The user's full play-test**, then balance and fixes.
+- [ ] **Multiplayer** (two Decks) untested.
+- [ ] **The Beyond** art (rows 74, 75 of the art list), then M8.
+- [ ] Ideas cut or simplified are listed under "Known limits" in the play-test doc.

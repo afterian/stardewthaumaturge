@@ -39,21 +39,24 @@ internal sealed class WellspringRenderer
         DrawnLastFrame = 0;
         if (!Context.IsWorldReady || !config().Enabled || Game1.eventUp)
             return;
-        bool revealed = HoldingLens || Game1.activeClickableMenu is ScanMenu;
+        bool revealed = HoldingLens || Magic.GearService.WearingSpectacles || Game1.activeClickableMenu is ScanMenu;
+        bool wand = Magic.WandService.TierOf(Game1.player.CurrentItem) != null;
+        int glimmerRange = PlayerData.Knows(Game1.player, "glimmer-sense") ? GlimmerRange * 2 : GlimmerRange;
         foreach (var w in service.In(Game1.currentLocation))
         {
             var centre = Game1.GlobalToLocal(Game1.viewport, WorldCentre(w));
             bool onScreen = centre.X > -128 && centre.Y > -128 && centre.X < Game1.viewport.Width + 128 && centre.Y < Game1.viewport.Height + 128;
             if (!onScreen)
                 continue;
-            if (revealed)
+            // A wand in hand also shows the wellsprings close enough to draw from.
+            if (revealed || wand && Vector2.Distance(Game1.player.Tile, new Vector2(w.X, w.Y)) <= 5)
             {
                 Draw(e.SpriteBatch, w, centre);
                 DrawnLastFrame++;
                 if (!Game1.player.modData.ContainsKey(Ids.SeenWellspring))
                     Game1.player.modData[Ids.SeenWellspring] = "1";
             }
-            else if (Vector2.Distance(Game1.player.Tile, new Vector2(w.X, w.Y)) <= GlimmerRange)
+            else if (Vector2.Distance(Game1.player.Tile, new Vector2(w.X, w.Y)) <= glimmerRange)
             {
                 Glimmer(e.SpriteBatch, w, centre);
             }

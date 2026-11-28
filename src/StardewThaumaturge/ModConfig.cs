@@ -17,6 +17,15 @@ public sealed class ModConfig
     /// <summary>How many wellsprings exist in the world at once.</summary>
     public int WellspringCount { get; set; } = 12;
 
+    /// <summary>Opens the focus wheel while a wand is in hand.</summary>
+    public KeybindList FocusKey { get; set; } = KeybindList.Parse("R, RightStick");
+
+    /// <summary>Murk: a haze, a tiny slow-down and dusty patches at home.</summary>
+    public bool MurkEnabled { get; set; } = true;
+
+    /// <summary>Almanac chapters also need progress in the game (mine floors, hearts).</summary>
+    public bool ChapterGates { get; set; } = true;
+
     /// <summary>Lets the thaum_ console commands hand out items and Insight.</summary>
     public bool TestMode { get; set; } = false;
 

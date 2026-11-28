@@ -114,11 +114,14 @@ public class SightTests
     public void GoalsFollowWhatThePlayerDid()
     {
         var log = new ScanLog();
-        var state = new GuideState(HasLens: true, HasSeenWellspring: false, log);
+        var state = new GuideState { Log = log, Items = new[] { "SeersLens" } };
         Assert.Equal(new[] { "get-lens" }, Almanac.Goals.Where(g => g.Done(state)).Select(g => g.Id));
         log.Record("Wellspring:Calm", ScanGroup.Wonder, false);
         log.Record("NPC:Linus", ScanGroup.Creature, false);
         for (int i = 0; i < 13; i++) log.Record("O:" + i, ScanGroup.Everyday, false);
         Assert.Equal(5, Almanac.Goals.Count(g => g.Done(state)));
+        Assert.True(Almanac.ChapterOpen(2, state));
+        Assert.False(Almanac.ChapterOpen(3, state));
+        Assert.True(Almanac.ChapterOpen(3, state with { MineLevel = 40, WizardHearts = 2 }));
     }
 }

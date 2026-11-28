@@ -2,7 +2,7 @@
 
 Start every session by reading `docs/HANDOFF.md`. It holds the status, decisions, open items and next steps.
 
-- **What:** a Stardew Valley SMAPI mod (C#, .NET 6, Stardew 1.6+). A Thaumcraft-4-inspired magic mod: wand, wellsprings (they never refill; drained ones respawn elsewhere), a scanning mini game, Almanac research, alchemy and Junimo golems (first pass: M0-M4). Keep it Stardew-simple. No blood magic: that is a possible separate tie-in mod.
+- **What:** a Stardew Valley SMAPI mod (C#, .NET 6, Stardew 1.6+). A Thaumcraft-4-inspired magic mod: wand, wellsprings (they never refill; drained ones respawn elsewhere), a scanning mini game, Almanac research, alchemy and Junimo golems (M0-M7 built in 0.7.0; M8 The Beyond waits for art). Keep it Stardew-simple. No blood magic: that is a possible separate tie-in mod.
 - **Source of truth:** `docs/design-plan.md` (design, once agreed) and `docs/decisions.md` (confirmed decisions log). Update `docs/decisions.md` and `docs/HANDOFF.md` status as work lands.
 - **Respect:** credit Thaumcraft (Azanor) as inspiration. Never copy their code, art, sounds, text or item names.
 - **Play tests:** every feature ships with an in-game play-test scenario and an Almanac (guidebook) entry.

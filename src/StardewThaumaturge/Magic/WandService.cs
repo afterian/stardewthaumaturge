@@ -1,0 +1,248 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using StardewModdingAPI;
+using StardewModdingAPI.Events;
+using StardewThaumaturge.Content;
+using StardewThaumaturge.Core;
+using StardewThaumaturge.Wellsprings;
+using StardewValley;
+using StardewValley.Locations;
+using SObject = StardewValley.Object;
+
+namespace StardewThaumaturge.Magic;
+
+/// <summary>
+/// The wand: holding the use button by a wellspring draws its essence; the essence meter; essence
+/// crystals from mine rocks; Lost Pages.
+/// </summary>
+internal sealed class WandService
+{
+    private const int CrystalChance = 7;   // percent of mine rocks
+
+    private readonly IModHelper helper;
+    private readonly WellspringService wellsprings;
+    private readonly Effects effects;
+    private readonly Func<ModConfig> config;
+    private double pending, insightPending, radiantPending;
+    private Wellspring? draining;
+
+    public WandService(IModHelper helper, WellspringService wellsprings, Effects effects, Func<ModConfig> config)
+    {
+        this.helper = helper;
+        this.wellsprings = wellsprings;
+        this.effects = effects;
+        this.config = config;
+        helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
+        helper.Events.Display.RenderedHud += OnRenderedHud;
+        helper.Events.World.ObjectListChanged += OnObjectListChanged;
+        helper.Events.Player.InventoryChanged += OnInventoryChanged;
+        helper.Events.GameLoop.DayStarted += (_, _) => SpawnLostPage();
+    }
+
+    /// <summary>The wellspring being drained right now.</summary>
+    public Wellspring? Draining => draining;
+
+    /// <summary>Lets the play-test hold the button down.</summary>
+    public bool ForceUse { get; set; }
+
+    public static WandTier? TierOf(Item? item) => Ids.NameOf(item) switch
+    {
+        "TwigWand" => WandTier.Twig,
+        "ElderwoodWand" => WandTier.Elderwood,
+        "MoonwoodWand" => WandTier.Moonwood,
+        _ => null,
+    };
+
+    /// <summary>The best wand the player carries: it sets how much essence they can hold.</summary>
+    public static WandTier? Best(Farmer who) => who.Items.Select(TierOf).Where(t => t != null).Max();
+
+    public static int Capacity(Farmer who)
+    {
+        if (Best(who) is not { } tier)
+            return 0;
+        bool locket = who.leftRing.Value?.ItemId == Ids.Item("EssenceLocket") || who.rightRing.Value?.ItemId == Ids.Item("EssenceLocket");
+        return Wands.Spec(tier).Capacity + (locket ? Wands.LocketBonus : 0);
+    }
+
+    /// <summary>The nearest wellspring within the held wand's reach.</summary>
+    public Wellspring? Target(Farmer who, WandTier tier)
+    {
+        int reach = Wands.Spec(tier).Reach;
+        return wellsprings.In(who.currentLocation)
+            .Select(w => (Spring: w, Distance: Vector2.Distance(who.Tile, new Vector2(w.X, w.Y))))
+            .Where(p => p.Distance <= reach + 0.5f)
+            .OrderBy(p => p.Distance)
+            .Select(p => p.Spring)
+            .FirstOrDefault();
+    }
+
+    private bool UseHeld()
+        => ForceUse || Game1.options.useToolButton.Concat(Game1.options.actionButton)
+            .Any(b => helper.Input.IsDown(b.ToSButton()) || helper.Input.IsSuppressed(b.ToSButton()))
+            || helper.Input.IsDown(SButton.ControllerX) || helper.Input.IsDown(SButton.ControllerA);
+
+    private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
+    {
+        draining = null;
+        if (!Context.IsWorldReady || !config().Enabled || Game1.activeClickableMenu != null || Game1.eventUp)
+            return;
+        var who = Game1.player;
+        if (TierOf(who.CurrentItem) is not { } tier)
+            return;
+        PlayerData.Did(who, "held-wand");
+        if (tier >= WandTier.Elderwood)
+            PlayerData.Did(who, "held-elderwood-wand");
+        if (!UseHeld() || Target(who, tier) is not { } spring)
+            return;
+
+        draining = spring;
+        pending += Wands.DrainPerSecond(tier, PlayerData.Knows(who, "quick-draw")) / 60.0;
+        if (e.IsMultipleOf(8))
+        {
+            var from = WellspringRenderer.WorldCentre(spring);
+            var to = who.Position + new Vector2(32, -32);
+            effects.Add(who.currentLocation, "drain-stream", new Rectangle(0, 0, 16, 16), 6, from, to,
+                Textures.Tint(spring.Main), 3f, 0.08);
+        }
+        if (e.IsMultipleOf(30))
+            Game1.playSound("bubbles");
+        if (pending < 1)
+            return;
+        int amount = (int)pending;
+        pending -= amount;
+        Drain(who, spring, tier, amount);
+    }
+
+    /// <summary>Takes up to <paramref name="amount"/> essence from the wellspring into the player's wand.</summary>
+    public void Drain(Farmer who, Wellspring spring, WandTier tier, int amount)
+    {
+        var bag = PlayerData.Essence(who);
+        int capacity = Capacity(who);
+        var result = DrainRules.Drain(spring, bag, capacity, amount);
+        PlayerData.SaveEssence(who, bag);
+        PlayerData.Did(who, "drained");
+
+        insightPending += result.Overflow / (double)DrainRules.OverflowPerInsight;
+        if (spring.Type == WellspringType.Radiant)
+            radiantPending += result.Taken / (double)DrainRules.RadiantPerInsight;
+        if (spring.Type == WellspringType.Gloom && Game1.random.NextDouble() < 0.02)
+            MurkService.Add(who, 2);
+        int insight = (int)insightPending + (int)radiantPending;
+        insightPending -= (int)insightPending;
+        radiantPending -= (int)radiantPending;
+        PlayerData.AddInsight(who, insight);
+
+        wellsprings.Changed(spring);
+        if (result.Emptied)
+        {
+            PlayerData.Did(who, "emptied");
+            effects.Add(who.currentLocation, "wellspring-pop", new Rectangle(0, 0, 32, 32), 6,
+                WellspringRenderer.WorldCentre(spring), colour: Textures.Tint(spring.Main), scale: 5f);
+            Game1.playSound("wand");
+            draining = null;
+        }
+    }
+
+    private void OnRenderedHud(object? sender, RenderedHudEventArgs e)
+    {
+        if (!Context.IsWorldReady || !config().Enabled || TierOf(Game1.player.CurrentItem) == null || Game1.eventUp)
+            return;
+        var b = e.SpriteBatch;
+        var bag = PlayerData.Essence(Game1.player);
+        int capacity = Math.Max(1, Capacity(Game1.player));
+        var sheet = Textures.Get(ArtCatalog.EssenceMeter);
+        var icons = Textures.Get(ArtCatalog.EssenceIcons);
+        for (int i = 0; i < 6; i++)
+        {
+            var at = new Vector2(16 + i * 44, 16);
+            b.Draw(sheet, at, new Rectangle(0, 0, 8, 48), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
+            int filled = (int)Math.Round(40f * bag[(Essence)i] / capacity);
+            if (filled > 0)
+                b.Draw(sheet, at + new Vector2(0, (48 - 4 - filled) * 4), new Rectangle(8, 48 - 4 - filled, 8, filled),
+                    Textures.Tint((Essence)i), 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
+            b.Draw(icons, at + new Vector2(0, 196), new Rectangle(i * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None, 1f);
+            Utility.drawTextWithShadow(b, bag[(Essence)i].ToString(), Game1.tinyFont, at + new Vector2(4, 230), Color.White);
+        }
+    }
+
+    // ---- Essence crystals
+
+    /// <summary>Using a crystal while a wand is carried pours its essence into the wand.</summary>
+    public bool UseCrystal(Farmer who, SObject item)
+    {
+        int index = Catalog.CrystalNames.ToList().IndexOf(Ids.NameOf(item) ?? "");
+        if (index < 0 || Best(who) == null)
+            return false;
+        var bag = PlayerData.Essence(who);
+        if (bag[(Essence)index] >= Capacity(who))
+        {
+            Game1.playSound("cancel");
+            return true;
+        }
+        bag.Add((Essence)index, 10, Capacity(who));
+        PlayerData.SaveEssence(who, bag);
+        who.reduceActiveItemByOne();
+        Game1.playSound("powerup");
+        return true;
+    }
+
+    private void OnObjectListChanged(object? sender, ObjectListChangedEventArgs e)
+    {
+        if (!config().Enabled || e.Location is not MineShaft mine || !Context.IsMainPlayer)
+            return;
+        foreach (var (tile, obj) in e.Removed)
+        {
+            if (!obj.IsBreakableStone() || Game1.random.Next(100) >= CrystalChance)
+                continue;
+            int essence = mine.mineLevel switch
+            {
+                < 40 => Game1.random.Next(2) == 0 ? (int)Essence.Earth : (int)Essence.Water,
+                < 80 => Game1.random.Next(2) == 0 ? (int)Essence.Air : (int)Essence.Water,
+                <= 120 => Game1.random.Next(2) == 0 ? (int)Essence.Fire : (int)Essence.Shadow,
+                _ => Game1.random.Next(6),
+            };
+            Game1.createItemDebris(ItemRegistry.Create(Ids.QItem(Catalog.CrystalNames[essence])), tile * 64, -1, mine);
+        }
+    }
+
+    private void OnInventoryChanged(object? sender, InventoryChangedEventArgs e)
+    {
+        if (!e.IsLocalPlayer)
+            return;
+        foreach (var item in e.Added)
+        {
+            string? name = Ids.NameOf(item);
+            if (name != null && Catalog.CrystalNames.Contains(name))
+                PlayerData.Did(e.Player, "found-crystal");
+            if (name == "LostPage")
+            {
+                // Reading a page: it gives Insight and crumbles.
+                int gain = 5 * item.Stack;
+                PlayerData.AddInsight(e.Player, gain);
+                e.Player.removeItemFromInventory(item);
+                Game1.addHUDMessage(new HUDMessage(helper.Translation.Get("lost-page.read", new { insight = gain }), HUDMessage.newQuest_type));
+            }
+        }
+    }
+
+    /// <summary>Now and then a Lost Page lies somewhere in the valley.</summary>
+    public void SpawnLostPage(bool certain = false)
+    {
+        if (!Context.IsMainPlayer || !config().Enabled || !certain && Game1.random.NextDouble() > 0.2)
+            return;
+        var areas = WellspringService.OpenAreas();
+        if (areas.Count == 0)
+            return;
+        var area = areas[Game1.random.Next(areas.Count)];
+        var location = Game1.getLocationFromName(area.Locations[Game1.random.Next(area.Locations.Count)]);
+        if (location == null)
+            return;
+        var spots = SpotFinder.Find(location.Name).ToList();
+        if (spots.Count == 0)
+            return;
+        var spot = spots[Game1.random.Next(spots.Count)];
+        var page = ItemRegistry.Create<SObject>(Ids.QItem("LostPage"));
+        page.IsSpawnedObject = true;
+        location.objects.TryAdd(new Vector2(spot.X, spot.Y), page);
+    }
+}

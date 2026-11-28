@@ -50,7 +50,7 @@ public class ArtAndTextTests
         // Every translation key the code asks for by literal name: T("some.key").
         foreach (var file in Directory.EnumerateFiles(Mod, "*.cs", SearchOption.AllDirectories))
             foreach (Match m in Regex.Matches(File.ReadAllText(file), "\\bT\\(\"([A-Za-z0-9_.\\-]+)\""))
-                if (!m.Groups[1].Value.EndsWith('.'))
+                if (!m.Groups[1].Value.EndsWith('.') && !m.Groups[1].Value.EndsWith('-'))
                     Assert.Contains(m.Groups[1].Value, keys);
     }
 }

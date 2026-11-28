@@ -5,54 +5,49 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewThaumaturge.Content;
 using StardewThaumaturge.Core;
+using StardewThaumaturge.Golems;
+using StardewThaumaturge.Magic;
 using StardewThaumaturge.Scanning;
+using StardewThaumaturge.Stations;
 using StardewThaumaturge.UI;
 using StardewThaumaturge.Wellsprings;
 using StardewValley;
 using StardewValley.Menus;
+using StardewValley.Objects;
+using StardewValley.TerrainFeatures;
+using StardewValley.Tools;
+using SObject = StardewValley.Object;
+using H = StardewThaumaturge.Stations.StationHelpers;
 
 namespace StardewThaumaturge.Testing;
 
 /// <summary>
 /// The in-game play-test. deploy\selftest.bat starts the game with THAUM_SELFTEST=1: this loads the
 /// most recent save, runs every scenario through the real game, writes a report and screenshots,
-/// and quits WITHOUT saving. It never runs in a normal game.
+/// and quits WITHOUT saving. It never runs in a normal game. THAUM_SELFTEST_ONLY=a,b runs only those.
 /// </summary>
 internal sealed class SelfTest
 {
-    private readonly IModHelper helper;
-    private readonly IMonitor monitor;
-    private readonly IManifest manifest;
-    private readonly Func<ModConfig> config;
-    private readonly ContentEditor content;
-    private readonly WellspringService wellsprings;
-    private readonly WellspringRenderer renderer;
-    private readonly ScanTargets targets;
+    /// <summary>The cleared patch of farm the station and golem scenarios build on (dry, diggable ground).</summary>
+    private static Point Yard = new(64, 20);
 
+    private readonly Services s;
     private readonly StringBuilder report = new();
     private readonly Queue<(string Id, Func<IEnumerable<int>> Run)> queue = new();
+    private readonly string folder = Environment.GetEnvironmentVariable("THAUM_SELFTEST_DIR") ?? "";
     private IEnumerator<int>? running;
     private string runningId = "";
     private int wait, titleTicks, readyTicks, passed, failed;
     private bool loadRequested, started;
     private string? pendingShot;
-    private readonly string folder = Environment.GetEnvironmentVariable("THAUM_SELFTEST_DIR") ?? "";
 
-    public SelfTest(IModHelper helper, IMonitor monitor, IManifest manifest, Func<ModConfig> config, ContentEditor content,
-        WellspringService wellsprings, WellspringRenderer renderer, ScanTargets targets)
+    public SelfTest(Services services)
     {
-        this.helper = helper;
-        this.monitor = monitor;
-        this.manifest = manifest;
-        this.config = config;
-        this.content = content;
-        this.wellsprings = wellsprings;
-        this.renderer = renderer;
-        this.targets = targets;
+        s = services;
         if (Environment.GetEnvironmentVariable("THAUM_SELFTEST") != "1" || folder.Length == 0)
             return;
-        helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
-        helper.Events.Display.Rendered += OnRendered;
+        s.Helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
+        s.Helper.Events.Display.Rendered += OnRendered;
     }
 
     private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
@@ -87,7 +82,7 @@ internal sealed class SelfTest
                 return;
             }
             runningId = next.Id;
-            monitor.Log($"[self-test] {runningId}", LogLevel.Info);
+            s.Monitor.Log($"[self-test] {runningId}", LogLevel.Info);
             Game1.exitActiveMenu();
             running = next.Run().GetEnumerator();
         }
@@ -116,7 +111,7 @@ internal sealed class SelfTest
                 Finish();
                 return;
             }
-            monitor.Log($"[self-test] loading save {save} (it will not be saved)", LogLevel.Info);
+            s.Monitor.Log($"[self-test] loading save {save} (it will not be saved)", LogLevel.Info);
             loadRequested = true;
             Game1.multiplayerMode = 0;
             SaveGame.Load(save);
@@ -137,12 +132,23 @@ internal sealed class SelfTest
         if (++readyTicks < 200 || !Context.IsPlayerFree)
             return;
         started = true;
-        queue.Enqueue(("art", Art));
-        queue.Enqueue(("first-letter", FirstLetter));
-        queue.Enqueue(("see-wellsprings", SeeWellsprings));
-        queue.Enqueue(("scan-minigame", ScanGame));
-        queue.Enqueue(("almanac", AlmanacBook));
+        Yard = FindYard();
+        report.AppendLine($"       yard at {Yard.X},{Yard.Y}");
+        var only = (Environment.GetEnvironmentVariable("THAUM_SELFTEST_ONLY") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var (id, run) in Scenarios())
+            if (only.Length == 0 || only.Contains(id))
+                queue.Enqueue((id, run));
     }
+
+    private IEnumerable<(string, Func<IEnumerable<int>>)> Scenarios() => new (string, Func<IEnumerable<int>>)[]
+    {
+        ("art", Art), ("content", ContentCheck), ("first-letter", FirstLetter), ("see-wellsprings", SeeWellsprings),
+        ("scan-minigame", ScanGame), ("almanac", AlmanacBook), ("wand-drain", WandDrain), ("drain-respawn", DrainRespawn),
+        ("hungry-eats", HungryEats), ("crystals-and-pages", CrystalsAndPages), ("cauldron-recipes", CauldronRecipes),
+        ("distil-to-jar", Distil), ("grow-trees", GrowTrees), ("golem-jobs", GolemJobs), ("golem-pickup", GolemPickUp),
+        ("foci", FocusCasts), ("gear", GearCheck), ("ritual", Ritual), ("capture-and-use", CaptureAndUse),
+        ("empowered-tools", EmpoweredTools), ("murk", Murk), ("trunk-and-hoarder", TrunkAndHoarder), ("mirrors-and-stirring", MirrorsAndStirring),
+    };
 
     private bool Check(string name, bool ok, string detail = "")
     {
@@ -162,101 +168,220 @@ internal sealed class SelfTest
     {
         failed++;
         report.AppendLine($"[FAIL] {scenario}: {name} {detail}");
-        monitor.Log($"[self-test] FAIL {scenario}: {name} {detail}", LogLevel.Error);
+        s.Monitor.Log($"[self-test] FAIL {scenario}: {name} {detail}", LogLevel.Error);
     }
 
     private void Finish()
     {
-        helper.Events.GameLoop.UpdateTicked -= OnUpdateTicked;
+        s.Helper.Events.GameLoop.UpdateTicked -= OnUpdateTicked;
         string result = failed == 0 && passed > 0 ? "PASS" : "FAIL";
-        report.Insert(0, $"THAUM-SELFTEST RESULT: {result} ({passed} passed, {failed} failed, version {manifest.Version})\n");
+        report.Insert(0, $"THAUM-SELFTEST RESULT: {result} ({passed} passed, {failed} failed, version {s.Manifest.Version})\n");
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, "report.txt"), report.ToString());
-        monitor.Log(report.ToString(), LogLevel.Info);
+        s.Monitor.Log(report.ToString(), LogLevel.Info);
         Environment.Exit(failed == 0 ? 0 : 1);   // quit without saving
     }
+
+    // ---- Helpers
+
+    private static Farmer Who => Game1.player;
+    private static Vector2 At(int dx, int dy) => new(Yard.X + dx, Yard.Y + dy);
+
+    /// <summary>A stretch of farm that is all dry ground the hoe can dig, with no buildings.</summary>
+    private static Point FindYard()
+    {
+        var farm = Game1.getFarm();
+        var map = farm.map.Layers[0];
+        bool Good(int x, int y) => !farm.isWaterTile(x, y) && farm.getBuildingAt(new Vector2(x, y)) == null
+            && farm.doesTileHaveProperty(x, y, "Diggable", "Back") != null
+            && farm.isTilePassable(new xTile.Dimensions.Location(x, y), Game1.viewport);
+        for (int y = 6; y < map.LayerHeight - 12; y++)
+            for (int x = 10; x < map.LayerWidth - 10; x++)
+            {
+                bool all = true;
+                for (int dx = -6; dx <= 6 && all; dx++)
+                    for (int dy = -2; dy <= 8 && all; dy++)
+                        all = Good(x + dx, y + dy);
+                if (all)
+                    return new Point(x, y);
+            }
+        return Yard;
+    }
+
+    private static void Learn() => PlayerData.SaveBought(Who, Core.Almanac.Entries.Select(e => e.Id));
+
+    private static Item Hold(string qualified, int count = 1)
+    {
+        var item = ItemRegistry.Create(qualified, count);
+        Who.Items[0] = item;
+        Who.CurrentToolIndex = 0;
+        return item;
+    }
+
+    private static void ClearPockets()
+    {
+        for (int i = 0; i < Who.Items.Count; i++)
+            Who.Items[i] = null;
+    }
+
+    private static void FillWand(int amount = 300)
+        => PlayerData.SaveEssence(Who, new EssenceBag(string.Join(',', Enumerable.Repeat(amount, 6))));
+
+    /// <summary>Empties a square of the farm and stands the player below it.</summary>
+    private IEnumerable<int> GoToYard()
+    {
+        var farm = Game1.getFarm();
+        var area = new Rectangle(Yard.X - 12, Yard.Y - 10, 25, 23);
+        for (int x = area.Left; x < area.Right; x++)
+            for (int y = area.Top; y < area.Bottom; y++)
+            {
+                var t = new Vector2(x, y);
+                farm.objects.Remove(t);
+                farm.terrainFeatures.Remove(t);
+            }
+        for (int i = farm.resourceClumps.Count - 1; i >= 0; i--)
+            if (area.Contains((int)farm.resourceClumps[i].Tile.X, (int)farm.resourceClumps[i].Tile.Y))
+                farm.resourceClumps.RemoveAt(i);
+        for (int i = farm.largeTerrainFeatures.Count - 1; i >= 0; i--)
+            if (area.Contains((int)farm.largeTerrainFeatures[i].Tile.X, (int)farm.largeTerrainFeatures[i].Tile.Y))
+                farm.largeTerrainFeatures.RemoveAt(i);
+        farm.debris.Clear();
+        farm.characters.Clear();
+        if (Game1.currentLocation != farm || Vector2.Distance(Who.Tile, At(0, 7)) > 1)
+        {
+            Game1.warpFarmer("Farm", Yard.X, Yard.Y + 7, 0);
+            yield return 120;
+        }
+        yield return 2;
+    }
+
+    private static SObject Place(string name, Vector2 tile, GameLocation? location = null)
+    {
+        location ??= Game1.currentLocation;
+        var o = ItemRegistry.Create<SObject>(Ids.QBig(name));
+        o.TileLocation = tile;
+        location.objects[tile] = o;
+        o.initializeLightSource(tile);
+        return o;
+    }
+
+    private static Chest PlaceChest(Vector2 tile, params Item[] items)
+    {
+        var chest = new Chest(true, tile);
+        foreach (var item in items)
+            chest.addItem(item);
+        Game1.currentLocation.objects[tile] = chest;
+        return chest;
+    }
+
+    private static int CountIn(Chest chest, string qualified) => chest.Items.Where(i => i?.QualifiedItemId == qualified).Sum(i => i!.Stack);
 
     // ---- Scenarios. Each yields the number of ticks to wait.
 
     private IEnumerable<int> Art()
     {
+        var bad = new List<string>();
         foreach (var sheet in ArtCatalog.All)
         {
             var texture = Textures.Get(sheet);
-            Check($"{sheet.Name} loads", texture.Width == sheet.Width && texture.Height == sheet.Height, $"{texture.Width}x{texture.Height}");
+            if (texture.Width != sheet.Width || texture.Height != sheet.Height)
+                bad.Add($"{sheet.Name} {texture.Width}x{texture.Height}");
         }
+        Check($"all {ArtCatalog.All.Count} art sheets load at size", bad.Count == 0, string.Join(", ", bad));
+        foreach (var name in new[] { "icon-essence-jar", "icon-wellspring-jar", "icon-witchlight", "icon-altar", "icon-trunk", "bean-crops", "elderwood-spring", "moonwood-winter" })
+            Check($"{name} is composed", Textures.Get(name).Width > 0);
+        yield return 1;
+    }
+
+    private IEnumerable<int> ContentCheck()
+    {
+        var ids = Catalog.Things.Select(t => Ids.QItem(t.Name))
+            .Concat(Catalog.Bigs.Select(b => Ids.QBig(b.Name)))
+            .Concat(new[] { "(H)" + Ids.Item("SeersSpectacles"), "(B)" + Ids.Item("WayfarerBoots"), Ids.QItem("EssenceLocket"), Ids.QItem("WardRing") }).ToList();
+        var bad = new List<string>();
+        foreach (var id in ids)
+        {
+            var item = ItemRegistry.Create(id, 1, 0, true);
+            if (item == null || item.DisplayName.StartsWith("(no translation") || item.DisplayName.Contains("Error"))
+                bad.Add(id + "=" + item?.DisplayName);
+        }
+        Check($"all {ids.Count} items exist with names", bad.Count == 0, string.Join(", ", bad.Take(8)));
+        Check("rings are rings", ItemRegistry.Create(Ids.QItem("WardRing")) is Ring);
+
+        var broken = new List<string>();
+        foreach (var craft in Catalog.Crafts)
+        {
+            var made = new CraftingRecipe(Ids.Item(craft.Output), false).createItem();
+            if (made == null || made.ItemId != Ids.Item(craft.Output))
+                broken.Add(craft.Output);
+        }
+        Check($"all {Catalog.Crafts.Count} crafting recipes make their item", broken.Count == 0, string.Join(", ", broken));
+        var inputs = Catalog.Crafts.SelectMany(c => c.Inputs.Select(i => i.Item))
+            .Concat(Catalog.Magic.SelectMany(r => r.Inputs.Select(i => i.Item)))
+            .Concat(Catalog.Rituals.SelectMany(r => r.Pedestals)).Distinct()
+            .Where(i => ItemRegistry.GetData(Ids.Q(i)) == null).ToList();
+        Check("every ingredient is a real item", inputs.Count == 0, string.Join(", ", inputs));
+        Check("bean crops, trees and the shop are in the data",
+            Game1.content.Load<Dictionary<string, StardewValley.GameData.Crops.CropData>>("Data/Crops").ContainsKey(Ids.Item("FireBeanSeeds"))
+            && Game1.content.Load<Dictionary<string, StardewValley.GameData.WildTrees.WildTreeData>>("Data/WildTrees").ContainsKey(Ids.Item("Moonwood"))
+            && Game1.content.Load<Dictionary<string, StardewValley.GameData.Shops.ShopData>>("Data/Shops").ContainsKey(ContentEditor.HoarderShop));
         yield return 1;
     }
 
     private IEnumerable<int> FirstLetter()
     {
-        var who = Game1.player;
         var lens = ItemRegistry.Create(Ids.QLens);
-        var book = ItemRegistry.Create(Ids.QAlmanac);
-        Check("the lens is a named item", lens.DisplayName == helper.Translation.Get("item.lens.name").ToString(), lens.DisplayName);
-        Check("the Almanac is a named item", book.DisplayName == helper.Translation.Get("item.almanac.name").ToString(), book.DisplayName);
-
-        who.mailReceived.Remove(Ids.WizardMail);
-        who.mailbox.Remove(Ids.WizardMail);
-        who.mailForTomorrow.Remove(Ids.WizardMail);
-        who.locationsVisited.Add("WizardHouse");
-        Check("visiting the tower sends the letter", content.CheckLetter(who) && who.mailForTomorrow.Contains(Ids.WizardMail));
-        Check("it is only sent once", !content.CheckLetter(who));
-
-        var mail = Game1.content.Load<Dictionary<string, string>>("Data\\mail");
+        Check("the lens is a named item", lens.DisplayName == s.Helper.Translation.Get("item.SeersLens.name").ToString(), lens.DisplayName);
+        Who.mailReceived.Remove(Ids.WizardMail);
+        Who.mailbox.Remove(Ids.WizardMail);
+        Who.mailForTomorrow.Remove(Ids.WizardMail);
+        Who.locationsVisited.Add("WizardHouse");
+        Check("visiting the tower sends the letter", s.Content.CheckLetter(Who) && Who.mailForTomorrow.Contains(Ids.WizardMail));
+        Check("it is only sent once", !s.Content.CheckLetter(Who));
+        var mail = Game1.content.Load<Dictionary<string, string>>("Data/mail");
         if (Check("the letter is in the mail data", mail.ContainsKey(Ids.WizardMail)))
         {
             var letter = new LetterViewerMenu(mail[Ids.WizardMail], Ids.WizardMail);
             Game1.activeClickableMenu = letter;
-            yield return 90;
+            yield return 60;
             var attached = letter.itemsToGrab.Select(c => c.item?.QualifiedItemId).ToList();
             Check("the letter carries the lens and the Almanac", attached.Contains(Ids.QLens) && attached.Contains(Ids.QAlmanac), string.Join(", ", attached));
-            pendingShot = "letter";
-            yield return 10;
             Game1.activeClickableMenu = null;
         }
+        Check("each chapter has a gift letter", Enumerable.Range(1, Core.Almanac.BuiltChapters).All(c => mail.ContainsKey(ContentEditor.Mail("Gift" + c))));
     }
 
     private IEnumerable<int> SeeWellsprings()
     {
-        wellsprings.Write(new List<Wellspring>());
-        wellsprings.TopUp();
-        var all = wellsprings.All.ToList();
-        Check($"{config().WellspringCount} wellsprings spawn", all.Count == config().WellspringCount, all.Count.ToString());
+        s.Wellsprings.Write(new List<Wellspring>());
+        s.Wellsprings.TopUp();
+        var all = s.Wellsprings.All.ToList();
+        Check($"{s.Config().WellspringCount} wellsprings spawn", all.Count == s.Config().WellspringCount, all.Count.ToString());
         var open = WellspringService.OpenAreas();
         var counts = open.Select(a => all.Count(w => w.Area == a.Id)).ToList();
-        Check("they are spread evenly over the open areas", counts.Max() - counts.Min() <= 1,
-            string.Join(", ", open.Select((a, i) => $"{a.Id}={counts[i]}")));
+        Check("they are spread evenly over the open areas", counts.Max() - counts.Min() <= 1, string.Join(", ", open.Select((a, i) => $"{a.Id}={counts[i]}")));
         Check("none crowd each other", all.All(w => SpawnDirector.FarEnough(new SpawnSpot(w.Location, w.X, w.Y), all.Where(o => o != w))));
         Check("each is on open ground in a real place", all.All(w => Game1.getLocationFromName(w.Location) is { } l && SpotFinder.IsGood(l, new Point(w.X, w.Y))));
-        report.AppendLine("       " + string.Join("; ", all.Select(w => $"{w.Type} {w.Size} {w.Location} {w.X},{w.Y}")));
 
-        // Stand next to one with the lens in hand.
         var target = all.FirstOrDefault(w => w.Location == "Forest") ?? all[0];
-        var lens = Game1.player.Items.FirstOrDefault(i => i?.QualifiedItemId == Ids.QLens);
-        if (lens == null)
-        {
-            lens = ItemRegistry.Create(Ids.QLens);
-            Game1.player.Items[0] = lens;
-        }
-        Game1.player.CurrentToolIndex = Game1.player.Items.IndexOf(lens);
-        Game1.warpFarmer(target.Location, target.X, target.Y + 2, 0);
-        yield return 180;
+        ClearPockets();
+        Hold(Ids.QLens);
+        Game1.warpFarmer(target.Location, target.X - 2, target.Y + 1, 1);
+        yield return 150;
         Check("the player reaches it", Game1.currentLocation.Name == target.Location, Game1.currentLocation.Name);
-        Check("the lens shows it", renderer.DrawnLastFrame > 0, renderer.DrawnLastFrame.ToString());
+        Check("the lens shows it", s.Renderer.DrawnLastFrame > 0, s.Renderer.DrawnLastFrame.ToString());
         pendingShot = "wellspring-with-lens";
         yield return 10;
     }
 
     private IEnumerable<int> ScanGame()
     {
-        var spring = wellsprings.In(Game1.currentLocation).FirstOrDefault();
+        var spring = s.Wellsprings.In(Game1.currentLocation).FirstOrDefault();
         if (!Check("a wellspring is here to scan", spring != null))
             yield break;
-        Game1.player.modData.Remove(Ids.Scanned);
-        Game1.player.modData.Remove(Ids.Insight);
-
-        var menu = new ScanMenu(helper.Translation, targets, config) { AimOverride = WellspringRenderer.WorldCentre(spring!) };
+        Who.modData.Remove(Ids.Scanned);
+        Who.modData.Remove(Ids.Insight);
+        var menu = new ScanMenu(s.Helper.Translation, s.Targets, s.Config) { AimOverride = WellspringRenderer.WorldCentre(spring!) };
         Game1.activeClickableMenu = menu;
         yield return 10;
         menu.Act();
@@ -265,58 +390,629 @@ internal sealed class SelfTest
         yield return 30;
         pendingShot = "scan-minigame";
         yield return 2;
-
-        // Play it: follow the drifting point and press as each ring closes.
-        int pressedRound = -1;
+        int pressed = -1;
         for (int tick = 0; tick < 600 && menu.Minigame != null; tick++)
         {
             menu.AimOverride = menu.DriftPoint;
-            if (menu.Minigame.RingRadius <= ScanMinigame.RingWindow * 0.8 && menu.Minigame.Round != pressedRound)
+            if (menu.Minigame.RingRadius <= ScanMinigame.RingWindow * 0.8 && menu.Minigame.Round != pressed)
             {
-                pressedRound = menu.Minigame.Round;
+                pressed = menu.Minigame.Round;
                 menu.Act();
             }
             yield return 0;
         }
-        var log = PlayerData.Log(Game1.player);
+        var log = PlayerData.Log(Who);
         Check("a clean run records the scan with its bonus", log.Has($"Wellspring:{spring!.Type}") && log.Insight == (int)ScanGroup.Wonder + 1, $"insight {log.Insight}");
-
         menu.AimOverride = WellspringRenderer.WorldCentre(spring!);
         menu.Act();
         Check("a known thing does not start the game again", menu.Minigame == null);
-
-        // Something ordinary too, so the targets work beyond wellsprings.
-        var tile = Game1.player.Tile;
-        Game1.currentLocation.objects[tile + new Vector2(1, 0)] = ItemRegistry.Create<StardewValley.Object>("(O)390");
-        var stone = targets.At(Game1.currentLocation, (tile + new Vector2(1, 0)) * 64 + new Vector2(32, 32));
+        var tile = Who.Tile + new Vector2(0, 1);
+        Game1.currentLocation.objects[tile] = ItemRegistry.Create<SObject>("(O)390");
+        var stone = s.Targets.At(Game1.currentLocation, tile * 64 + new Vector2(32, 32));
         Check("an object under the scanner is recognised", stone?.Key == "(O)390", stone?.Key ?? "nothing");
-        yield return 5;
-        pendingShot = "scan-mode";
-        yield return 10;
-        Game1.currentLocation.objects.Remove(tile + new Vector2(1, 0));
+        Game1.currentLocation.objects.Remove(tile);
         Game1.activeClickableMenu = null;
     }
 
     private IEnumerable<int> AlmanacBook()
     {
-        var log = PlayerData.Log(Game1.player);
-        log.Add(20);
-        PlayerData.Save(Game1.player, log);
-        Game1.player.modData.Remove(Ids.Bought);
-        var menu = new AlmanacMenu(helper.Translation);
+        Who.modData.Remove(Ids.Bought);
+        PlayerData.AddInsight(Who, 1000);
+        bool gates = s.Config().ChapterGates;
+        s.Config().ChapterGates = false;
+        var menu = new AlmanacMenu(s.Helper.Translation, s.Content, s.Config);
         Game1.activeClickableMenu = menu;
-        yield return 30;
-        int before = PlayerData.Log(Game1.player).Insight;
-        menu.Choose("types");
-        Check("choosing a locked entry does not spend yet", PlayerData.Log(Game1.player).Insight == before);
-        menu.Choose("types");
-        Check("choosing it again buys it", PlayerData.Bought(Game1.player).Contains("types") && PlayerData.Log(Game1.player).Insight == before - 5);
-        var state = PlayerData.Guide(Game1.player);
-        var done = Core.Almanac.Goals.Where(g => g.Done(state)).Select(g => g.Id).ToList();
-        Check("the goals tick off", done.Contains("get-lens") && done.Contains("see-wellspring") && done.Contains("scan-wellspring"), string.Join(", ", done));
         yield return 10;
+        menu.ShowChapter(1);
+        int before = PlayerData.Log(Who).Insight;
+        menu.Choose("types");
+        Check("choosing a locked entry does not spend yet", PlayerData.Log(Who).Insight == before);
+        menu.Choose("types");
+        Check("choosing it again buys it", PlayerData.Bought(Who).Contains("types") && PlayerData.Log(Who).Insight == before - 5);
+        menu.ShowChapter(3);
+        menu.Choose("cauldron");
+        menu.Choose("cauldron");
+        Check("buying teaches the crafting recipe", Who.craftingRecipes.ContainsKey(Ids.Item("Cauldron")));
+        var done = Core.Almanac.Goals.Where(g => g.Done(PlayerData.Guide(Who))).Select(g => g.Id).ToList();
+        Check("the goals tick off", done.Contains("see-wellspring") && done.Contains("scan-wellspring"), string.Join(", ", done));
+        for (int c = 1; c <= Core.Almanac.Chapters; c++)
+        {
+            menu.ShowChapter(c);
+            yield return 3;
+        }
+        menu.ShowChapter(3);
+        menu.Choose("distiller");
         pendingShot = "almanac";
+        yield return 5;
+        s.Config().ChapterGates = gates;
+        Game1.activeClickableMenu = null;
+    }
+
+    private IEnumerable<int> WandDrain()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        ClearPockets();
+        Who.modData.Remove(Ids.Essence);
+        Hold(Ids.QItem("TwigWand"));
+        var spring = new Wellspring { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y + 6, Type = WellspringType.Calm, Size = WellspringSize.Medium, Main = Essence.Water, Second = Essence.Air, MainAmount = 38, SecondAmount = 12 };
+        s.Wellsprings.Write(new List<Wellspring> { spring });
+        yield return 5;
+        Check("the wand reaches the wellspring", s.Wand.Target(Who, WandTier.Twig) != null, $"player {Who.Tile}");
+        s.Wand.ForceUse = true;
+        yield return 90;
+        var bag = PlayerData.Essence(Who);
+        Check("holding use draws essence", bag[Essence.Water] > 5, bag.Serialize());
+        pendingShot = "draining";
+        yield return 400;
+        s.Wand.ForceUse = false;
+        bag = PlayerData.Essence(Who);
+        Check("the Twig Wand holds 25 of each", bag[Essence.Water] == 25 && bag[Essence.Air] <= 25, bag.Serialize());
+        Check("a full wand still empties it", !s.Wellsprings.All.Any(), s.Wellsprings.All.FirstOrDefault()?.MainAmount.ToString() ?? "");
+    }
+
+    private IEnumerable<int> DrainRespawn()
+    {
+        var farm = Game1.getFarm();
+        Check("the emptied area is remembered", farm.modData.TryGetValue(Ids.LastEmptied, out var area) && area == "town", area ?? "none");
+        s.Wellsprings.TopUp();
+        var all = s.Wellsprings.All.ToList();
+        Check("new ones appear the next morning", all.Count == s.Config().WellspringCount, all.Count.ToString());
+        Check("new ones are full", all.All(w => w.MainAmount + w.SecondAmount == SpawnDirector.Total(w.Size)));
+        yield return 1;
+    }
+
+    private IEnumerable<int> HungryEats()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        var spring = new Wellspring { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y, Type = WellspringType.Hungry, Size = WellspringSize.Small, Main = Essence.Earth, Second = Essence.Air, MainAmount = 15, SecondAmount = 5 };
+        s.Wellsprings.Write(new List<Wellspring> { spring });
+        Game1.currentLocation.objects[At(1, 0)] = ItemRegistry.Create<SObject>("(O)450");
+        Game1.currentLocation.terrainFeatures[At(-1, 0)] = new HoeDirt(1, new Crop("472", Yard.X - 1, Yard.Y, Game1.currentLocation));
+        s.Wellsprings.FeedHungry();
+        var fed = s.Wellsprings.All.First();
+        Check("it eats a loose stone and grows", !Game1.currentLocation.objects.ContainsKey(At(1, 0)) && fed.MainAmount > 15, fed.MainAmount.ToString());
+        Check("it never eats crops", ((HoeDirt)Game1.currentLocation.terrainFeatures[At(-1, 0)]).crop != null);
+    }
+
+    private IEnumerable<int> CrystalsAndPages()
+    {
+        ClearPockets();
+        Hold(Ids.QItem("FireCrystal"), 2);
+        Who.Items[1] = ItemRegistry.Create(Ids.QItem("TwigWand"));
+        Who.modData.Remove(Ids.Essence);
+        s.Wand.UseCrystal(Who, (SObject)Who.CurrentItem);
+        Check("a crystal pours into the wand", PlayerData.Essence(Who)[Essence.Fire] == 10);
+        Check("one crystal is used up", Who.Items[0]?.Stack == 1);
+        int before = PlayerData.Log(Who).Insight;
+        Who.addItemToInventory(ItemRegistry.Create(Ids.QItem("LostPage")));
+        yield return 5;
+        Check("a Lost Page gives Insight and crumbles", PlayerData.Log(Who).Insight == before + 5 && !Who.Items.Any(i => Ids.NameOf(i) == "LostPage"));
+        int Pages() => Game1.locations.Sum(l => l.objects.Values.Count(o => Ids.NameOf(o) == "LostPage"));
+        int had = Pages();
+        s.Wand.SpawnLostPage(certain: true);
+        Check("a page can turn up in the valley", Pages() == had + 1, Pages().ToString());
+    }
+
+    private IEnumerable<int> CauldronRecipes()
+    {
+        Learn();
+        foreach (var station in new[] { Station.Cauldron, Station.Workbench })
+        {
+            var failedRecipes = new List<string>();
+            foreach (var recipe in Catalog.Magic.Where(r => r.Station == station))
+            {
+                ClearPockets();
+                int i = 0;
+                foreach (var (item, n) in recipe.Inputs)
+                    Who.Items[i++] = ItemRegistry.Create(Ids.Q(item), Math.Max(1, n));
+                Who.Items[11] = ItemRegistry.Create(Ids.QItem("MoonwoodWand"));
+                FillWand();
+                if (!(RecipeMenu.Make(Who, recipe) && Who.Items.Any(x => x?.QualifiedItemId == Ids.Q(recipe.Output))))
+                    failedRecipes.Add(recipe.Id);
+            }
+            Check($"every {station} recipe can be made", failedRecipes.Count == 0, string.Join(", ", failedRecipes));
+        }
+        ClearPockets();
+        Check("nothing is made without ingredients", !RecipeMenu.Make(Who, Catalog.Magic[0]));
+        foreach (var t in GoToYard()) yield return t;
+        Place("Cauldron", At(0, 5));
+        s.Stations.Interact(Who, Game1.currentLocation, At(0, 5));
         yield return 10;
+        Check("clicking the cauldron opens its recipes", Game1.activeClickableMenu is RecipeMenu { Recipes.Count: > 10 });
+        pendingShot = "cauldron";
+        yield return 5;
+        Game1.activeClickableMenu = null;
+    }
+
+    private IEnumerable<int> Distil()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        ClearPockets();
+        var distiller = Place("Distiller", At(0, 5));
+        var jar = Place("EssenceJar", At(1, 5));
+        Hold("(O)82", 2);   // Fire Quartz
+        s.Stations.UseDistiller(Who, Game1.currentLocation, At(0, 5), distiller);
+        Check("the distiller takes the item", H.Text(distiller, "Input") != null && Who.Items[0]?.Stack == 1);
+        yield return 20;
+        pendingShot = "distilling";
+        yield return 5;
+        s.Stations.Overnight();
+        Check("overnight the essence pours into the jar", H.JarEssence(jar) == Essence.Fire && H.JarAmount(jar) == 8, $"{H.JarEssence(jar)} {H.JarAmount(jar)}");
+        Hold(Ids.QItem("ShadowCrystal"));
+        s.Stations.UseDistiller(Who, Game1.currentLocation, At(0, 5), distiller);
+        s.Stations.Overnight();
+        Check("a second essence waits for its own jar", H.JarEssence(jar) == Essence.Fire && H.Text(distiller, "Pending") != null);
+        var second = Place("EssenceJar", At(-1, 5));
+        s.Stations.UseDistiller(Who, Game1.currentLocation, At(0, 5), distiller);
+        Check("and pours when there is one", H.JarEssence(second) == Essence.Shadow && H.JarAmount(second) == 10);
+        Hold(Ids.QItem("TwigWand"));
+        Who.modData.Remove(Ids.Essence);
+        Place("ChargingPedestal", At(0, 4));
+        s.Stations.Charge(Who, Game1.currentLocation, At(0, 4));
+        var bag = PlayerData.Essence(Who);
+        Check("the charging pedestal fills the wand from jars", bag[Essence.Fire] == 8 && bag[Essence.Shadow] == 10, bag.Serialize());
+        H.SetJar(jar, Essence.Fire, 70);
+        H.SetJar(second, Essence.Water, 40);
+        yield return 10;
+        pendingShot = "jars";
+        yield return 5;
+    }
+
+    private IEnumerable<int> GrowTrees()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        var farm = Game1.currentLocation;
+        farm.terrainFeatures[At(-4, 2)] = new Tree(Ids.Item("Elderwood"), 5);
+        farm.terrainFeatures[At(0, 2)] = new Tree(Ids.Item("Moonwood"), 5);
+        farm.terrainFeatures[At(3, 3)] = new Tree(Ids.Item("Elderwood"), 3);
+        farm.terrainFeatures[At(4, 3)] = new Tree(Ids.Item("Elderwood"), 0);
+        farm.terrainFeatures[At(5, 3)] = new Tree(Ids.Item("Moonwood"), 1);
+        farm.terrainFeatures[At(6, 3)] = new Tree(Ids.Item("Moonwood"), 2);
+        var dirtAt = At(-6, 6);
+        for (int i = 0; i < 6; i++)
+        {
+            var dirt = new HoeDirt(1);
+            farm.terrainFeatures[dirtAt + new Vector2(i, 0)] = dirt;
+            dirt.crop = new Crop(Ids.Item(Catalog.BeanSeedNames[i]), (int)dirtAt.X + i, (int)dirtAt.Y, farm);
+            dirt.crop.growCompletely();
+        }
+        yield return 20;
+        Check("the new trees exist as wild trees", ((Tree)farm.terrainFeatures[At(0, 2)]).GetData() != null);
+        var first = (HoeDirt)farm.terrainFeatures[dirtAt];
+        Check("bean crops ripen into crystals", first.readyForHarvest() && (first.crop?.indexOfHarvest.Value ?? "").EndsWith("AirCrystal"), first.crop?.indexOfHarvest.Value ?? "no crop");
+        pendingShot = "trees-and-beans";
+        yield return 5;
+        s.Wellsprings.Write(new List<Wellspring>());
+        s.Garden.MoonSprings(1.0);
+        Check("a Moonwood can gather a wellspring", s.Wellsprings.All.Any(w => w.Area == "moonwood" && w.Location == "Farm"));
+        Check("wild trees sprout in the forest", s.Garden.Sprout("Elderwood", 5) is { } planted && planted.Item1.terrainFeatures[planted.Item2] is Tree);
+    }
+
+    private Golem NewGolem(GolemBody body, GolemJob job, int x, int y)
+    {
+        var golem = s.Golems.Place(Game1.currentLocation, At(x, y), body);
+        golem.Job = job;
+        s.Golems.Save(golem);
+        return golem;
+    }
+
+    private IEnumerable<int> GolemJobs()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        foreach (var g in s.Golems.All.ToList())
+            s.Golems.Remove(g.Id);
+        var farm = Game1.currentLocation;
+        var chest = PlaceChest(At(0, -2));
+
+        var dirt = new HoeDirt(1);
+        farm.terrainFeatures[At(-3, 0)] = dirt;
+        dirt.crop = new Crop("472", (int)At(-3, 0).X, (int)At(-3, 0).Y, farm);
+        dirt.crop.growCompletely();
+        var harvester = NewGolem(GolemBody.Straw, GolemJob.Harvest, 0, 0);
+        s.Golems.Work(harvester);
+        s.Golems.Save(harvester);
+        Check("Harvest picks the crop into a chest", CountIn(chest, "(O)24") >= 1 && dirt.crop == null, CountIn(chest, "(O)24").ToString());
+
+        var dry = new HoeDirt(0);
+        farm.terrainFeatures[At(3, 0)] = dry;
+        dry.crop = new Crop("472", (int)At(3, 0).X, (int)At(3, 0).Y, farm);
+        s.Golems.Work(NewGolem(GolemBody.Straw, GolemJob.Water, 1, 0));
+        Check("Water waters crops", dry.state.Value == HoeDirt.watered);
+
+        var leek = ItemRegistry.Create<SObject>("(O)20");
+        leek.IsSpawnedObject = true;
+        farm.objects[At(-2, 2)] = leek;
+        s.Golems.Work(NewGolem(GolemBody.Elderwood, GolemJob.Gather, -1, 0));
+        Check("Gather brings forage to a chest", CountIn(chest, "(O)20") == 1);
+
+        var from = PlaceChest(At(-4, -2), ItemRegistry.Create("(O)388", 30));
+        var to = PlaceChest(At(4, -2));
+        var porter = NewGolem(GolemBody.Stone, GolemJob.Porter, 2, 0);
+        porter.Take = new[] { (int)At(-4, -2).X, (int)At(-4, -2).Y };
+        porter.Give = new[] { (int)At(4, -2).X, (int)At(4, -2).Y };
+        s.Golems.Work(porter);
+        Check("Porter moves items between chests", CountIn(to, "(O)388") == 30 && CountIn(from, "(O)388") == 0);
+
+        farm.terrainFeatures[At(5, 4)] = new Tree(Ids.Item("Elderwood"), 5);
+        var lumber = NewGolem(GolemBody.Stone, GolemJob.Lumber, 3, 0);
+        lumber.Give = new[] { (int)At(0, -2).X, (int)At(0, -2).Y };
+        lumber.Upgrades.Add(GolemUpgrade.Clever);
+        s.Golems.Work(lumber);
+        Check("Lumber chops for wood and replants when clever", CountIn(chest, Ids.QItem("ElderwoodWood")) >= 8 && farm.terrainFeatures[At(5, 4)] is Tree { growthStage.Value: 0 }, CountIn(chest, Ids.QItem("ElderwoodWood")).ToString());
+
+        var keg = ItemRegistry.Create<SObject>("(BC)12");
+        keg.TileLocation = At(-5, 4);
+        farm.objects[At(-5, 4)] = keg;
+        keg.heldObject.Value = ItemRegistry.Create<SObject>("(O)348");
+        keg.readyForHarvest.Value = true;
+        keg.MinutesUntilReady = 0;
+        var supply = PlaceChest(At(-6, -2), ItemRegistry.Create("(O)454", 3));
+        var tender = NewGolem(GolemBody.Straw, GolemJob.Tender, -3, 1);
+        tender.Take = new[] { (int)At(-6, -2).X, (int)At(-6, -2).Y };
+        tender.Give = new[] { (int)At(0, -2).X, (int)At(0, -2).Y };
+        s.Golems.Work(tender);
+        Check("Tender collects the machine", CountIn(chest, "(O)348") == 1, CountIn(chest, "(O)348").ToString());
+        Check("Tender refills it", keg.heldObject.Value != null && CountIn(supply, "(O)454") == 2, $"{keg.heldObject.Value?.Name} {CountIn(supply, "(O)454")}");
+
+        s.Golems.Work(NewGolem(GolemBody.Iron, GolemJob.Rancher, -2, 1));
+        var guard = NewGolem(GolemBody.Iron, GolemJob.Guard, 4, 1);
+        s.Golems.Work(NewGolem(GolemBody.Straw, GolemJob.Fisher, 5, 1));
+        var slime = new StardewValley.Monsters.GreenSlime(At(4, 3) * 64);
+        farm.characters.Add(slime);
+        int health = slime.Health;
+        s.Golems.Work(guard);
+        Check("Guard hurts a monster", slime.Health < health || !farm.characters.Contains(slime), $"{health} -> {slime.Health}");
+        farm.characters.Remove(slime);
+
+        var dressed = s.Golems.All.First(g => g.Job == GolemJob.Water);
+        dressed.Hat = "TopHat";
+        s.Golems.Save(dressed);
+        harvester.Upgrades.Add(GolemUpgrade.Swift);
+        s.Golems.Save(harvester);
+        s.Golems.WorkAll();
+        yield return 90;
+        Check("golems are drawn", s.GolemRenderer.DrawnLastFrame >= 6, s.GolemRenderer.DrawnLastFrame.ToString());
+        pendingShot = "golems";
+        yield return 30;
+        Check("a golem's goal ticks off", PlayerData.Set(Who, Ids.Flags).Contains("golem-worked-Harvest"));
+    }
+
+    private IEnumerable<int> GolemPickUp()
+    {
+        var golem = s.Golems.All.FirstOrDefault(g => g.Job == GolemJob.Harvest);
+        if (!Check("the harvest golem is still saved", golem != null))
+            yield break;
+        int count = s.Golems.All.Count;
+        var items = s.Golems.PickUp(golem!).Select(i => Ids.NameOf(i)).ToList();
+        Check("picking up gives back the rig, hat and gem", items.Contains("StrawGolem") && items.Contains("HarvestHat") && items.Contains("SwiftGem"), string.Join(", ", items));
+        Check("and it is gone", s.Golems.All.Count == count - 1);
+        Game1.getFarm().modData.TryGetValue(Ids.Prefix + "/Golems", out var saved);
+        Check("golems are stored with the farm", saved != null && saved.Length > 10);
+        foreach (var g in s.Golems.All.ToList())
+            s.Golems.Remove(g.Id);
+        yield return 1;
+    }
+
+    private IEnumerable<int> FocusCasts()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        ClearPockets();
+        Learn();
+        Who.modData.Remove(Ids.Prefix + "/Foci");
+        Who.modData.Remove(Ids.Prefix + "/FocusUpgrades");
+        var farm = Game1.currentLocation;
+        foreach (string focus in Catalog.FocusNames.Where(f => f != "Starfall"))
+        {
+            Hold(Ids.QItem(focus + "Focus"));
+            s.Foci.UseItem(Who, Who.CurrentItem);
+        }
+        Check("all foci are learned", FocusService.Learned(Who).Count == 8, string.Join(", ", FocusService.Learned(Who)));
+        Hold(Ids.QItem("StrongerCharm"));
+        Who.Items[1] = ItemRegistry.Create(Ids.QItem("MoonwoodWand"));
+        FocusService.Select(Who, "Delve");
+        s.Foci.UseItem(Who, Who.CurrentItem);
+        Check("a charm improves the chosen focus", FocusService.HasUpgrade(Who, "Delve", "Stronger"));
+        Hold(Ids.QItem("MoonwoodWand"));
+        FillWand(150);
+        Who.faceDirection(0);
+
+        IEnumerable<int> Cast(string focus, Vector2 target)
+        {
+            FocusService.Select(Who, focus);
+            yield return 32;
+            int before = PlayerData.Essence(Who).Total;
+            s.Foci.Cast(Who, target);
+            Check($"{focus} casts and costs essence", PlayerData.Essence(Who).Total < before);
+        }
+
+        farm.objects[At(0, 6)] = ItemRegistry.Create<SObject>("(O)450");
+        foreach (var t in Cast("Delve", At(0, 6))) yield return t;
+        yield return 10;
+        Check("Delve breaks a rock", !farm.objects.ContainsKey(At(0, 6)));
+        farm.objects[At(0, 6)] = ItemRegistry.Create<SObject>("(O)674");
+        foreach (var t in Cast("Ember", At(0, 6))) yield return t;
+        Check("Ember clears weeds", !farm.objects.ContainsKey(At(0, 6)));
+        var slime = new StardewValley.Monsters.GreenSlime(At(0, 5) * 64);
+        farm.characters.Add(slime);
+        int health = slime.Health;
+        foreach (var t in Cast("Rime", At(0, 5))) yield return t;
+        Check("Rime hurts a monster", slime.Health < health || !farm.characters.Contains(slime));
+        foreach (var t in Cast("Spark", At(0, 5))) yield return t;
+        farm.characters.Remove(slime);
+        farm.terrainFeatures[At(2, 6)] = new HoeDirt(0);
+        foreach (var t in Cast("Bloom", At(2, 6))) yield return t;
+        Check("Bloom waters", ((HoeDirt)farm.terrainFeatures[At(2, 6)]).state.Value == HoeDirt.watered);
+        foreach (var t in Cast("Lantern", At(-2, 6))) yield return t;
+        Check("Lantern leaves a light", Ids.NameOf(farm.objects.GetValueOrDefault(At(-2, 6))) == "Witchlight");
+        var from = Who.Tile;
+        foreach (var t in Cast("Blink", from + new Vector2(0, -4))) yield return t;
+        Check("Blink moves the farmer", Vector2.Distance(Who.Tile, from) >= 2, $"{from} -> {Who.Tile}");
+        farm.terrainFeatures[At(3, 3)] = new Flooring("0");
+        foreach (var t in Cast("Mason", At(3, 3))) yield return t;
+        Check("Mason changes paths", ((Flooring)farm.terrainFeatures[At(3, 3)]).whichFloor.Value == "1");
+        s.Foci.OpenWheel();
+        yield return 20;
+        pendingShot = "focus-wheel";
+        yield return 5;
+        Game1.activeClickableMenu = null;
+    }
+
+    private IEnumerable<int> GearCheck()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        ClearPockets();
+        var oldBoots = Who.boots.Value;
+        var oldHat = Who.hat.Value;
+        var oldLeft = Who.leftRing.Value;
+        var oldRight = Who.rightRing.Value;
+        Who.boots.Value = (Boots)ItemRegistry.Create("(B)" + Ids.Item("WayfarerBoots"));
+        Who.hat.Value = (Hat)ItemRegistry.Create("(H)" + Ids.Item("SeersSpectacles"));
+        Who.leftRing.Value = (Ring)ItemRegistry.Create(Ids.QItem("WardRing"));
+        Who.rightRing.Value = (Ring)ItemRegistry.Create(Ids.QItem("EssenceLocket"));
+        Who.Items[0] = ItemRegistry.Create(Ids.QItem("TwigWand"));
+        Who.CurrentToolIndex = 1;
+        yield return 90;
+        Check("boots and ring give their buffs", Who.hasBuff(Ids.Prefix + "_Wayfarer") && Who.hasBuff(Ids.Prefix + "_Ward"));
+        Check("the locket adds capacity", WandService.Capacity(Who) == 50, WandService.Capacity(Who).ToString());
+        s.Wellsprings.Write(new List<Wellspring> { new() { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y + 4, Main = Essence.Light, Second = Essence.Air, MainAmount = 15, SecondAmount = 5 } });
+        yield return 30;
+        Check("spectacles show wellsprings bare-handed", s.Renderer.DrawnLastFrame > 0);
+        Hold(Ids.QItem("SwiftPaving"), 3);
+        for (int i = 0; i < 3; i++)
+            s.Gear.Pave(Who, Game1.currentLocation, At(i - 1, 6));
+        Check("paving is laid", GearService.PavingAt(Game1.currentLocation, At(0, 6)) == 0);
+        yield return 30;
+        pendingShot = "gear-and-paving";
+        yield return 5;
+        Hold("(T)Pickaxe");
+        s.Gear.Pave(Who, Game1.currentLocation, At(0, 6));
+        Check("a pickaxe lifts it", GearService.PavingAt(Game1.currentLocation, At(0, 6)) == -1);
+        Who.boots.Value = oldBoots;
+        Who.hat.Value = oldHat;
+        Who.leftRing.Value = oldLeft;
+        Who.rightRing.Value = oldRight;
+    }
+
+    private IEnumerable<int> Ritual()
+    {
+        Learn();
+        foreach (var ritual in Catalog.Rituals)
+        {
+            foreach (var t in GoToYard()) yield return t;
+            ClearPockets();
+            var farm = Game1.currentLocation;
+            var altarAt = At(0, 2);
+            var altar = Place("ImbuingAltar", altarAt);
+            var pedestals = RitualService.Corners.Select(c => Place("ImbuingPedestal", altarAt + c)).ToList();
+            for (int i = 0; i < 6; i++)
+                H.SetJar(Place("EssenceJar", At(-3 + i, -1)), (Essence)i, 100);
+            Place("ArcaneLamp", At(-3, 2));
+            Place("Witchlight", At(3, 2));
+            Item center = ritual.Center switch
+            {
+                "tool:Axe" => ItemRegistry.Create("(T)IridiumAxe"),
+                "tool:Pickaxe" => ItemRegistry.Create("(T)IridiumPickaxe"),
+                "tool:Hoe" => ItemRegistry.Create("(T)IridiumHoe"),
+                "tool:WateringCan" => ItemRegistry.Create("(T)IridiumWateringCan"),
+                "tool:Weapon" => ItemRegistry.Create("(W)4"),
+                _ => ItemRegistry.Create(Ids.Q(ritual.Center)),
+            };
+            Who.Items[0] = center;
+            Who.CurrentToolIndex = 0;
+            s.Rituals.UseAltar(Who, farm, altarAt, altar);
+            for (int i = 0; i < 4; i++)
+            {
+                Hold(Ids.Q(ritual.Pedestals[i]));
+                s.Rituals.UsePedestal(Who, farm, altarAt + RitualService.Corners[i], pedestals[i]);
+            }
+            ClearPockets();
+            Hold(Ids.QItem("TwigWand"));
+            if (!Check($"{ritual.Id}: the ritual starts", s.Rituals.Start(Who, farm, altarAt, altar),
+                    $"altar {RitualService.Held(altar)?.QualifiedItemId}; {string.Join(" ", pedestals.Select(p => RitualService.Held(p)?.QualifiedItemId))}"))
+            {
+                s.Rituals.Cancel();
+                continue;
+            }
+            bool shot = false;
+            int mishaps = 0;
+            for (int tick = 0; tick < 60 * 90 && s.Rituals.Running != null; tick++)
+            {
+                var run = s.Rituals.Running;
+                if (run.Mishap == Mishap.MurkPuff) { mishaps++; s.Rituals.UseAltar(Who, farm, altarAt, altar); }
+                else if (run.Mishap == Mishap.FallenItem) { mishaps++; s.Rituals.UsePedestal(Who, farm, altarAt + RitualService.Corners[run.MishapPedestal], pedestals[run.MishapPedestal]); }
+                if (!shot && ritual.Id == Catalog.Rituals[0].Id && run.Progress > 0.35)
+                {
+                    shot = true;
+                    pendingShot = "ritual";
+                }
+                yield return 0;
+            }
+            bool done = ritual.Result.StartsWith("(")
+                ? RitualService.Held(altar)?.QualifiedItemId == Ids.Q(ritual.Result)
+                : Who.Items.Any(i => i == center) && (GearService.Empowered(center) != null || center.modData.ContainsKey(Ids.Prefix + "/Keen"));
+            Check($"{ritual.Id}: it completes ({mishaps} mishaps fixed)", done, $"altar {RitualService.Held(altar)?.QualifiedItemId}; items {string.Join(" ", Who.Items.Where(i => i != null).Select(i => i.QualifiedItemId))}");
+        }
+        int steadiness = Stability.Score(RitualService.Decor(Game1.currentLocation, At(0, 2)));
+        Check("decor steadies rituals", steadiness >= 30, steadiness.ToString());
+    }
+
+    private IEnumerable<int> CaptureAndUse()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        ClearPockets();
+        s.Wellsprings.Write(new List<Wellspring> { new() { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y + 6, Type = WellspringType.Radiant, Main = Essence.Light, Second = Essence.Air, MainAmount = 38, SecondAmount = 12, Size = WellspringSize.Medium } });
+        Hold(Ids.QBig("WellspringJar"));
+        Check("using an empty jar on a wellspring catches it", s.Use(At(0, 6)) && !s.Wellsprings.All.Any());
+        var jar = Who.Items.OfType<SObject>().FirstOrDefault(o => H.Kind(o) == "WellspringJar" && Captured.Read(o) != null);
+        if (!Check("the jar holds it", jar != null))
+            yield break;
+        jar!.TileLocation = At(1, 5);
+        Game1.currentLocation.objects[At(1, 5)] = jar;
+        Hold(Ids.QItem("ElderwoodWand"));
+        Who.modData.Remove(Ids.Essence);
+        yield return 30;
+        pendingShot = "wellspring-jar";
+        yield return 5;
+        s.Stations.Interact(Who, Game1.currentLocation, At(1, 5));
+        Check("drawing from it fills the wand and empties the jar", PlayerData.Essence(Who)[Essence.Light] == 38 && Captured.Read(jar) == null, PlayerData.Essence(Who).Serialize());
+
+        Captured.Write(jar, new Wellspring { Type = WellspringType.Hungry, Size = WellspringSize.Small, Main = Essence.Earth, Second = Essence.Air });
+        Hold("(O)390", 5);
+        s.Stations.Interact(Who, Game1.currentLocation, At(1, 5));
+        Check("a hungry one can be fed at home", Captured.Read(jar)?.MainAmount == HungryRules.PerBite && Who.Items[0]?.Stack == 4);
+    }
+
+    private IEnumerable<int> EmpoweredTools()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        var farm = Game1.currentLocation;
+        GearService.TillAround(farm, At(0, 4));
+        List<HoeDirt> Dirt() => farm.terrainFeatures.Pairs.Where(p => Vector2.Distance(p.Key, At(0, 4)) < 2).Select(p => p.Value).OfType<HoeDirt>().ToList();
+        Check("an empowered hoe tills a patch", Dirt().Count == 9, Dirt().Count.ToString());
+        foreach (var dirt in Dirt())
+            dirt.state.Value = HoeDirt.watered;
+        GearService.DeepWater(farm, At(0, 4));
+        foreach (var dirt in Dirt())
+            dirt.state.Value = HoeDirt.dry;
+        s.Gear.Morning();
+        Check("empowered watering lasts a second day", Dirt().All(d => d.state.Value == HoeDirt.watered));
+        var pick = (Tool)ItemRegistry.Create("(T)IridiumPickaxe");
+        GearService.Improve(pick, "empower:pickaxe");
+        Who.Items[0] = pick;
+        Who.CurrentToolIndex = 0;
+        farm.objects[At(2, 6)] = ItemRegistry.Create<SObject>("(O)751");
+        yield return 30;
+        pendingShot = "empowered-pickaxe";
+        yield return 5;
+        var sword = (MeleeWeapon)ItemRegistry.Create("(W)4");
+        int damage = sword.minDamage.Value;
+        GearService.Improve(sword, "empower:sword");
+        Check("an empowered weapon hits harder", sword.minDamage.Value > damage && GearService.Empowered(sword) == "sword");
+    }
+
+    private IEnumerable<int> Murk()
+    {
+        var house = Game1.getLocationFromName("FarmHouse");
+        Who.modData.Remove(Ids.Prefix + "/Murk");
+        MurkService.Add(Who, 80);
+        int before = MurkService.Patches(house).Count;
+        s.Murk.Overnight(certain: true);
+        var patches = MurkService.Patches(house);
+        Check("murk can creep into the house", patches.Count == before + 1, patches.Count.ToString());
+        Game1.warpFarmer("FarmHouse", house.warps[0].X, house.warps[0].Y - 1, 0);
+        yield return 150;
+        pendingShot = "murk";
+        yield return 5;
+        Check("a click wipes a patch", patches.Count > 0 && s.Murk.Wipe(house, patches[0]) && MurkService.Patches(house).Count == patches.Count - 1);
+        Game1.warpFarmer("BathHouse_Pool", 13, 24, 0);
+        yield return 120;
+        Who.swimming.Value = true;
+        yield return 200;
+        Check("soaking in the spa washes it off", MurkService.Level(Who) < 80, MurkService.Level(Who).ToString());
+        Who.swimming.Value = false;
+        Who.modData.Remove(Ids.Prefix + "/Murk");
+    }
+
+    private IEnumerable<int> TrunkAndHoarder()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        ClearPockets();
+        Hold(Ids.QItem("TrottingTrunk"));
+        s.Companions.ToggleTrunk(Who);
+        yield return 60;
+        Check("the trunk comes out and opens", s.Companions.OpenTrunk(Who, s.Companions.TrunkTile) && Game1.activeClickableMenu is ItemGrabMenu);
+        Game1.activeClickableMenu = null;
+        yield return 45;
+        pendingShot = "trunk";
+        yield return 5;
+        s.Companions.ToggleTrunk(Who);
+
+        Learn();
+        s.Companions.PlanVisit(certain: true);
+        int time = Game1.timeOfDay;
+        Game1.timeOfDay = 2100;
+        if (Check("the Hoarder plans a visit", CompanionService.Hoarder != null))
+        {
+            var spot = CompanionService.Hoarder!.Value;
+            Game1.warpFarmer("Town", (int)spot.X - 2, (int)spot.Y, 1);
+            yield return 320;
+            pendingShot = "hoarder";
+            yield return 5;
+            Check("talking to it opens the shop", s.Companions.Trade(Who, spot) && Game1.activeClickableMenu is ShopMenu { forSale.Count: > 8 });
+            yield return 20;
+            pendingShot = "hoarder-shop";
+            yield return 5;
+            Game1.activeClickableMenu = null;
+        }
+        Game1.timeOfDay = time;
+    }
+
+    private IEnumerable<int> MirrorsAndStirring()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        Learn();
+        Check("mirrors are crafted in pairs", new CraftingRecipe(Ids.Item("TwinMirror"), false).createItem().Stack == 2);
+        var mirror = Place("TwinMirror", At(-1, 5));
+        var other = Place("TwinMirror", At(1, 5));
+        H.Set(other, "Storage", StationService.StorageId(mirror, "Mirror"));
+        Who.team.GetOrCreateGlobalInventory(StationService.StorageId(mirror, "Mirror")).Add(ItemRegistry.Create("(O)74"));
+        Check("both mirrors reach the same storage", Who.team.GetOrCreateGlobalInventory(StationService.StorageId(other, "Mirror")).Any(i => i?.QualifiedItemId == "(O)74"));
+
+        var stir = Place("SelfStirringCauldron", At(0, 2));
+        H.Set(stir, "Recipe", "woven-cloth");
+        var chest = PlaceChest(At(1, 2), ItemRegistry.Create("(O)771", 10));
+        H.SetJar(Place("EssenceJar", At(-2, 2)), Essence.Air, 20);
+        H.SetJar(Place("EssenceJar", At(-3, 2)), Essence.Light, 20);
+        s.Stations.Stir(Game1.currentLocation, At(0, 2), stir);
+        Check("the self-stirring cauldron brews from the chest and jars", CountIn(chest, Ids.QItem("WovenCloth")) == 1 && CountIn(chest, "(O)771") == 0);
+
+        var hungry = Place("HungryChest", At(3, 4));
+        Game1.createItemDebris(ItemRegistry.Create("(O)388", 3), At(3, 5) * 64, -1, Game1.currentLocation);
+        s.Stations.Gather();
+        Check("a hungry chest gathers loose items", Who.team.GetOrCreateGlobalInventory(StationService.StorageId(hungry, "HungryChest")).Any(i => i != null));
+        yield return 20;
+        pendingShot = "stations";
+        yield return 5;
     }
 
     // ---- Screenshots: the world and the UI are separate targets until after Rendered.
@@ -327,6 +1023,7 @@ internal sealed class SelfTest
             return;
         string name = pendingShot;
         pendingShot = null;
+        Game1.hudMessages.Clear();
         try
         {
             var device = Game1.graphics.GraphicsDevice;
@@ -366,7 +1063,7 @@ internal sealed class SelfTest
         }
         catch (Exception ex)
         {
-            monitor.Log($"[self-test] screenshot {name} failed: {ex.Message}", LogLevel.Warn);
+            s.Monitor.Log($"[self-test] screenshot {name} failed: {ex.Message}", LogLevel.Warn);
         }
     }
 

@@ -1,0 +1,122 @@
+using StardewThaumaturge.Core;
+
+namespace StardewThaumaturge.Tests;
+
+public class CatalogTests
+{
+    private static readonly HashSet<string> Names = Catalog.Things.Select(t => t.Name).Concat(Catalog.Bigs.Select(b => b.Name))
+        .Concat(new[] { "SeersSpectacles", "WayfarerBoots", "EssenceLocket", "WardRing" }).ToHashSet();
+
+    private static bool Known(string reference)
+    {
+        if (reference.StartsWith("M:")) return Names.Contains(reference[2..]);
+        if (reference.StartsWith("(")) return Names.Contains(reference[(reference.IndexOf(')') + 1)..]);
+        return char.IsDigit(reference[0]) || Names.Contains(reference);
+    }
+
+    [Fact]
+    public void ItemNamesAreUnique()
+    {
+        var all = Catalog.Things.Select(t => t.Name).Concat(Catalog.Bigs.Select(b => b.Name)).ToList();
+        Assert.Equal(all.Count, all.Distinct().Count());
+    }
+
+    [Fact]
+    public void EveryRecipeAndRitualUsesKnownThingsAndAnAlmanacEntry()
+    {
+        var entries = Almanac.Entries.Select(e => e.Id).ToHashSet();
+        foreach (var c in Catalog.Crafts)
+        {
+            Assert.True(Known(c.Output), c.Output);
+            Assert.All(c.Inputs, i => Assert.True(Known(i.Item), c.Output + ": " + i.Item));
+            Assert.True(Almanac.Entries.Any(e => e.Recipes.Contains(c.Output)), "no Almanac entry teaches " + c.Output);
+        }
+        foreach (var r in Catalog.Magic)
+        {
+            Assert.True(entries.Contains(r.Entry), r.Id + " entry " + r.Entry);
+            Assert.True(Known(r.Output), r.Output);
+            Assert.All(r.Inputs, i => Assert.True(Known(i.Item), r.Id + ": " + i.Item));
+        }
+        foreach (var r in Catalog.Rituals)
+        {
+            Assert.True(entries.Contains(r.Entry), r.Id);
+            Assert.Equal(4, r.Pedestals.Length);
+            Assert.All(r.Pedestals, p => Assert.True(Known(p), r.Id + ": " + p));
+        }
+        foreach (var e in Almanac.Entries)
+            Assert.All(e.Recipes, name => Assert.Contains(Catalog.Crafts, c => c.Output == name));
+    }
+
+    [Fact]
+    public void JarsHoldOneEssence()
+    {
+        Assert.Equal(JarRules.Capacity, JarRules.Room(null, 0, Essence.Air));
+        Assert.Equal(0, JarRules.Room(Essence.Fire, 5, Essence.Air));
+        Assert.Equal(95, JarRules.Room(Essence.Air, 5, Essence.Air));
+        Assert.Equal(0, JarRules.FillFrame(0, 0));
+        Assert.Equal(14, JarRules.FillFrame(100, 0));
+    }
+
+    [Fact]
+    public void MeltingGivesTheRightEssence()
+    {
+        Assert.Equal((Essence.Fire, 8), Distilling.Melt("82", -2).Single());
+        Assert.Equal((Essence.Shadow, 10), Distilling.Melt("M:ShadowCrystal", 0).Single());
+        Assert.Equal(2, Distilling.Melt("24", -75).Count);
+        Assert.Empty(Distilling.Melt("709", 0));
+        Assert.Equal(5, Distilling.BatchSize("390"));
+    }
+
+    [Fact]
+    public void DecorSteadiesAndVarietyCountsMost()
+    {
+        int piles = Stability.Score(Enumerable.Repeat("candle", 20));
+        int variety = Stability.Score(new[] { "candle", "flower", "crystal", "statue", "plant" });
+        Assert.True(variety > piles);
+        Assert.True(Stability.MishapChance(Stability.Full) < Stability.MishapChance(0));
+    }
+
+    [Fact]
+    public void ARitualFinishesWhenMishapsAreFixedAndCollapsesWhenNot()
+    {
+        var random = new Random(1);
+        var careful = new RitualRun(0);
+        for (int i = 0; i < 2000 && !careful.Complete; i++)
+        {
+            careful.Update(0.25, false, random);
+            careful.Fix(careful.Mishap);
+        }
+        Assert.True(careful.Complete);
+
+        var careless = new RitualRun(0);
+        for (int i = 0; i < 2000 && !careless.Collapsed && !careless.Complete; i++)
+            careless.Update(0.25, false, new Random(1));
+        Assert.True(careless.Collapsed);
+
+        var waiting = new RitualRun(100);
+        for (int i = 0; i < 400; i++)
+            waiting.Update(0.25, true, random);
+        Assert.Equal(0, waiting.Progress);
+    }
+
+    [Fact]
+    public void BetterGolemsCarryMoreAndUpgradesHelp()
+    {
+        Assert.True(GolemRules.Carry(GolemBody.Iron, Array.Empty<GolemUpgrade>()) > GolemRules.Carry(GolemBody.Straw, Array.Empty<GolemUpgrade>()));
+        Assert.True(GolemRules.Actions(GolemBody.Stone, new[] { GolemUpgrade.Swift }) > GolemRules.Actions(GolemBody.Stone, Array.Empty<GolemUpgrade>()));
+        Assert.Equal((3, 0), GolemRules.Nearest((0, 0), new[] { (9, 9), (3, 0) }));
+        Assert.True(GolemRules.InArea((6, 6), (0, 0), 6));
+        Assert.False(GolemRules.InArea((7, 0), (0, 0), 6));
+    }
+
+    [Fact]
+    public void EveryChapterUpToSevenHasEntriesAndGoals()
+    {
+        for (int c = 1; c <= Almanac.BuiltChapters; c++)
+        {
+            Assert.Contains(Almanac.Entries, e => e.Chapter == c);
+            Assert.Contains(Almanac.Goals, g => g.Chapter == c);
+        }
+        Assert.Equal(Almanac.Entries.Count, Almanac.Entries.Select(e => e.Id).Distinct().Count());
+    }
+}

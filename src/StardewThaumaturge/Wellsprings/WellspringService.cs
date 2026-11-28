@@ -5,8 +5,12 @@ using StardewModdingAPI.Events;
 using StardewThaumaturge.Core;
 using StardewValley;
 using xTile.Dimensions;
+using SObject = StardewValley.Object;
 
 namespace StardewThaumaturge.Wellsprings;
+
+/// <summary>A farmhand's change to a wellspring, sent to the host.</summary>
+internal sealed record SpringChange(string Location, int X, int Y, int Main, int Second, bool Removed);
 
 /// <summary>
 /// The wellsprings in this save. The host spawns them and writes them to the farm's modData;
@@ -14,6 +18,9 @@ namespace StardewThaumaturge.Wellsprings;
 /// </summary>
 internal sealed class WellspringService
 {
+    private const string Message = "spring-change";
+
+    private readonly IModHelper helper;
     private readonly IMonitor monitor;
     private readonly Func<ModConfig> config;
     private string? cachedText;
@@ -21,11 +28,18 @@ internal sealed class WellspringService
 
     public WellspringService(IModHelper helper, IMonitor monitor, Func<ModConfig> config)
     {
+        this.helper = helper;
         this.monitor = monitor;
         this.config = config;
         helper.Events.GameLoop.SaveLoaded += (_, _) => TopUp();
         helper.Events.GameLoop.DayStarted += (_, _) => TopUp();
+        helper.Events.GameLoop.TimeChanged += (_, _) => FeedHungry();
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => { cachedText = null; cached = new(); };
+        helper.Events.Multiplayer.ModMessageReceived += (_, e) =>
+        {
+            if (Context.IsMainPlayer && e.FromModID == helper.ModRegistry.ModID && e.Type == Message)
+                Apply(e.ReadAs<SpringChange>());
+        };
     }
 
     public IReadOnlyList<Wellspring> All
@@ -52,6 +66,82 @@ internal sealed class WellspringService
         if (Context.IsMainPlayer)
             Game1.getFarm().modData[Ids.Wellsprings] = JsonSerializer.Serialize(list);
     }
+
+    /// <summary>Saves what was drained from a wellspring; an empty one disappears (a new one comes tomorrow).</summary>
+    public void Changed(Wellspring w)
+    {
+        var change = new SpringChange(w.Location, w.X, w.Y, w.MainAmount, w.SecondAmount, w.MainAmount + w.SecondAmount <= 0);
+        if (Context.IsMainPlayer)
+            Apply(change);
+        else
+            helper.Multiplayer.SendMessage(change, Message, new[] { helper.ModRegistry.ModID }, new[] { Game1.MasterPlayer.UniqueMultiplayerID });
+    }
+
+    private void Apply(SpringChange change)
+    {
+        var list = All.ToList();
+        var w = list.FirstOrDefault(s => s.Location == change.Location && s.X == change.X && s.Y == change.Y);
+        if (w == null)
+            return;
+        if (change.Removed)
+        {
+            list.Remove(w);
+            Game1.getFarm().modData[Ids.LastEmptied] = w.Area;
+        }
+        else
+        {
+            w.MainAmount = change.Main;
+            w.SecondAmount = change.Second;
+        }
+        cachedText = null;
+        Write(list);
+    }
+
+    /// <summary>Hungry wellsprings pull in dropped items, forage, weeds and loose stones. Never crops or anything built.</summary>
+    public void FeedHungry()
+    {
+        if (!Context.IsMainPlayer || !config().Enabled)
+            return;
+        bool changed = false;
+        foreach (var w in All.Where(w => w.Type == WellspringType.Hungry).ToList())
+        {
+            var location = Game1.getLocationFromName(w.Location);
+            if (location == null)
+                continue;
+            var centre = new Vector2(w.X, w.Y);
+
+            for (int i = location.debris.Count - 1; i >= 0; i--)
+            {
+                var debris = location.debris[i];
+                if (debris.item != null && debris.Chunks.Count > 0 && Vector2.Distance(debris.Chunks[0].position.Value / 64f, centre) <= HungryRules.Reach && HungryRules.Feed(w))
+                {
+                    location.debris.RemoveAt(i);
+                    changed = true;
+                }
+            }
+
+            var food = location.objects.Pairs
+                .Where(p => Vector2.Distance(p.Key, centre) <= HungryRules.Reach && Edible(p.Value))
+                .Select(p => p.Key).Take(2).ToList();
+            foreach (var tile in food)
+            {
+                if (HungryRules.Feed(w))
+                {
+                    location.objects.Remove(tile);
+                    changed = true;
+                }
+            }
+        }
+        if (changed)
+        {
+            var list = All.ToList();
+            cachedText = null;
+            Write(list);
+        }
+    }
+
+    private static bool Edible(SObject o)
+        => !o.bigCraftable.Value && Ids.NameOf(o) == null && (o.IsSpawnedObject || o.IsWeeds() || o.IsBreakableStone() && o.ItemId is "343" or "450");
 
     /// <summary>The areas the players can currently reach.</summary>
     public static List<WellspringArea> OpenAreas()
@@ -98,6 +188,7 @@ internal sealed class WellspringService
             list.Add(SpawnDirector.Create(area, spot, today, Game1.isRaining, Game1.isLightning, random));
         }
 
+        cachedText = null;
         Write(list);
         if (config().VerboseLogging)
             monitor.Log("Wellsprings: " + string.Join(", ", list.Select(w => $"{w.Type} {w.Size} at {w.Location} {w.X},{w.Y}")), LogLevel.Debug);

@@ -1,9 +1,10 @@
 # Stardew Thaumaturge
 
-A Stardew Valley SMAPI mod by afterian: find hidden wellsprings, fill your wand, study, and build Junimo golems to help on the farm. Early in development: the lens, wellsprings, scanning and the Almanac work; the wand is next.
+A Stardew Valley SMAPI mod by afterian: find hidden wellsprings, fill your wand, study, and build Junimo golems to help on the farm. Version 0.7: wellsprings, scanning, the Almanac, wands and foci, alchemy, new trees and plants, Junimo golems, the Imbuing Altar, jars, Murk and the Hoarder. The Beyond is still to come.
 
 - [Handoff](docs/HANDOFF.md): status, decisions, next steps. **Start here.**
 - [Design plan](docs/design-plan.md): the design.
+- [Full play-test checklist](docs/testing/full-playtest.md).
 - [Feature inventory](docs/research/thaumcraft-inventory.md), [implementation plan](docs/implementation-plan.md), [art list](docs/art-asset-list.md).
 - [Decisions](docs/decisions.md): confirmed choices and open questions.
 

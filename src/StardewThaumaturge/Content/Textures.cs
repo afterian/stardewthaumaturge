@@ -8,7 +8,9 @@ namespace StardewThaumaturge.Content;
 /// <summary>The loaded art sheets and the colour each essence tints white art with.</summary>
 internal static class Textures
 {
-    public static Texture2D Get(ArtSheet sheet) => Game1.content.Load<Texture2D>(Ids.Texture(sheet.Name));
+    public static Texture2D Get(ArtSheet sheet) => Get(sheet.Name);
+
+    public static Texture2D Get(string sheet) => Game1.content.Load<Texture2D>(Ids.Texture(sheet));
 
     /// <summary>Essence colours from the approved "Wizard's Stillroom" art direction.</summary>
     public static Color Tint(Essence essence) => essence switch

@@ -3,7 +3,7 @@ namespace StardewThaumaturge;
 /// <summary>Every string ID in one place.</summary>
 internal static class Ids
 {
-    private const string Prefix = "afterian.StardewThaumaturge";
+    public const string Prefix = "afterian.StardewThaumaturge";
 
     public const string Lens = Prefix + "_SeersLens";
     public const string Almanac = Prefix + "_Almanac";
@@ -17,6 +17,28 @@ internal static class Ids
     public const string Insight = Prefix + "/Insight";
     public const string Bought = Prefix + "/Bought";
     public const string SeenWellspring = Prefix + "/SeenWellspring";
+
+    public const string Flags = Prefix + "/Flags";
+    public const string Essence = Prefix + "/Essence";
+
+    /// <summary>The mod's item id for a short name, e.g. Item("TwigWand").</summary>
+    public static string Item(string name) => Prefix + "_" + name;
+
+    public static string QItem(string name) => "(O)" + Item(name);
+    public static string QBig(string name) => "(BC)" + Item(name);
+
+    /// <summary>A catalogue reference ("388", "M:Name", "(H)Name", or a big craftable's name) as a qualified id.</summary>
+    public static string Q(string reference)
+    {
+        if (reference.StartsWith("M:")) return QItem(reference[2..]);
+        if (reference.StartsWith("(")) { int end = reference.IndexOf(')') + 1; return reference[..end] + Item(reference[end..]); }
+        if (reference.Length > 0 && char.IsDigit(reference[0])) return "(O)" + reference;
+        return Core.Catalog.Bigs.Any(b => b.Name == reference) ? QBig(reference) : QItem(reference);
+    }
+
+    /// <summary>The short name of one of the mod's items, or null.</summary>
+    public static string? NameOf(StardewValley.Item? item)
+        => item != null && item.ItemId.StartsWith(Prefix + "_", StringComparison.Ordinal) ? item.ItemId[(Prefix.Length + 1)..] : null;
 
     /// <summary>Farm modData: the wellsprings, written by the host, read by everyone.</summary>
     public const string Wellsprings = Prefix + "/Wellsprings";

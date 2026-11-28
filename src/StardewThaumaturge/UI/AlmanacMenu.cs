@@ -10,28 +10,40 @@ using Book = StardewThaumaturge.Core.Almanac;
 namespace StardewThaumaturge.UI;
 
 /// <summary>
-/// The Almanac: guidebook and research in one. Left page: what can be learned, bought with Insight.
-/// Right page: goals that tick off, and how much has been scanned.
+/// The Almanac: guidebook and research in one. Chapter icons along the top; left page: what can be
+/// learned, bought with Insight; right page: the chosen entry and the chapter's goals.
 /// </summary>
 internal sealed class AlmanacMenu : IClickableMenu
 {
-    private const int CloseId = 100;
+    private const int CloseId = 300, UpId = 301, DownId = 302, ChapterId = 200, Rows = 8;
 
     private readonly ITranslationHelper text;
-    private readonly List<ClickableComponent> entryRows = new();
-    private string selected = Book.Entries[0].Id;
+    private readonly ContentEditor content;
+    private readonly Func<ModConfig> config;
+    private readonly List<ClickableComponent> chapters = new(), rows = new();
+    private ClickableComponent up = null!, down = null!;
+    private string? selected;
+    private int scroll;
 
-    public AlmanacMenu(ITranslationHelper text)
+    public AlmanacMenu(ITranslationHelper text, ContentEditor content, Func<ModConfig> config)
         : base(0, 0, Math.Min(1200, Game1.uiViewport.Width - 64), Math.Min(720, Game1.uiViewport.Height - 64))
     {
         this.text = text;
+        this.content = content;
+        this.config = config;
+        var state = PlayerData.Guide(Game1.player);
+        Chapter = Enumerable.Range(1, Book.BuiltChapters).LastOrDefault(c => Open(c, state), 1);
         Layout();
         Game1.playSound("shwip");
         if (Game1.options.SnappyMenus)
             snapToDefaultClickableComponent();
     }
 
+    public int Chapter { get; private set; }
+
     private string T(string key) => text.Get(key);
+    private bool Open(int chapter, GuideState state) => chapter <= Book.BuiltChapters && (!config().ChapterGates || Book.ChapterOpen(chapter, state));
+    private List<AlmanacEntry> Entries => Book.Entries.Where(e => e.Chapter == Chapter).ToList();
 
     private int LeftX => xPositionOnScreen + width / 16;
     private int RightX => xPositionOnScreen + width / 2 + width / 24;
@@ -41,25 +53,19 @@ internal sealed class AlmanacMenu : IClickableMenu
     {
         xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
         yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
-        entryRows.Clear();
-        for (int i = 0; i < Book.Entries.Count; i++)
-        {
-            entryRows.Add(new ClickableComponent(new Rectangle(LeftX, yPositionOnScreen + 150 + i * 52, PageWidth, 48), Book.Entries[i].Id)
-            {
-                myID = i,
-                upNeighborID = i == 0 ? CloseId : i - 1,
-                downNeighborID = i == Book.Entries.Count - 1 ? -1 : i + 1,
-                rightNeighborID = CloseId,
-            });
-        }
-        upperRightCloseButton = new ClickableTextureComponent(
-            new Rectangle(xPositionOnScreen + width - 48, yPositionOnScreen - 16, 48, 48), Game1.mouseCursors, new Rectangle(337, 494, 12, 12), 4f)
-        {
-            myID = CloseId,
-            downNeighborID = 0,
-            leftNeighborID = 0,
-        };
-        allClickableComponents = entryRows.Append(upperRightCloseButton).ToList();
+        chapters.Clear();
+        for (int c = 1; c <= Book.Chapters; c++)
+            chapters.Add(new ClickableComponent(new Rectangle(LeftX + (c - 1) * 52, yPositionOnScreen + 32, 48, 48), c.ToString())
+            { myID = ChapterId + c, leftNeighborID = c > 1 ? ChapterId + c - 1 : -1, rightNeighborID = c < Book.Chapters ? ChapterId + c + 1 : CloseId, downNeighborID = 0 });
+        rows.Clear();
+        for (int i = 0; i < Rows; i++)
+            rows.Add(new ClickableComponent(new Rectangle(LeftX, yPositionOnScreen + 140 + i * 52, PageWidth - 48, 48), i.ToString())
+            { myID = i, upNeighborID = i == 0 ? ChapterId + 1 : i - 1, downNeighborID = i + 1 < Rows ? i + 1 : DownId, rightNeighborID = CloseId });
+        up = new ClickableComponent(new Rectangle(LeftX + PageWidth - 40, yPositionOnScreen + 140, 44, 48), "up") { myID = UpId, leftNeighborID = 0, downNeighborID = DownId };
+        down = new ClickableComponent(new Rectangle(LeftX + PageWidth - 40, yPositionOnScreen + 140 + (Rows - 1) * 52, 44, 48), "down") { myID = DownId, leftNeighborID = Rows - 1, upNeighborID = UpId };
+        upperRightCloseButton = new ClickableTextureComponent(new Rectangle(xPositionOnScreen + width - 48, yPositionOnScreen - 16, 48, 48), Game1.mouseCursors, new Rectangle(337, 494, 12, 12), 4f)
+        { myID = CloseId, downNeighborID = 0, leftNeighborID = ChapterId + Book.Chapters };
+        allClickableComponents = chapters.Concat(rows).Append(up).Append(down).Append(upperRightCloseButton).ToList();
     }
 
     public override void snapToDefaultClickableComponent()
@@ -78,14 +84,33 @@ internal sealed class AlmanacMenu : IClickableMenu
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
         base.receiveLeftClick(x, y, playSound);
-        foreach (var row in entryRows)
-        {
-            if (row.containsPoint(x, y))
+        foreach (var tab in chapters)
+            if (tab.containsPoint(x, y))
             {
-                Choose(row.name);
+                ShowChapter(int.Parse(tab.name));
                 return;
             }
-        }
+        var entries = Entries;
+        for (int i = 0; i < rows.Count; i++)
+            if (rows[i].containsPoint(x, y) && scroll + i < entries.Count)
+            {
+                Choose(entries[scroll + i].Id);
+                return;
+            }
+        if (up.containsPoint(x, y)) Scroll(-1);
+        else if (down.containsPoint(x, y)) Scroll(1);
+    }
+
+    public override void receiveScrollWheelAction(int direction) => Scroll(direction > 0 ? -1 : 1);
+
+    private void Scroll(int by) => scroll = Math.Clamp(scroll + by, 0, Math.Max(0, Entries.Count - Rows));
+
+    public void ShowChapter(int chapter)
+    {
+        Chapter = chapter;
+        scroll = 0;
+        selected = null;
+        Game1.playSound("shwip");
     }
 
     /// <summary>Shows an entry; a second press on a locked one buys it.</summary>
@@ -93,7 +118,8 @@ internal sealed class AlmanacMenu : IClickableMenu
     {
         var entry = Book.Entries.First(e => e.Id == entryId);
         var bought = PlayerData.Bought(Game1.player);
-        if (selected != entryId || Book.Knows(entry, bought))
+        var state = PlayerData.Guide(Game1.player);
+        if (selected != entryId || Book.Knows(entry, bought) || !Open(entry.Chapter, state))
         {
             selected = entryId;
             Game1.playSound("smallSelect");
@@ -105,6 +131,7 @@ internal sealed class AlmanacMenu : IClickableMenu
         {
             PlayerData.Save(Game1.player, log);
             PlayerData.SaveBought(Game1.player, bought);
+            content.LearnRecipes(Game1.player);
             Game1.playSound("newArtifact");
         }
         else
@@ -121,53 +148,82 @@ internal sealed class AlmanacMenu : IClickableMenu
         var log = PlayerData.Log(Game1.player);
         var bought = PlayerData.Bought(Game1.player);
         var guide = PlayerData.Guide(Game1.player);
+        bool open = Open(Chapter, guide);
 
-        // Chapter icons; only chapter 1 is written so far.
         var icons = Textures.Get(ArtCatalog.AlmanacChapters);
-        for (int c = 0; c < Book.Chapters; c++)
-            b.Draw(icons, new Vector2(LeftX + c * 52, yPositionOnScreen + 36), new Rectangle(c * 16, 0, 16, 16), c == 0 ? Color.White : Color.Black * 0.25f, 0f, Vector2.Zero, 3f, SpriteEffects.None, 1f);
-
-        Write(b, T("almanac.chapter.1"), LeftX, yPositionOnScreen + 100, Game1.dialogueFont);
-        foreach (var row in entryRows)
+        for (int c = 1; c <= Book.Chapters; c++)
         {
-            var entry = Book.Entries.First(e => e.Id == row.name);
-            bool known = Book.Knows(entry, bought);
-            if (row.name == selected)
-                b.Draw(Game1.staminaRect, row.bounds, Color.SaddleBrown * 0.2f);
+            var bounds = chapters[c - 1].bounds;
+            if (c == Chapter)
+                b.Draw(Game1.staminaRect, bounds, Color.SaddleBrown * 0.25f);
+            b.Draw(icons, new Vector2(bounds.X, bounds.Y), new Rectangle((c - 1) * 16, 0, 16, 16), Open(c, guide) ? Color.White : Color.Black * 0.3f, 0f, Vector2.Zero, 3f, SpriteEffects.None, 1f);
+        }
+
+        Write(b, T("almanac.chapter." + Chapter), LeftX, yPositionOnScreen + 92, Game1.dialogueFont);
+        var entries = Entries;
+        for (int i = 0; i < Rows && scroll + i < entries.Count; i++)
+        {
+            var entry = entries[scroll + i];
+            var row = rows[i].bounds;
+            bool known = open && Book.Knows(entry, bought);
+            if (entry.Id == selected)
+                b.Draw(Game1.staminaRect, row, Color.SaddleBrown * 0.2f);
             string label = T($"almanac.entry.{entry.Id}.name");
-            if (!known)
+            if (!Book.Knows(entry, bought))
                 label += $"  ({entry.Cost})";
-            Write(b, label, row.bounds.X + 8, row.bounds.Y + 10, Game1.smallFont, known ? Game1.textColor : Game1.textColor * 0.6f);
+            Write(b, label, row.X + 8, row.Y + 10, Game1.smallFont, known ? Game1.textColor : Game1.textColor * 0.55f);
         }
-
-        var chosen = Book.Entries.First(e => e.Id == selected);
-        int textTop = yPositionOnScreen + 160 + entryRows.Count * 52;
-        string body = Book.Knows(chosen, bought)
-            ? T($"almanac.entry.{chosen.Id}.text")
-            : text.Get(log.Insight >= chosen.Cost ? "almanac.buy" : "almanac.need", new { cost = chosen.Cost });
-        Write(b, Game1.parseText(body, Game1.smallFont, PageWidth), LeftX, textTop, Game1.smallFont);
-
-        // Right page: Insight, goals, collection.
-        int y = yPositionOnScreen + 60;
-        Write(b, text.Get("scan.insight", new { insight = log.Insight }), RightX, y, Game1.dialogueFont);
-        y += 64;
-        Write(b, T("almanac.goals"), RightX, y, Game1.smallFont);
-        y += 40;
-        foreach (var goal in Book.Goals)
+        if (entries.Count > Rows)
         {
-            bool done = goal.Done(guide);
-            b.Draw(Game1.mouseCursors, new Vector2(RightX, y), new Rectangle(done ? 236 : 227, 425, 9, 9), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 1f);
-            string label = Game1.parseText(T($"almanac.goal.{goal.Id}"), Game1.smallFont, PageWidth - 48);
-            Write(b, label, RightX + 40, y - 2, Game1.smallFont);
-            y += (int)Math.Max(40, Game1.smallFont.MeasureString(label).Y + 8);
+            b.Draw(Game1.mouseCursors, up.bounds, new Rectangle(421, 459, 11, 12), scroll > 0 ? Color.White : Color.White * 0.3f);
+            b.Draw(Game1.mouseCursors, down.bounds, new Rectangle(421, 472, 11, 12), scroll + Rows < entries.Count ? Color.White : Color.White * 0.3f);
         }
-        y += 16;
-        Write(b, text.Get("almanac.collection", new { count = log.Count }), RightX, y, Game1.smallFont);
-        if (log.Count >= Book.ScansForChapterTwo)
-            Write(b, Game1.parseText(T("almanac.next"), Game1.smallFont, PageWidth), RightX, y + 40, Game1.smallFont);
 
-        base.draw(b);
+        int y = yPositionOnScreen + 40;
+        Write(b, text.Get("scan.insight", new { insight = log.Insight }), RightX, y, Game1.dialogueFont);
+        Write(b, text.Get("almanac.collection", new { count = log.Count }), RightX, y + 52, Game1.smallFont);
+        y += 104;
+
+        if (!open)
+        {
+            string how = Chapter > Book.BuiltChapters ? T("almanac.later") : text.Get("almanac.locked", new { how = T("almanac.gate." + Chapter) });
+            y = Paragraph(b, how, y) + 16;
+        }
+        else if (selected != null && entries.Any(e => e.Id == selected))
+        {
+            var chosen = entries.First(e => e.Id == selected);
+            string body = Book.Knows(chosen, bought)
+                ? T($"almanac.entry.{chosen.Id}.text")
+                : text.Get(log.Insight >= chosen.Cost ? "almanac.buy" : "almanac.need", new { cost = chosen.Cost });
+            y = Paragraph(b, body, y) + 16;
+        }
+
+        var goals = Book.Goals.Where(g => g.Chapter == Chapter).ToList();
+        if (goals.Count > 0)
+        {
+            Write(b, T("almanac.goals"), RightX, y, Game1.smallFont);
+            y += 36;
+            foreach (var goal in goals)
+            {
+                if (y > yPositionOnScreen + height - 60)
+                    break;
+                bool done = goal.Done(guide);
+                b.Draw(Game1.mouseCursors, new Vector2(RightX, y), new Rectangle(done ? 236 : 227, 425, 9, 9), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 1f);
+                string label = Game1.parseText(T($"almanac.goal.{goal.Id}"), Game1.smallFont, PageWidth - 48);
+                Write(b, label, RightX + 40, y - 2, Game1.smallFont);
+                y += (int)Math.Max(36, Game1.smallFont.MeasureString(label).Y + 6);
+            }
+        }
+
+        upperRightCloseButton.draw(b);
         drawMouse(b);
+    }
+
+    private int Paragraph(SpriteBatch b, string body, int y)
+    {
+        string wrapped = Game1.parseText(body, Game1.smallFont, PageWidth);
+        Write(b, wrapped, RightX, y, Game1.smallFont);
+        return y + (int)Game1.smallFont.MeasureString(wrapped).Y;
     }
 
     /// <summary>
@@ -183,11 +239,11 @@ internal sealed class AlmanacMenu : IClickableMenu
         {
             int left = xPositionOnScreen + page * half;
             int pageWidth = page == 0 ? half : width - half;
-            var columns = new[] { (Src: 0, SrcW: corner, X: left, W: scaled), (Src: corner, SrcW: corner, X: left + scaled, W: pageWidth - 2 * scaled), (Src: 2 * corner, SrcW: corner, X: left + pageWidth - scaled, W: scaled) };
-            var rows = new[] { (Src: 0, SrcH: corner, Y: yPositionOnScreen, H: scaled), (Src: corner, SrcH: 48 - 2 * corner, Y: yPositionOnScreen + scaled, H: height - 2 * scaled), (Src: 48 - corner, SrcH: corner, Y: yPositionOnScreen + height - scaled, H: scaled) };
+            var columns = new[] { (Src: 0, X: left, W: scaled), (Src: corner, X: left + scaled, W: pageWidth - 2 * scaled), (Src: 2 * corner, X: left + pageWidth - scaled, W: scaled) };
+            var lines = new[] { (Src: 0, SrcH: corner, Y: yPositionOnScreen, H: scaled), (Src: corner, SrcH: 48 - 2 * corner, Y: yPositionOnScreen + scaled, H: height - 2 * scaled), (Src: 48 - corner, SrcH: corner, Y: yPositionOnScreen + height - scaled, H: scaled) };
             foreach (var c in columns)
-                foreach (var r in rows)
-                    b.Draw(sheet, new Rectangle(c.X, r.Y, c.W, r.H), new Rectangle(page * 24 + c.Src, r.Src, c.SrcW, r.SrcH), Color.White);
+                foreach (var r in lines)
+                    b.Draw(sheet, new Rectangle(c.X, r.Y, c.W, r.H), new Rectangle(page * 24 + c.Src, r.Src, corner, r.SrcH), Color.White);
         }
     }
 
