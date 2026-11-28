@@ -1,9 +1,10 @@
 # Stardew Thaumaturge
 
-A Stardew Valley SMAPI mod by afterian. Work in progress: the concept is still being decided.
+A Stardew Valley SMAPI mod by afterian: find hidden wellsprings, fill your wand, study, and build golems to help on the farm. Work in progress: the design is a draft and features are not built yet.
 
 - [Handoff](docs/HANDOFF.md): status, decisions, next steps. **Start here.**
-- [Design plan](docs/design-plan.md): the design, once agreed.
+- [Design plan](docs/design-plan.md): the draft design.
+- [Feature inventory](docs/research/thaumcraft-inventory.md), [implementation plan](docs/implementation-plan.md), [art list](docs/art-asset-list.md).
 - [Decisions](docs/decisions.md): confirmed choices and open questions.
 
 ## Layout
@@ -26,3 +27,5 @@ ModBuildConfig copies the built mod into the game's `Mods` folder. Start the gam
 ## Steam Decks
 
 The [Stardew Mod Master](https://github.com/afterian/stardewmodmaster) pack loader builds each new `main` commit on the PC and the Steam Decks install it the next time the game starts.
+
+Inspired by Thaumcraft by Azanor and Blood Magic by WayofTime. Not affiliated with or endorsed by them.

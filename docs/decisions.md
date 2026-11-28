@@ -9,7 +9,8 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 - Working root: `E:/Projects/stardewthaumaturge/`; GitHub repo `afterian/stardewthaumaturge` (public).
 - Build: mod and Core target `net6.0`; tests target `net8.0`.
 - Published through the mod pack loader in afterian/stardewmodmaster.
+- Concept (user, 2026-11-28): bring the Thaumcraft 4 experience to Stardew, simplified, including wand, goggles, aura nodes, golems and add-on ideas such as blood magic; play tested and with a guidebook, like Stardew Energistics.
 
 ## Open
 
-- What the mod is about.
+- The design choices in design plan section 11.
