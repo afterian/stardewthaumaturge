@@ -1,6 +1,6 @@
 # Stardew Thaumaturge - Art asset list (draft)
 
-Drafted 2026-11-28 from [design-plan.md](design-plan.md). Updated with the user's answers the same day. **The first pass is M1 to M4; make those first.** Item numbers are stable IDs, so they are not always in order. Editable originals go in `artwork/source/`, final PNGs in `artwork/exports/` with the file names below. Code uses placeholders until a file exists.
+Drafted 2026-11-28 from [design-plan.md](design-plan.md). Matches design plan v3. **The first pass is M1 to M4; make those first.** Item numbers are stable IDs, so they are not always in order. Editable originals go in `artwork/source/`, final PNGs in `artwork/exports/` with the file names below. Code uses placeholders until a file exists.
 
 ## Style guide
 
@@ -31,13 +31,14 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 | --- | --- | --- | --- | --- |
 | 1 | `seers-lens.png` | 16x16 | 1 | Round crystal lens in a brass ring with a short wooden handle |
 | 2 | `almanac.png` | 16x16 | 1 | Thick leather book, brass corners, a six-pointed rune on the cover |
-| 3 | `wellspring-calm.png` | 32x32 | 8 | Floating swirl of soft light with orbiting motes; drawn in white/grey so code can tint it per essence |
-| 4 | `wellspring-types.png` | 32x32 | radiant, gloom, flickering, greedy, murky | One overlay per type: halo; dark core; broken ring; toothy inward spiral; dusty violet drips |
+| 3 | `wellspring.png` | 32x32 per frame | 3 sizes (rows) x 8 | Floating swirl of soft light with orbiting motes, small, medium and large; white/grey so code can tint it per essence |
+| 4 | `wellspring-types.png` | 32x32 | radiant, gloom, flickering, murky | One overlay per type: halo; dark core; broken ring; dusty violet drips |
+| 81 | `wellspring-hungry.png` | 32x32 per frame | idle x 4, chomp x 4, full x 2 | Inward spiral with a little toothy mouth; cute and greedy, not scary |
+| 82 | `wellspring-pop.png` | 32x32 | 6 | Burst of motes when drained dry |
 | 5 | `essence-icons.png` | 16x16 | air, water, fire, earth, light, shadow | Six small emblem orbs, each readable by shape as well as colour |
-| 6 | `compound-icons.png` | 16x16 | life, growth, beast, metal, crystal, motion, mind, magic | Same style, eight emblems |
 | 7 | `lost-page.png` | 16x16 | 1 | Torn yellowed page with faint glyphs |
 | 8 | `almanac-frame.png` | 48x48 | 1 | 9-slice open-book border, parchment centre |
-| 9 | `almanac-chapters.png` | 16x16 | 9 | Chapter icons: eye, wand, cauldron, gear-and-quill, altar, golem head, jar, heart, star door |
+| 9 | `almanac-chapters.png` | 16x16 | 8 | Chapter icons: eye, wand, cauldron, golem head, gear-and-quill, altar, jar, star door |
 | 10 | `scan-sparkle.png` | 16x16 | 6 | Ring of sparks shown on a successful scan |
 | 79 | `scan-cursor.png` | 16x16 | ready, new target, already scanned, busy | Scanner icon used as a build-style cursor: a brass lens with corner brackets |
 | 80 | `scan-minigame.png` | 32x32 | ring x 6, mote x 4, hit, miss | Closing ring, drifting motes (white for tinting), hit and miss flashes |
@@ -46,8 +47,7 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 
 | # | File | Size | Frames | Description |
 | --- | --- | --- | --- | --- |
-| 11 | `wand.png` | 16x16 | 1 | Plain wooden wand with copper caps, held like a tool, pointing up-right |
-| 12 | `study-desk.png` | 16x32 | empty, in use | Small desk with candle, quill, rune chart |
+| 11 | `wands.png` | 16x16 | twig, elderwood, moonwood, starmetal staff | Each tier clearly fancier, held like a tool, pointing up-right |
 | 13 | `essence-crystals.png` | 16x16 | 6 | One cut crystal per primal, distinct silhouettes |
 | 14 | `essence-meter.png` | 8x48 | frame, fill | Vertical vial; fill tinted by code |
 | 15 | `drain-stream.png` | 16x16 | 6 | Wisps flowing toward the wand, white for tinting |
@@ -61,7 +61,12 @@ PNG with transparency, drawn at 1x (the game scales by 4). Frames left to right 
 | 18 | `bright-coal.png` | 16x16 | 1 | Coal with glowing cracks |
 | 19 | `arcane-alloy.png` | 16x16 | 1 | Bar with a violet sheen and a rune stamp |
 | 20 | `woven-cloth.png` | 16x16 | 1 | Folded cloth with gold thread |
-| 21 | `magic-forage.png` | 16x16 | cinder flower, shimmer leaf | Two original forageables |
+| 21 | `magic-plants.png` | 16x16 | cinder flower, shimmer leaf, essence bean | Forage and produce items |
+| 83 | `bean-crop.png` | vanilla crop row | stages | Essence Bean plant, white pods for tinting |
+| 38 | `distiller.png` | 16x32 | idle, working 1, working 2 | Copper still with glass coil |
+| 39 | `essence-jar.png` | 16x32 | glass, fill mask, lid | Jar; fill tinted by code |
+| 44 | `hungry-chest.png` | 16x32 | closed, open, chomp | Chest with a toothy lid, cute not scary |
+| 84 | `crystal-rocks.png` | 16x16 | 6 rocks, 6 clusters | Mine rocks and decorative clusters per essence |
 | 33 | `saplings.png` | 16x16 | elderwood, moonwood | Sapling items |
 | 34 | `tree-elderwood.png` | vanilla tree sheet 48x160 | 4 seasons (one file each) | Broad, deep brown, golden leaf flecks |
 | 35 | `tree-moonwood.png` | vanilla tree sheet 48x160 | 4 seasons (one file each) | Pale silver bark, blue-white leaves |
@@ -72,10 +77,10 @@ Each golem is a tiny exo-suit with a Junimo sitting in an open cockpit, visibly 
 
 | # | File | Size | Frames | Description |
 | --- | --- | --- | --- | --- |
-| 46-50 | `golem-straw.png`, `golem-wood.png`, `golem-clay.png`, `golem-stone.png`, `golem-iron.png` | 16x24 per frame, sheet 64x96 | 4 walk x 4 facings | Five exo-suits with the same proportions, each built of its material, with a Junimo driver. If code is to tint the Junimo, it goes on its own white/grey layer (decided in spike S4). Iron can wait for M6 |
-| 51 | `golem-work.png` | 16x24 | 5 bodies x 4 | Working/bending pose for each body |
-| 52 | `golem-items.png` | 16x16 | 5 bodies | Placement figurines for inventory |
-| 53 | `golem-cores.png` | 16x16 | gather, harvest, water, porter, tender, lumber, rancher, guard, fisher | Round stones carved with a job symbol (guard and fisher can wait for M6) |
+| 46, 47, 49, 50 | `golem-straw.png`, `golem-elderwood.png`, `golem-stone.png`, `golem-iron.png` | 16x24 per frame, sheet 64x96 | 4 walk x 4 facings | Four exo-suits with the same proportions, each built of its material, with a Junimo driver and room for a hat on top. If code is to tint the Junimo, it goes on its own white/grey layer (decided in spike S4). Iron can wait for M6 |
+| 51 | `golem-work.png` | 16x24 | 4 bodies x 4 | Working/bending pose for each body |
+| 52 | `golem-items.png` | 16x16 | 4 bodies | Placement figurines for inventory |
+| 53 | `job-hats.png` | 16x16 | gather, harvest, water, porter, lumber, rancher, tender, guard, fisher | Tiny hats drawn to sit on a golem driver, and readable as inventory items: basket cap, straw hat, rain hat, porter cap, plaid cap, cowboy hat, hard hat, helmet, bucket hat |
 | 54 | `golem-upgrades.png` | 16x16 | 6 primals | Gem inserts (M6) |
 | 55 | `golem-bell.png` | 16x16 | 1 | Brass handbell with a ribbon |
 | 56 | `golem-markers.png` | 9x9 | home, area, take, give, stuck, idle, full | Overlay markers |
@@ -86,10 +91,9 @@ Each golem is a tiny exo-suit with a Junimo sitting in an open cockpit, visibly 
 | # | File | Size | Frames | Description |
 | --- | --- | --- | --- | --- |
 | 22 | `arcane-workbench.png` | 16x32 | idle, working | Workbench with inlaid rune circle |
-| 23 | `wand-rods.png` | 16x16 | wood, elderwood, moonwood, gale, tide, ember, stone | Rod item icons |
-| 24 | `wand-caps.png` | 16x16 | copper, gold, iridium, starmetal | Cap item icons |
-| 25 | `wands-assembled.png` | 16x16 | 7 rods x 4 caps (row per rod) | Full wand for each pairing |
-| 26 | `foci.png` | 16x16 | ember, rime, spark, delve, mason, blink, primal | Crystal lenses in a socket, one colour and shape each |
+| 26 | `foci.png` | 16x16 | ember, rime, spark, delve, bloom, lantern, blink, mason, starfall | Crystal lenses in a socket, one colour and shape each |
+| 85 | `focus-upgrades.png` | 16x16 | stronger, thrifty, wider, lucky | Small charm stones |
+| 86 | `focus-wheel.png` | 64x64 | 1 | Round selector frame |
 | 27 | `focus-effects.png` | 16x16 | 4 rows x 4 frames | Fire puff, ice shard, lightning arc, digging burst |
 | 28 | `seers-spectacles.png` | 20x80 | 4 facings | Hat-slot spectacles in vanilla hat layout |
 | 29 | `wayfarer-boots.png` | 16x16 | 1 | Sturdy boots with a small wing stitch |
@@ -103,28 +107,19 @@ Each golem is a tiny exo-suit with a Junimo sitting in an open cockpit, visibly 
 | --- | --- | --- | --- | --- |
 | 36 | `imbuing-altar.png` | 32x32 | idle, active 1, active 2, failed | Stone altar with a floating rune cube |
 | 37 | `imbuing-pedestal.png` | 16x32 | idle, active | Small pedestal; item drawn on top by code |
-| 38 | `distiller.png` | 16x32 | idle, working 1, working 2 | Copper still with glass coil |
-| 39 | `essence-jar.png` | 16x32 | glass, fill mask, lid | Jar; fill tinted by code |
 | 40 | `empower-marks.png` | 9x9 | axe, pick, sword, can, hoe | Rune badge drawn on an empowered tool |
 | 41 | `ward-ring.png` | 16x16 | base, upgrade 1, upgrade 2 | Ring with a small shield stone |
 | 42 | `lamps.png` | 16x32 | arcane, growth, fertility (lit) | Three brass lamps |
-| 43 | `ember-forge.png` | 16x32 | idle, burning 1, burning 2 | Squat stone forge |
-| 44 | `hungry-chest.png` | 16x32 | closed, open, chomp | Chest with a toothy lid, cute not scary |
-| 45 | `flux-puddle.png` | 16x16 | 4 | Iridescent spill |
 
 ## M7-M8 (later; may change)
 
 | # | File | Size | Frames | Description |
 | --- | --- | --- | --- | --- |
 | 58 | `bottled-wellspring.png` | 16x32 | 4 | Large bell jar with a captive swirl |
-| 59 | `anchor-stone.png` | 16x32 | idle, active | Carved standing stone |
 | 60 | `twin-mirrors.png` | 16x32 | idle, active | Oval mirror on a stand |
-| 61 | `clearbloom.png` | 16x32 | 4 | White flower that sparkles while cleaning |
 | 62 | `murk.png` | 16x16 | 4 floor patches, 4 haze frames | Soft dusty violet patches for the house floor and a faint haze around the farmer; gentle, not gross |
-| 63 | `wisp.png` | 16x16 | 4 | Small hostile spark creature |
-| 71 | `infused-seeds.png` | 16x16 | 6 | Seed packets per primal, plus crop sheets once breeding is designed |
 | 72 | `golem-hats.png` | 16x16 | 4 | Top hat, red cap, bow tie, spectacles |
-| 73 | `staff.png` | 16x16 | 1 | Tall staff with a starmetal crown |
+| 87 | `hoarder.png` | 16x32 | 4 walk x 4 facings | The night trader: small, hooded, carrying an oversized pack (M7) |
 | 74 | `starmetal.png` | 16x16 | ore, bar | Dark blue metal with star flecks |
 | 75 | `beyond-tiles.png` | 16x16 tilesheet | to be specified | Realm tiles, gate and props |
 | 76 | `beyond-monsters.png` | to be specified | | Two guardians and a boss |
@@ -137,3 +132,5 @@ Each golem is a tiny exo-suit with a Junimo sitting in an open cockpit, visibly 
 | 78 | `nexus-banner.png` | 480x120 | Night farm with golems working and wellsprings glowing, title in a pixel font |
 
 Items 64 to 70 are retired (blood magic is not part of this mod).
+
+Also retired by v3: items 6, 12, 23, 24, 25, 43, 45, 48, 59, 61, 63, 71 and 73.

@@ -12,7 +12,8 @@ Researched 2026-11-28. This is reference material for what the original does and
 | Aura nodes, wand building, infusion, warp | [FTB Wiki](https://ftbwiki.org/Thaumcraft_4) | Good, some pages only partly read |
 | Blood Magic altar, orbs, sigils, rituals | [FTB Wiki](https://ftbwiki.org/Blood_Magic) | Good |
 | Thaumic Tinkerer 2, Forbidden Magic | FTB Wiki | Good, short pages |
-| Golem material behaviour, research minigame, crucible and essentia details, other add-ons | Claude's own knowledge, not checked (the Fandom wiki refused the requests) | Check before relying on a detail |
+| Golem materials and cores, research, nodes, infusion, warp, plants | The mod's own in-game guide text, in the same translation file (2026-11-28, second pass) | Good; GTNH may have changed small numbers |
+| Other add-ons, crucible and essentia details | Claude's own knowledge, not checked | Check before relying on a detail |
 
 **About code:** Thaumcraft 4 is closed source (all rights reserved, by Azanor), so we did not read or decompile its code. Blood Magic's repository is public (CC BY 4.0 on its current branch). We copy ideas and rules only: no code, art, sounds or text from either, and our own Stardew-style names for things.
 
@@ -21,17 +22,17 @@ Researched 2026-11-28. This is reference material for what the original does and
 | Thaumcraft feature | What it does | Verdict | In Thaumaturge | M |
 | --- | --- | --- | --- | --- |
 | Thaumonomicon | The in-game book of everything you can research | Keep | **The Almanac**: guidebook plus research tree, like the Tinkerer's Journal | 1 |
-| Aspects (6 primal, 42 compound) | Every item is made of aspects | Simplify | 6 primals + 8 compounds | 2-3 |
+| Aspects (6 primal, 42 compound) | Every item is made of aspects | Simplify | Six essences only | 1 |
 | Thaumometer | Scan blocks, items and creatures to learn their aspects | Keep | **Scan mode** on the Seer's Lens, with a short mini game | 1 |
 | Goggles of Revealing | See aura nodes, get a vis discount | Keep | **Seer's Lens** (first), later **Seer's Spectacles** (worn hat) | 1, 5 |
 | Aura nodes | Floating pools of magic you drain with a wand | Keep | **Wellsprings** | 1-2 |
 | Node types: Normal, Pure, Dark, Unstable, Hungry, Tainted | Different behaviour and rewards | Keep | Calm, Radiant, Gloom, Flickering, Greedy, Murky | 1, 7 |
-| Brightness: Bright, Pale, Fading | Bigger or slower recharge | Simplify | Bright, normal, Faint | 1 |
-| Node recharge and draining | Nodes refill; draining one to zero damages it | Keep | Refill overnight; draining dry shrinks it | 2 |
+| Brightness: Bright, Pale, Fading | Bigger or slower recharge | Simplify | Three sizes: small, medium, large | 1 |
+| Node recharge and draining | Nodes slowly refill; draining one empty can damage it | Change | No refill: a drained wellspring pops and a new one spawns elsewhere | 2 |
 | Nodes feeding on each other | Big nodes eat small ones | Cut | Too fiddly | |
-| Node Tapping I/II, Node Preserver | Drain faster, never empty a node | Keep | Three Almanac perks | 2, 5 |
-| Node in a Jar | Carry a node home | Keep | **Bottled Wellspring**, placed on the farm | 7 |
-| Node stabilizers, transducer, energized nodes | Industrialise nodes for constant power | Simplify | **Anchor Stone**: protects a home wellspring and lets it charge pedestals | 7 |
+| Node Tapping I/II, Node Preserver | Drain faster; never empty a node | Simplify | Faster draining only; you want to empty them | 2 |
+| Node in a Jar | Carry a node home; it stops recharging | Keep | **Bottled Wellspring**, placed on the farm | 7 |
+| Node stabilizers, transducer, energized nodes | Industrialise nodes for constant power | Cut | A fed Hungry wellspring in a bottle is the home supply | |
 | Ores and crystal shards | Six elemental crystals found underground | Keep | **Essence Crystals** from Mine rocks and geodes | 1-2 |
 | Greatwood and Silverwood trees | Magic woods for wands | Keep | **Elderwood** and **Moonwood** saplings (Wizard's mail) | 5 |
 | Cinderpearl, Shimmerleaf | Magic plants | Simplify | Two forageables | 3 |
@@ -46,7 +47,7 @@ Researched 2026-11-28. This is reference material for what the original does and
 | Thaumcraft feature | What it does | Verdict | In Thaumaturge | M |
 | --- | --- | --- | --- | --- |
 | Scanning for research points | Points per aspect from new things | Keep | Scan anything once for **Insight** | 1 |
-| Research table hex puzzle | Link aspects to finish a note | Simplify | **Study Desk**: spend Insight; the mini game moved to scanning | 2 |
+| Research table hex puzzle | Connect aspects on a hex grid to finish a note | Simplify | Buy entries in the Almanac with Insight; the mini game moved to scanning | 2 |
 | Research notes, Knowledge Fragments | Paper discoveries, found in loot | Simplify | **Lost Pages** from chests, artifacts and trash give free Insight | 2 |
 | Research Expertise and Mastery, duplication, deconstruction table | Cheaper research, copying, salvage | Simplify | One perk for cheaper research | 5 |
 | Category tabs and hidden research | Six tabs, some secret | Keep | Six Almanac chapters plus hidden entries | 1+ |
@@ -55,9 +56,9 @@ Researched 2026-11-28. This is reference material for what the original does and
 
 | Thaumcraft feature | What it does | Verdict | In Thaumaturge | M |
 | --- | --- | --- | --- | --- |
-| Wand = 2 caps + 1 rod | Rod sets capacity, cap sets discount | Keep | Same, upgraded at the Arcane Workbench | 2, 5 |
-| Rods: Wood, Greatwood, Silverwood, Obsidian, Bone, Blaze, Ice, Quartz, Reed | Capacity and a perk that slowly refills one element | Simplify | Wood, Elderwood, Moonwood + 4 elemental rods | 5 |
-| Caps: Iron, Gold, Copper, Silver, Thaumium, Void | Discounts | Simplify | Copper, Gold, Iridium, Starmetal | 5, 8 |
+| Wand = 2 caps + 1 rod | Rod sets capacity, cap sets discount | Simplify | Four wand tiers, upgraded like tools; no caps | 2, 5 |
+| Rods: Wood, Greatwood, Silverwood, Obsidian, Bone, Blaze, Ice, Quartz, Reed | Capacity and a perk that slowly refills one element | Simplify | Twig, Elderwood, Moonwood | 5 |
+| Caps: Iron, Gold, Copper, Silver, Thaumium, Void | Discounts | Cut | | |
 | Sceptres | Craft-only wand with a bigger buffer | Cut | | |
 | Staves (and Staff of the Primal) | Huge late wands | Later | One **Staff** | 8 |
 | Wand Recharge Pedestal, Compound Focus, Vis Charging Relay | Charge wands at home | Keep | **Charging Pedestal** | 5, 7 |
@@ -116,11 +117,11 @@ Researched 2026-11-28. This is reference material for what the original does and
 
 ## 6. Golemancy
 
-**Golems.** Thaumcraft has 8 materials (Straw, Wood, Tallow, Clay, Flesh, Stone, Iron, Thaumium) that trade speed, toughness, carry capacity and upgrade slots. Each golem needs an animation core (its job), can take elemental upgrades and accessories, and is directed with the Golemancer's Bell (pick up, mark chests and blocks).
+**Golems.** From the mod's guide: Straw, Wood, Tallow, Clay, Flesh, Stone, Iron and Thaumium bodies trade speed, toughness, self-repair, carry limit (from 4 for wood up to 32 for iron) and one or two upgrade slots. Each needs an animation core (its job); without one it stays still. The Golemancer's Bell selects a golem, marks its home and the blocks it works with, and picks it up with settings kept. Advanced golems gain a slot, speed and sight. Upgrades also unlock new behaviour in some cores (for example, an order upgrade lets a harvest golem replant).
 
 | Thaumcraft feature | Verdict | In Thaumaturge | M |
 | --- | --- | --- | --- |
-| 8 materials | Simplify | Straw, Wood, Clay, Stone, Iron (each one a little exo-suit a Junimo drives) | 4 |
+| 8 materials | Simplify | Straw, Elderwood, Stone, Iron, each an exo-suit a Junimo drives | 4 |
 | Golemancer's Bell | Keep | **Golem Bell**: pick up, set home, mark chests and area | 4 |
 | Core: Gather | Keep | Pick up forage and debris | 4 |
 | Core: Harvest | Keep | Harvest and replant crops | 4 |

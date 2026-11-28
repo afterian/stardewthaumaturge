@@ -1,6 +1,6 @@
 # Stardew Thaumaturge - Code implementation plan (draft)
 
-Written 2026-11-28 from [design-plan.md](design-plan.md). The design plan says *what*; this says *how and in what order*. Updated with the user's answers the same day.
+Written 2026-11-28 from [design-plan.md](design-plan.md). The design plan says *what*; this says *how and in what order*. Matches design plan v3.
 
 ## 1. Approach
 
@@ -13,14 +13,13 @@ Written 2026-11-28 from [design-plan.md](design-plan.md). The design plan says *
 
 ```
 src/StardewThaumaturge.Core/        no game references
-  Essence/      Primal, Compound, EssenceBag, EssenceValues (item -> essences)
-  Wellsprings/  Wellspring, SpawnRules, RefillRules, DrainRules
-  Wand/         RodSpec, CapSpec, FocusSpec, CostCalculator
-  Research/     ResearchEntry, ResearchTree, Insight, ScanLog
-  Alchemy/      CauldronRecipe, Breakdown
-  Rituals/      PatternMatcher (altar and rune layouts), Instability
-  Golems/       GolemSpec, JobPlanner, TaskQueue, FilterRules
+  Essence/      Essence (six), EssenceBag, DistillTable (item -> crystals)
+  Wellsprings/  Wellspring, SpawnDirector (areas, even spread), DrainRules, HungryRules
+  Wand/         WandTier, FocusSpec, FocusUpgrade, CostCalculator
+  Research/     AlmanacEntry, ResearchTree, Insight, ScanLog
   Scanning/     ScanMinigame (motes, timing, scoring), ScanTargets
+  Alchemy/      CauldronRecipe, AltarRecipe
+  Golems/       RigSpec, JobPlanner, TaskQueue, FilterRules
   Murk/         MurkLevel, SpreadRules
   Progression/  TierGate, GateEvaluator
   Guide/        AlmanacBook (chapters, goals)
@@ -31,9 +30,9 @@ src/StardewThaumaturge/
   Content/      items, big craftables, recipes, mail, maps (via AssetRequested)
   World/        WellspringRenderer, LensOverlay, ScanCursor, drain effects
   Wand/         input handling, charge HUD, foci
-  Blocks/       StudyDesk, Cauldron, Workbench, Altar, Distiller, Jar
+  Blocks/       Cauldron, Distiller, Jar, Workbench, Altar, ChargingPedestal
   Golems/       spawning, pathing, job execution
-  UI/           AlmanacMenu, ResearchView, ScanMinigameView, WorkbenchMenu, GolemMenu, FocusWheel
+  UI/           AlmanacMenu (guide, research, collection), ScanMinigameView, WorkbenchMenu, GolemMenu, FocusWheel
   Multiplayer/  messages, host router
   Testing/      Scenarios, TestRunner
 tests/StardewThaumaturge.Tests/
@@ -44,21 +43,22 @@ tests/StardewThaumaturge.Tests/
 | # | Question | Plan A | Before |
 | --- | --- | --- | --- |
 | S1 | A wand that is a real tool, holds charge and survives saving | `Data/Tools` entry with charge in `modData`, behaviour from SMAPI input events; avoid custom C# item classes (the save cannot serialise them without SpaceCore) | M2 |
-| S2 | Draw and save wellsprings without adding objects to the map | Mod save data plus world-space drawing in `RenderedWorld` | M1 |
+| S2 | Draw, save and respawn wellsprings without adding map objects; find valid tiles in every area | Mod save data plus world-space drawing; per-area spawn points checked against the map; seeded random so every player agrees | M1 |
 | S3 | A build-style scan cursor (mouse and controller) that identifies whatever it is over | Own input mode like the carpenter placement cursor; qualified item IDs and NPC/monster names; first-scan log per player | M1 |
 | S4 | Golems that walk, path and work | Own character class created at day start and removed before saving, state in mod save data; reuse vanilla pathfinding; harvest and machine calls through game methods | M4 (prototype during M2) |
 | S5 | Golems working while you are in another location | Simulate jobs off-screen by time, animate only where a player is | M4 |
 | S6 | Wand and rings worn or used with vanilla 1.6 trinket and equipment slots | Rings and hats are vanilla data; locket as ring | M5 |
 | S7 | The Beyond as a new location with floors | `Data/Locations` plus a small set of room maps, layout picked by seed | M8 |
 | S8 | Online co-op for per-player research with host-owned world | Host-authoritative messages, same pattern as Energistics | M2, hardened M8 |
-| S9 | New trees and forage plants through the vanilla tree and crop systems | `Data/WildTrees`, `Data/Crops`, forage spawn entries | M3 |
+| S9 | New trees and plants through the vanilla tree and crop systems | `Data/WildTrees`, `Data/Crops`, forage spawn entries | M3 |
+| S10 | A Hungry wellspring pulling in debris and forage safely | Only touch dropped items, forage, weeds and loose stones; never placed objects | M2 |
 
 ## 4. Saved data
 
 ```
 SaveModel { SchemaVersion;
-  Wellsprings[location] = { tile, type, strength, mix, current, max };
-  Players[id] = { ScanLog, Insight, Unlocked, Murk, GuideTicks };
+  Wellsprings[] = { location, tile, type, size, essences left, born day };  SpawnHistory per area;
+  Players[id] = { ScanLog, Insight, Unlocked, WandEssence, Murk, GuideTicks };
   Golems[] = { id, body, core, upgrades, home, area, chests, filters, carried };
   Altars, Jars (contents also in modData), MurkTiles; }
 ```
@@ -68,14 +68,14 @@ SaveModel { SchemaVersion;
 | M | Core | Game side | Play tests |
 | --- | --- | --- | --- |
 | M0 | AssetCatalog, SaveModel, GateEvaluator, test helpers | Ids, TextureRegistry, settings menu, test mode, self-test runner (start from Mod Master's), spikes S2 and S3 | `boot`, `save-reload` |
-| M1 | EssenceValues, Wellspring spawn rules, ScanLog, ScanMinigame | Wizard mail, Lens, scan cursor and mini game, wellspring drawing, Almanac chapter 1 | `first-letter`, `scan-minigame`, `see-wellsprings` |
-| M2 | Drain and refill, CostCalculator, ResearchTree | Wand, charge HUD, Study Desk, research screen, crystals in rocks | `drain`, `refill`, `research` |
-| M3 | Breakdown, cauldron recipes | Cauldron, materials, Elderwood, Moonwood, two forageables | `cauldron-recipes` (every recipe), `grow-trees` |
-| M4 | GolemSpec, JobPlanner, TaskQueue, filters | Golem Bell, Junimo rigs (4 bodies), jobs Gather, Harvest, Water, Porter, Lumber, Rancher, Tender; golem menu | one per job, `golem-week`, `golem-save-reload` |
-| M5 | Rod, cap and focus specs | Arcane Workbench, wand upgrades, 4 foci, Spectacles, boots, paving | `wand-upgrade`, one per focus |
-| M6 | PatternMatcher, Instability, upgrades | Altar, pedestals, Distiller, jars, empowered tools, lamps, Iron rig, golem upgrades, Guard and Fisher | `ritual-success`, `ritual-fail`, `distil`, one per upgrade |
-| M7 | Bottling, MurkLevel, SpreadRules, seed breeding | Bottled wellsprings, Anchor Stone, Murk in the house, spa cleanse, mirrors, Clearbloom, Infused Seeds | `bottle`, `murk-spread-and-clean`, `murk-off` |
-| M8 | Beyond layout | Realm, boss, questline, multiplayer hardening, Nexus page | `playthrough` (day one to the last Almanac page) |
+| M1 | SpawnDirector, ScanLog, ScanMinigame | Wizard mail, Lens, wellspring drawing, scan cursor and game, Almanac chapter 1 and collection | `first-letter`, `scan-minigame`, `see-wellsprings` |
+| M2 | DrainRules, HungryRules, CostCalculator, ResearchTree | Twig Wand, charge HUD, draining, respawn, buying entries, crystal rocks | `drain-respawn`, `spread-season`, `hungry-eats`, `overflow`, `research` |
+| M3 | DistillTable, cauldron recipes | Cauldron, Distiller, jars, materials, Elderwood, Cinder Flower, Hungry Chest | `cauldron-recipes`, `distil`, `grow-trees` |
+| M4 | RigSpec, JobPlanner, TaskQueue | Golem Bell, rigs (Straw, Elderwood, Stone), seven job hats, golem menu | one per job, `golem-week`, `golem-save-reload` |
+| M5 | Wand tiers, focus specs | Arcane Workbench, wand upgrade at the Wizard, foci, focus wheel, Spectacles, boots, locket, pedestal, paving | `wand-upgrade`, one per focus |
+| M6 | AltarRecipe, upgrades, filters | Altar, empowered tools, Moonwood, lamps, Iron rig, golem upgrades, Guard, Fisher, Trunk | `ritual`, one per tool power and upgrade |
+| M7 | MurkLevel, SpreadRules | Moonwood Wand, bottled wellsprings, mirrors, Self-Stirring Cauldron, Murk and spa, Essence Beans, the Hoarder | `bottle-hungry`, `murk-spread-and-clean`, `murk-off` |
+| M8 | Beyond layout | Realm, boss, questline, Staff, multiplayer hardening, Nexus page | `playthrough` (day one to the last Almanac page) |
 
 The first pass is M0 to M4.
 
