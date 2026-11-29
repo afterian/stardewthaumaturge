@@ -422,6 +422,7 @@
   "cauldron.needs": "It takes {{count}} {{name}} at once.",
   "cauldron.no-essence": "It needs {{amount}} essence; your wand has {{have}}.",
   "cauldron.started": "Brewing {{name}} with {{amount}} essence.",
+  "cauldron.learn-first": "{{item}} brews {{name}}, but you haven't learned it. Buy {{entry}} in your Almanac (chapter 3) first.",
   "cauldron.chosen": "{{count}} {{item}} will brew {{name}} here.",
   "stir.set": "It will brew {{name}} each night.",
   "recipe.none": "Learn recipes in your Almanac first.",

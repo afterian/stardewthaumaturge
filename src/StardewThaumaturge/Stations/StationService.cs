@@ -157,6 +157,22 @@ internal sealed class StationService
         return matches.FirstOrDefault(r => r.Id == H.Text(cauldron, "Recipe")) ?? matches.FirstOrDefault();
     }
 
+    /// <summary>Whether any Cauldron recipe, learned or not, starts from this item.</summary>
+    public static bool IsCauldronIngredient(Item item)
+        => Catalog.Magic.Any(r => r.Station == Station.Cauldron && Ids.Q(r.Inputs[0].Item) == item.QualifiedItemId);
+
+    /// <summary>A cauldron on a tile touching the player (the one in front first).</summary>
+    public static Vector2? CauldronBeside(Farmer who)
+    {
+        var at = who.Tile;
+        var ahead = at + Utility.DirectionsTileVectors[who.FacingDirection];
+        var tiles = new[] { ahead, at }.Concat(Enumerable.Range(0, 9).Select(i => at + new Vector2(i % 3 - 1, i / 3 - 1)));
+        foreach (var tile in tiles)
+            if (who.currentLocation.objects.TryGetValue(tile, out var o) && H.Kind(o) == "Cauldron")
+                return tile;
+        return null;
+    }
+
     private bool UseCauldron(Farmer who, GameLocation location, Vector2 tile, SObject cauldron)
     {
         if (H.Text(cauldron, "Brewing") is { } brewing)
@@ -206,6 +222,14 @@ internal sealed class StationService
                 Game1.playSound("bubbles");
                 Say(helper.Translation.Get("cauldron.started", new { name = RecipeMenu.OutputName(make.Output), amount = make.Essence }));
             }
+            return true;
+        }
+
+        // An ingredient whose recipe isn't learned yet: say where to learn it, rather than open the list.
+        if (who.CurrentItem is { } item && Catalog.Magic.FirstOrDefault(r => r.Station == Station.Cauldron && Ids.Q(r.Inputs[0].Item) == item.QualifiedItemId) is { } unknown)
+        {
+            Say(helper.Translation.Get("cauldron.learn-first", new { item = item.DisplayName, name = RecipeMenu.OutputName(unknown.Output),
+                entry = helper.Translation.Get($"almanac.entry.{unknown.Entry}.name").ToString() }));
             return true;
         }
 
