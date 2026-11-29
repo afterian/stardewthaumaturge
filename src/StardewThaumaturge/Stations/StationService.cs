@@ -164,14 +164,18 @@ internal sealed class StationService
     public static bool IsCauldronIngredient(Item item)
         => Catalog.Magic.Any(r => r.Station == Station.Cauldron && Ids.Q(r.Inputs[0].Item) == item.QualifiedItemId);
 
+    /// <summary>A cauldron touching the player whose brew is ready to collect.</summary>
+    public static Vector2? ReadyCauldronBeside(Farmer who)
+        => CauldronBeside(who, o => H.Text(o, "Brewing") != null && Clock >= H.Int(o, "ReadyAt"));
+
     /// <summary>A cauldron on a tile touching the player (the one in front first).</summary>
-    public static Vector2? CauldronBeside(Farmer who)
+    public static Vector2? CauldronBeside(Farmer who, Func<SObject, bool>? which = null)
     {
         var at = who.Tile;
         var ahead = at + Utility.DirectionsTileVectors[who.FacingDirection];
         var tiles = new[] { ahead, at }.Concat(Enumerable.Range(0, 9).Select(i => at + new Vector2(i % 3 - 1, i / 3 - 1)));
         foreach (var tile in tiles)
-            if (who.currentLocation.objects.TryGetValue(tile, out var o) && H.Kind(o) == "Cauldron")
+            if (who.currentLocation.objects.TryGetValue(tile, out var o) && H.Kind(o) == "Cauldron" && (which == null || which(o)))
                 return tile;
         return null;
     }

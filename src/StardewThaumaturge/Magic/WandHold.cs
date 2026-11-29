@@ -189,8 +189,13 @@ internal sealed class WandHold
             direction = Utility.DirectionsTileVectors[who.FacingDirection];
         direction.Normalize();
         bool fired;
-        if (FocusService.Selected(who) != null)
-            fired = foci.Cast(who, new Vector2((int)(at.X / 64), (int)(at.Y / 64)));
+        var tile = new Vector2((int)(at.X / 64), (int)(at.Y / 64));
+        var chosen = FocusService.Selected(who);
+        // The Heartstring only flies at a villager under the marker; otherwise the bolt does.
+        if (chosen == Heartstring.Focus && !(Heartstring.Find(who, tile, Foci.Reach(chosen, false)) is { } npc && Vector2.Distance(npc.Tile, tile) <= 1.5f))
+            chosen = null;
+        if (chosen != null)
+            fired = foci.Cast(who, tile);
         else
         {
             fired = foci.PreciseZap(who, direction, (int)(Foci.ZapDamage + (Foci.PreciseDamage * 4 / 3 - Foci.ZapDamage) * charge), ignoreCooldown: true);

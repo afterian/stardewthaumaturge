@@ -182,6 +182,13 @@ Wands are now swung like weapons. The game draws the wand's 16x16 icon (`wands.p
 | 81 | `wand-tip-glow.png` | 16x16 | 4, looping | A pulsing glow at the wand tip while you hold it out to draw from a wellspring |
 | 82 | `wand-cast-burst.png` | 16x16 | 4 | A small flash at the tip when a zap or focus leaves the wand |
 
+### Heartstring focus (asked for 2026-11-29; until then the game's own friendship heart stands in, so nothing is missing)
+
+| # | File | Size | Frames | What it is |
+| --- | --- | --- | --- | --- |
+| 83 | `focus-heartstring.png` | 16x16 | 1 | The Heartstring focus for the focus wheel: a little heart-shaped charm on a red thread |
+| 84 | `heartstring-marker.png` | 16x16 | 4, looping | A beating heart over the chosen villager and at the screen edge pointing to them |
+
 
 ### Promotion
 

@@ -185,12 +185,13 @@ public static class Foci
             "Delve" => 2,
             "Blink" => 6,
             "Mason" => 1,
+            "Heartstring" => 50,
             _ => 0,
         };
         return thrifty ? Math.Max(1, cost - 1) : cost;
     }
 
-    public static int Reach(string focus, bool wider) => (focus switch { "Blink" => 4, "Delve" => 4, "Ember" or "Spark" or "Rime" => 5, _ => 3 }) + (wider ? 2 : 0);
+    public static int Reach(string focus, bool wider) => (focus switch { "Heartstring" => 8, "Blink" => 4, "Delve" => 4, "Ember" or "Spark" or "Rime" => 5, _ => 3 }) + (wider ? 2 : 0);
 
     // The combat foci are upgrades on the bare wand's zap, so none hits softer than it does.
     public static int Damage(string focus, bool stronger) => (focus switch { "Ember" => 34, "Rime" => 40, "Spark" => 32, _ => 0 }) * (stronger ? 2 : 1);

@@ -25,12 +25,14 @@ internal sealed class FocusService
 
     private readonly IModHelper helper;
     private readonly Effects effects;
+    private readonly Heartstring heartstring;
     private double cooldownUntil;
 
     public FocusService(IModHelper helper, Effects effects)
     {
         this.helper = helper;
         this.effects = effects;
+        heartstring = new Heartstring(helper);
         helper.Events.GameLoop.UpdateTicked += (_, _) => MoveBolts();
         helper.Events.Display.RenderedWorld += (_, e) => DrawBolts(e.SpriteBatch);
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => bolts.Clear();
@@ -178,7 +180,14 @@ internal sealed class FocusService
                 Color.White, 0f, new Vector2(8, 8), 4f, SpriteEffects.None, 1f);
     }
 
-    public static HashSet<string> Learned(Farmer who) => PlayerData.Set(who, LearnedKey);
+    /// <summary>The foci this player can cast. Heartstring is learned by buying it in the Almanac.</summary>
+    public static HashSet<string> Learned(Farmer who)
+    {
+        var learned = PlayerData.Set(who, LearnedKey);
+        if (PlayerData.Knows(who, "focus-heartstring"))
+            learned.Add(Heartstring.Focus);
+        return learned;
+    }
 
     public static string? Selected(Farmer who)
         => who.modData.TryGetValue(SelectedKey, out var name) && Learned(who).Contains(name) ? name : Learned(who).FirstOrDefault();
@@ -263,6 +272,17 @@ internal sealed class FocusService
         {
             Game1.playSound("cancel");
             Say("focus.no-essence");
+            return true;
+        }
+
+        if (focus == Heartstring.Focus)
+        {
+            if (heartstring.Cast(who, target, Foci.Reach(focus, wider)))
+            {
+                bag.TrySpend(cost);
+                PlayerData.SaveEssence(who, bag);
+                PlayerData.Did(who, "cast");
+            }
             return true;
         }
 
@@ -444,7 +464,7 @@ internal sealed class FocusService
         {
             this.text = text;
             var centre = new Vector2(Game1.uiViewport.Width / 2f, Game1.uiViewport.Height / 2f);
-            var learned = Catalog.FocusNames.Where(Learned(Game1.player).Contains).ToList();
+            var learned = Catalog.FocusNames.Append(Heartstring.Focus).Where(Learned(Game1.player).Contains).ToList();
             for (int i = 0; i < learned.Count; i++)
             {
                 double angle = -Math.PI / 2 + i * Math.PI * 2 / learned.Count;
@@ -493,7 +513,10 @@ internal sealed class FocusService
                 bool over = spot.containsPoint(Game1.getMouseX(), Game1.getMouseY());
                 if (name == selected)
                     b.Draw(Game1.staminaRect, spot.bounds, Color.Gold * 0.4f);
-                b.Draw(Textures.Get("foci"), new Vector2(spot.bounds.X, spot.bounds.Y), new Rectangle(frame * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, over ? 4.4f : 4f, SpriteEffects.None, 1f);
+                if (name == Heartstring.Focus)
+                    Heartstring.DrawIcon(b, new Vector2(spot.bounds.X, spot.bounds.Y), over ? 4.4f : 4f);
+                else
+                    b.Draw(Textures.Get("foci"), new Vector2(spot.bounds.X, spot.bounds.Y), new Rectangle(frame * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, over ? 4.4f : 4f, SpriteEffects.None, 1f);
                 if (over)
                     hover = name;
             }

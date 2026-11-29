@@ -212,6 +212,9 @@ public sealed class ModEntry : Mod
         if (!location.objects.ContainsKey(tile) && item != null && StationService.IsCauldronIngredient(item)
             && StationService.CauldronBeside(who) is { } pot)
             tile = pot;
+        // And a finished brew is collected from any tile beside it, like grabbing from a machine.
+        else if (!(location.objects.TryGetValue(tile, out var aimed) && StationHelpers.Kind(aimed) != null) && StationService.ReadyCauldronBeside(who) is { } ready)
+            tile = ready;
         if (location.objects.TryGetValue(tile, out var obj) && StationHelpers.Kind(obj) != null && (item is not StardewValley.Tools.Pickaxe and not StardewValley.Tools.Axe))
         {
             if (s.Stations.Interact(who, location, tile))

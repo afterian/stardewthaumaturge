@@ -58,7 +58,7 @@ public static class Almanac
         A("rig-stone", 4, 20, "StoneGolem"), A("golem-hats", 4, 5, "TopHat", "RedCap", "BowTie", "TinySpectacles"),
 
         A("workbench", 5, 15, "ArcaneWorkbench"), A("elderwood-wand", 5, 20), A("focus-ember", 5, 10), A("focus-rime", 5, 10),
-        A("focus-delve", 5, 10), A("focus-spark", 5, 10), A("focus-lantern", 5, 10), A("focus-bloom", 5, 10), A("focus-upgrades", 5, 20),
+        A("focus-delve", 5, 10), A("focus-spark", 5, 10), A("focus-lantern", 5, 10), A("focus-bloom", 5, 10), A("focus-upgrades", 5, 20), A("focus-heartstring", 5, 15),
         A("spectacles", 5, 15), A("boots", 5, 15), A("locket", 5, 15), A("charging-pedestal", 5, 15, "ChargingPedestal"),
         A("paving", 5, 5, "SwiftPaving", "WardingPaving"), A("arcane-lamp", 5, 10, "ArcaneLamp"),
 

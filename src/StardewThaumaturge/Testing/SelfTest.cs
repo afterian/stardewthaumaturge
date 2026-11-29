@@ -595,6 +595,10 @@ internal sealed partial class SelfTest
         yield return 10;
         pendingShot = "cauldron-ready";
         yield return 5;
+        ClearPockets();
+        Who.Position = (At(0, 5) + new Vector2(-1, 1)) * 64;
+        Who.faceDirection(3);
+        Check("a finished brew is collected from beside it, wherever the button aims", s.Use(Who.Tile + new Vector2(-1, 0)) && H.Text(pot, "Brewing") == null && Who.Items.Any(i => Ids.NameOf(i) == "WovenCloth"));
         H.Clear(pot, "Brewing");
         foreach (var station in new[] { Station.Workbench })
         {
@@ -879,7 +883,7 @@ internal sealed partial class SelfTest
             Hold(Ids.QItem(focus + "Focus"));
             s.Foci.UseItem(Who, Who.CurrentItem);
         }
-        Check("all foci are learned", FocusService.Learned(Who).Count == 8, string.Join(", ", FocusService.Learned(Who)));
+        Check("all foci are learned", Catalog.FocusNames.Where(f => f != "Starfall").All(FocusService.Learned(Who).Contains), string.Join(", ", FocusService.Learned(Who)));
         Hold(Ids.QItem("StrongerCharm"));
         Who.Items[1] = ItemRegistry.Create(Ids.QItem("MoonwoodWand"));
         FocusService.Select(Who, "Delve");
@@ -924,6 +928,35 @@ internal sealed partial class SelfTest
         farm.terrainFeatures[At(3, 3)] = new Flooring("0");
         foreach (var t in Cast("Mason", At(3, 3))) yield return t;
         Check("Mason changes paths", ((Flooring)farm.terrainFeatures[At(3, 3)]).whichFloor.Value == "1");
+        // Heartstring: learned from the Almanac, cast at a villager once a day.
+        var npc = Game1.getCharacterFromName("Abigail");
+        if (Check("there is a villager to test the Heartstring on", npc != null))
+        {
+            var home = (npc!.currentLocation, npc.TilePoint);
+            Game1.warpCharacter(npc, farm, Who.Tile + new Vector2(3, 0));
+            var bought = PlayerData.Bought(Who).ToList();
+            PlayerData.SaveBought(Who, bought.Append("focus-heartstring"));
+            Who.modData.Remove(Ids.Prefix + "/Heartstring");
+            Check("buying the Heartstring in the Almanac learns it", FocusService.Learned(Who).Contains(Heartstring.Focus));
+            FocusService.Select(Who, Heartstring.Focus);
+            FillWand(150);
+            if (!Who.friendshipData.ContainsKey("Abigail"))
+                Who.friendshipData["Abigail"] = new Friendship();
+            int points = Who.friendshipData["Abigail"].Points;
+            yield return 32;
+            s.Foci.Cast(Who, npc.Tile);
+            Check("cast at a villager it costs 50 essence and gives friendship", Heartstring.Target(Who) == "Abigail" && PlayerData.Essence(Who).Total == 100 && Who.friendshipData["Abigail"].Points > points,
+                $"{Heartstring.Target(Who)} essence {PlayerData.Essence(Who).Total} points {points} -> {Who.friendshipData["Abigail"].Points}");
+            yield return 32;
+            s.Foci.Cast(Who, npc.Tile);
+            Check("only once a day", PlayerData.Essence(Who).Total == 100);
+            yield return 20;
+            pendingShot = "heartstring";
+            yield return 5;
+            Who.modData.Remove(Ids.Prefix + "/Heartstring");
+            Game1.warpCharacter(npc, home.currentLocation, home.TilePoint.ToVector2());
+        }
+
         s.Foci.OpenWheel();
         yield return 20;
         pendingShot = "focus-wheel";
