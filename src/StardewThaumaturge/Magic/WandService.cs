@@ -77,10 +77,25 @@ internal sealed class WandService
             .FirstOrDefault();
     }
 
+    /// <summary>
+    /// Whether the use or action button is held. The press that starts drawing is suppressed (so the wand
+    /// doesn't swing), and SMAPI then reports that button as up, so suppressed buttons count as held too.
+    /// The game's button lists hold only keys and the mouse: the controller's X and A are checked here,
+    /// and the pad itself is read as well, so a Steam Deck's Square and Cross always work.
+    /// </summary>
     private bool UseHeld()
-        => ForceUse || Game1.options.useToolButton.Concat(Game1.options.actionButton)
-            .Any(b => helper.Input.IsDown(b.ToSButton()) || helper.Input.IsSuppressed(b.ToSButton()))
-            || helper.Input.IsDown(SButton.ControllerX) || helper.Input.IsDown(SButton.ControllerA);
+    {
+        if (ForceUse)
+            return true;
+        var buttons = Game1.options.useToolButton.Concat(Game1.options.actionButton).Select(b => b.ToSButton())
+            .Concat(new[] { SButton.ControllerX, SButton.ControllerA });
+        if (buttons.Any(b => helper.Input.IsDown(b) || helper.Input.IsSuppressed(b)))
+            return true;
+        if (!Game1.game1.IsActive)
+            return false;
+        var pad = Microsoft.Xna.Framework.Input.GamePad.GetState(PlayerIndex.One);
+        return pad.IsConnected && (pad.IsButtonDown(Microsoft.Xna.Framework.Input.Buttons.X) || pad.IsButtonDown(Microsoft.Xna.Framework.Input.Buttons.A));
+    }
 
     private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
     {
@@ -102,14 +117,16 @@ internal sealed class WandService
         var towards = WellspringRenderer.WorldCentre(spring) - who.getStandingPosition();
         who.faceDirection(Math.Abs(towards.X) > Math.Abs(towards.Y) ? (towards.X > 0 ? 1 : 3) : (towards.Y > 0 ? 2 : 0));
         pending += Wands.DrainPerSecond(tier, PlayerData.Knows(who, "quick-draw")) / 60.0;
-        if (e.IsMultipleOf(8))
+        if (e.IsMultipleOf(3))
         {
+            // Motes spiral from the wellspring into the wand tip, each on its own twist.
             var from = WellspringRenderer.WorldCentre(spring);
             var to = Tip(who, from);
+            var colour = e.IsMultipleOf(6) ? Textures.Tint(spring.Main) : Textures.Tint(spring.Second);
             effects.Add(who.currentLocation, "drain-stream", new Rectangle(0, 0, 16, 16), 6, from, to,
-                Textures.Tint(spring.Main), 3f, 0.08);
+                colour, 2.5f + (float)Game1.random.NextDouble(), 0.14, swirl: 18 + Game1.random.Next(18), phase: Game1.random.NextDouble() * Math.PI * 2);
         }
-        if (e.IsMultipleOf(30))
+        if (e.IsMultipleOf(45))
             Game1.playSound("bubbles");
         if (pending < 1)
             return;

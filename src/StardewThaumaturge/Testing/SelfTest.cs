@@ -477,7 +477,7 @@ internal sealed partial class SelfTest
         Check("holding use draws essence", bag.Total > 5, bag.Serialize());
         Check("the wand is a weapon, held out while drawing", Who.CurrentItem is StardewValley.Tools.MeleeWeapon && s.Wand.Draining != null);
         pendingShot = "draining";
-        yield return 400;
+        yield return 800;
         s.Wand.ForceUse = false;
         bag = PlayerData.Essence(Who);
         Check("the Twig Wand holds 50", bag.Total == 50, bag.Serialize());

@@ -8,7 +8,7 @@ public sealed record WandSpec(WandTier Tier, int Capacity, double Speed, int Rea
 public static class Wands
 {
     /// <summary>Essence drawn per second by a Twig Wand.</summary>
-    public const double BaseDrainPerSecond = 8;
+    public const double BaseDrainPerSecond = 4;
     public const int LocketBonus = 50;
 
     public static readonly IReadOnlyList<WandSpec> Specs = new[]

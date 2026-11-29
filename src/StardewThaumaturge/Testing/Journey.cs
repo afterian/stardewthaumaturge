@@ -262,7 +262,7 @@ internal sealed partial class SelfTest
         yield return 10;
         Check("4. pressing use a few tiles from a wellspring starts drawing", Press(At(0, 6), SButton.ControllerA));
         s.Wand.ForceUse = true;
-        yield return 300;
+        yield return 420;
         s.Wand.ForceUse = false;
         Check("4. after the first essence the next step is the Cauldron",
             PlayerData.Guide(Who).Did("drained") && Core.Almanac.NextStep(PlayerData.Guide(Who) with { Bought = Array.Empty<string>() }) == "next.learn-cauldron",
