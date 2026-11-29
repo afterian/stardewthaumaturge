@@ -1,6 +1,6 @@
 # Full feature play-test
 
-Version 0.12.0: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
+Version 0.13.0: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
 
 ## Automatic
 
@@ -38,6 +38,8 @@ Set `"TestMode": true` and `"ChapterGates": false` in `Mods/StardewThaumaturge/c
 **One essence (0.9.0):** every wellspring fills the same meter (Twig 50, Elderwood 150, Moonwood 300), jars, crystals and bean seeds come in one kind, and recipes cost a single number. Wellspring colours are looks only.
 
 **Swung wand (0.10.0):** wands are weapons. Tap use to swing: it zaps or casts at the same time. Hold use near a wellspring: you stop, face it and hold the wand out while drawing. Old wands in your bag are swapped on load.
+
+**Cauldron (0.13.0):** hold one ingredient and use it on the cauldron; it takes the essence from your wand and brews for half an hour, then shows a ready bubble. Use it again to collect. With anything else in hand it opens the recipe list; picking one there decides what an item shared by two recipes (fiber, copper bars) makes. Witchlight is now a torch plus essence.
 
 **Wand controls (0.12.0):** tap Square to swing; a nearby monster gets the homing zap, or your focus goes with the swing. Hold Square and you plant your feet: by a wellspring with the left stick at rest you draw from it; otherwise you charge a shot, aim the scanner-style marker with the left stick (the mouse on PC) and let go to fire (30 to 60 damage with charge, 3 essence). Push the stick while drawing to switch to aiming. Clicking the right stick opens the focus wheel.
 

@@ -313,16 +313,16 @@ internal sealed partial class SelfTest
         Who.addItemToInventory(ItemRegistry.Create(Ids.QItem("MoonwoodWand")));
         Who.addItemToInventory(ItemRegistry.Create("(O)771", 10));
         Select(Ids.QItem("MoonwoodWand"));
-        if (Check("7. using the cauldron opens it", Press(At(-3, 5)) && Game1.activeClickableMenu is RecipeMenu))
-        {
-            var menu = (RecipeMenu)Game1.activeClickableMenu;
-            int row = menu.Recipes.ToList().FindIndex(r => r.Id == "woven-cloth");
-            menu.receiveLeftClick(menu.allClickableComponents[row].bounds.Center.X, menu.allClickableComponents[row].bounds.Center.Y);
-            var make = menu.allClickableComponents.First(c => c.name == "make");
-            menu.receiveLeftClick(make.bounds.Center.X, make.bounds.Center.Y);
-            Game1.activeClickableMenu = null;
-            Check("7. clicking a recipe and Make brews it", Who.Items.Any(i => Ids.NameOf(i) == "WovenCloth"));
-        }
+        Check("7. using the cauldron with the wand opens its recipe list", Press(At(-3, 5)) && Game1.activeClickableMenu is RecipeMenu);
+        Game1.activeClickableMenu = null;
+        Select("(O)771");
+        var pot = (SObject)Game1.currentLocation.objects[At(-3, 5)];
+        Check("7. using 10 fiber on it starts brewing with the wand's essence", Press(At(-3, 5)) && H.Text(pot, "Brewing") == "woven-cloth" && !Who.Items.Any(i => i?.QualifiedItemId == "(O)771"));
+        Game1.performTenMinuteClockUpdate();
+        Game1.performTenMinuteClockUpdate();
+        Game1.performTenMinuteClockUpdate();
+        yield return 5;
+        Check("7. half an hour later using it again collects the cloth", Press(At(-3, 5)) && Who.Items.Any(i => Ids.NameOf(i) == "WovenCloth"));
         Who.addItemToInventory(ItemRegistry.Create("(O)82", 1));
         Select("(O)82");
         Press(At(-1, 5));

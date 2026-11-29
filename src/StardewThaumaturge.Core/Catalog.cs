@@ -14,7 +14,10 @@ public sealed record CraftDef(string Output, int Count, params (string Item, int
 
 public enum Station { Cauldron, Workbench }
 
-/// <summary>Made at the Cauldron or Arcane Workbench from items plus essence from the wand.</summary>
+/// <summary>
+/// Made at the Cauldron (always one kind of item plus essence, loaded like a machine) or the Arcane
+/// Workbench (several items) with essence from the wand.
+/// </summary>
 public sealed record MagicRecipe(string Id, Station Station, string Entry, string Output, int Count,
     (string Item, int N)[] Inputs, int Essence);
 
@@ -29,6 +32,9 @@ public sealed record RitualDef(string Id, string Entry, string Center, string[] 
 /// <summary>Every item, recipe and ritual. Display text: i18n "item.Name.name"/".text".</summary>
 public static class Catalog
 {
+    /// <summary>Game minutes a Cauldron takes to brew.</summary>
+    public const int BrewMinutes = 30;
+
     public const string Crystal = "EssenceCrystal";
     public const string BeanSeeds = "EssenceBeanSeeds";
     public static readonly IReadOnlyList<string> FocusNames = new[]
@@ -135,7 +141,7 @@ public static class Catalog
 
     public static readonly IReadOnlyList<MagicRecipe> Magic = new[]
     {
-        new MagicRecipe("witchlight", Station.Cauldron, "witchlight", "Witchlight", 1, I(("388", 2), ("382", 1)), 5),
+        new MagicRecipe("witchlight", Station.Cauldron, "witchlight", "Witchlight", 1, I(("93", 1)), 5),
         new MagicRecipe("bright-coal", Station.Cauldron, "bright-coal", "BrightCoal", 2, I(("382", 5)), 8),
         new MagicRecipe("arcane-alloy", Station.Cauldron, "arcane-alloy", "ArcaneAlloy", 1, I(("334", 1)), 13),
         new MagicRecipe("woven-cloth", Station.Cauldron, "woven-cloth", "WovenCloth", 1, I(("771", 10)), 11),

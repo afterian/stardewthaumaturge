@@ -546,7 +546,43 @@ internal sealed partial class SelfTest
     private IEnumerable<int> CauldronRecipes()
     {
         Learn();
-        foreach (var station in new[] { Station.Cauldron, Station.Workbench })
+        foreach (var t in GoToYard()) yield return t;
+        var pot = Place("Cauldron", At(0, 5));
+        var unbrewed = new List<string>();
+        foreach (var recipe in Catalog.Magic.Where(r => r.Station == Station.Cauldron))
+        {
+            ClearPockets();
+            Who.Items[0] = ItemRegistry.Create(Ids.Q(recipe.Inputs[0].Item), Math.Max(1, recipe.Inputs[0].N));
+            Who.Items[11] = ItemRegistry.Create(Ids.QItem("MoonwoodWand"));
+            Who.CurrentToolIndex = 0;
+            FillWand();
+            H.Set(pot, "Recipe", recipe.Id);
+            s.Stations.Interact(Who, Game1.currentLocation, At(0, 5));
+            bool loaded = H.Text(pot, "Brewing") == recipe.Id && Who.Items[0] == null && PlayerData.Essence(Who).Total == 300 - recipe.Essence;
+            H.Set(pot, "ReadyAt", 0);
+            s.Stations.Interact(Who, Game1.currentLocation, At(0, 5));
+            if (!(loaded && H.Text(pot, "Brewing") == null && Who.Items.Any(x => x?.QualifiedItemId == Ids.Q(recipe.Output))))
+                unbrewed.Add(recipe.Id);
+        }
+        Check("every Cauldron recipe loads like a machine, takes the wand's essence and is collected", unbrewed.Count == 0, string.Join(", ", unbrewed));
+        ClearPockets();
+        Hold("(O)771", 10);
+        Who.Items[11] = ItemRegistry.Create(Ids.QItem("MoonwoodWand"));
+        PlayerData.SaveEssence(Who, new EssenceBag("2"));
+        H.Clear(pot, "Recipe");
+        s.Stations.Interact(Who, Game1.currentLocation, At(0, 5));
+        Check("without the essence nothing is used", H.Text(pot, "Brewing") == null && Who.Items[0]?.Stack == 10);
+        FillWand();
+        s.Stations.Interact(Who, Game1.currentLocation, At(0, 5));
+        Check("fiber brews Woven Cloth unless the list says otherwise", H.Text(pot, "Brewing") == "woven-cloth");
+        s.Stations.Interact(Who, Game1.currentLocation, At(0, 5));
+        Check("it is not ready at once", H.Text(pot, "Brewing") != null);
+        H.Set(pot, "ReadyAt", 0);
+        yield return 10;
+        pendingShot = "cauldron-ready";
+        yield return 5;
+        H.Clear(pot, "Brewing");
+        foreach (var station in new[] { Station.Workbench })
         {
             var failedRecipes = new List<string>();
             foreach (var recipe in Catalog.Magic.Where(r => r.Station == station))
@@ -563,9 +599,7 @@ internal sealed partial class SelfTest
             Check($"every {station} recipe can be made", failedRecipes.Count == 0, string.Join(", ", failedRecipes));
         }
         ClearPockets();
-        Check("nothing is made without ingredients", !RecipeMenu.Make(Who, Catalog.Magic[0]));
-        foreach (var t in GoToYard()) yield return t;
-        Place("Cauldron", At(0, 5));
+        Check("nothing is made without ingredients", !RecipeMenu.Make(Who, Catalog.Magic.First(r => r.Station == Station.Workbench)));
         s.Stations.Interact(Who, Game1.currentLocation, At(0, 5));
         yield return 10;
         Check("clicking the cauldron opens its recipes", Game1.activeClickableMenu is RecipeMenu { Recipes.Count: > 10 });

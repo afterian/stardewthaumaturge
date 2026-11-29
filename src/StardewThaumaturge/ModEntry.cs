@@ -75,7 +75,7 @@ public sealed class ModEntry : Mod
             Foci = foci,
             Hold = new WandHold(helper, wand, foci),
             Rituals = rituals,
-            Stations = new StationService(helper, rituals, settings),
+            Stations = new StationService(helper, rituals, settings, effects),
             Golems = golems,
             GolemRenderer = new GolemRenderer(helper, golems),
             GolemControls = new GolemControls(helper, golems),

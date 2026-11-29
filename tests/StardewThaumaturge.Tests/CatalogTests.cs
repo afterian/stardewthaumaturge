@@ -48,6 +48,12 @@ public class CatalogTests
     }
 
     [Fact]
+    public void CauldronRecipesAreOneItemPlusEssence()
+    {
+        Assert.All(Catalog.Magic.Where(r => r.Station == Station.Cauldron), r => Assert.True(r.Inputs.Length == 1 && r.Essence > 0, r.Id));
+    }
+
+    [Fact]
     public void JarsFillUpInSteps()
     {
         Assert.Equal(0, JarRules.FillFrame(0, 0));

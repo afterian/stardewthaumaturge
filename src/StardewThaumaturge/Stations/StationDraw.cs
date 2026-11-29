@@ -59,7 +59,20 @@ internal static class StationDraw
         switch (kind)
         {
             case "Cauldron":
-                Layer("cauldron", Frame(1 + (int)(ms / 400) % 2));
+                if (H.Text(o, "Brewing") is { } brewing)
+                {
+                    bool ready = StationService.Clock >= H.Int(o, "ReadyAt");
+                    Layer("cauldron", Frame(1 + (int)(ms / (ready ? 700 : 300)) % 2));
+                    if (ready && Catalog.Magic.FirstOrDefault(r => r.Id == brewing) is { } recipe)
+                    {
+                        // The game's "ready" bubble with what it made, like any machine.
+                        float lift = (float)Math.Sin(ms / 400) * 4;
+                        var bubble = position + new Vector2(-8, -52 + lift);
+                        b.Draw(Game1.mouseCursors, bubble, new Rectangle(141, 465, 20, 24), Color.White * 0.75f * alpha, 0f, Vector2.Zero, 4f, SpriteEffects.None, depth + 0.00005f);
+                        Output(recipe.Output).drawInMenu(b, bubble + new Vector2(8, 4), 0.75f, alpha, depth + 0.00006f, StackDrawType.Hide);
+                        Drawn++;
+                    }
+                }
                 break;
             case "Distiller":
                 if (H.Text(o, "Pending") != null)
@@ -126,6 +139,9 @@ internal static class StationDraw
                 break;
         }
     }
+
+    private static readonly Dictionary<string, Item> outputs = new();
+    private static Item Output(string output) => outputs.TryGetValue(output, out var item) ? item : outputs[output] = ItemRegistry.Create(Ids.Q(output));
 
     private static bool Near(SObject o, int x, int y) => Vector2.Distance(Game1.player.Tile, new Vector2(x, y)) <= 1.5f;
 }

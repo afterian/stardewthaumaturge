@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
+using StardewThaumaturge.Content;
 using StardewThaumaturge.Core;
 using StardewThaumaturge.Magic;
 using StardewThaumaturge.UI;
@@ -19,9 +20,11 @@ internal sealed class StationService
     private readonly IModHelper helper;
     private readonly RitualService rituals;
     private readonly Func<ModConfig> config;
+    private readonly Effects effects;
 
-    public StationService(IModHelper helper, RitualService rituals, Func<ModConfig> config)
+    public StationService(IModHelper helper, RitualService rituals, Func<ModConfig> config, Effects effects)
     {
+        this.effects = effects;
         this.helper = helper;
         this.rituals = rituals;
         this.config = config;
@@ -41,8 +44,7 @@ internal sealed class StationService
         switch (kind)
         {
             case "Cauldron":
-                Game1.activeClickableMenu = new RecipeMenu(helper.Translation, Station.Cauldron);
-                return true;
+                return UseCauldron(who, location, tile, o);
             case "ArcaneWorkbench":
                 Game1.activeClickableMenu = new RecipeMenu(helper.Translation, Station.Workbench);
                 return true;
@@ -139,6 +141,79 @@ internal sealed class StationService
             H.Clear(distiller, "Pending");
         else
             H.Set(distiller, "Pending", rest);
+    }
+
+    // ---- Cauldron: loaded and emptied like the game's machines
+
+    /// <summary>The time in game minutes since the farm began, for brewing.</summary>
+    public static int Clock => (int)Game1.stats.DaysPlayed * 1440 + Game1.timeOfDay / 100 * 60 + Game1.timeOfDay % 100;
+
+    /// <summary>The learned recipe this held item brews: the one chosen in the cauldron's list if several use it.</summary>
+    public static MagicRecipe? CauldronRecipe(Farmer who, SObject cauldron, Item? held)
+    {
+        if (held == null)
+            return null;
+        var matches = RecipeMenu.Available(who, Station.Cauldron).Where(r => Ids.Q(r.Inputs[0].Item) == held.QualifiedItemId).ToList();
+        return matches.FirstOrDefault(r => r.Id == H.Text(cauldron, "Recipe")) ?? matches.FirstOrDefault();
+    }
+
+    private bool UseCauldron(Farmer who, GameLocation location, Vector2 tile, SObject cauldron)
+    {
+        if (H.Text(cauldron, "Brewing") is { } brewing)
+        {
+            var recipe = Catalog.Magic.FirstOrDefault(r => r.Id == brewing);
+            if (recipe != null && Clock < H.Int(cauldron, "ReadyAt"))
+            {
+                Say(helper.Translation.Get("cauldron.brewing", new { name = RecipeMenu.OutputName(recipe.Output) }));
+                return true;
+            }
+            H.Clear(cauldron, "Brewing");
+            H.Clear(cauldron, "ReadyAt");
+            if (recipe != null)
+            {
+                who.addItemByMenuIfNecessary(ItemRegistry.Create(Ids.Q(recipe.Output), recipe.Count));
+                Game1.playSound("coin");
+            }
+            return true;
+        }
+
+        if (CauldronRecipe(who, cauldron, who.CurrentItem) is { } make)
+        {
+            int count = Math.Max(1, make.Inputs[0].N);
+            var bag = PlayerData.Essence(who);
+            if (who.CurrentItem!.Stack < count)
+                Say(helper.Translation.Get("cauldron.needs", new { count, name = who.CurrentItem.DisplayName }));
+            else if (WandService.Best(who) == null && make.Essence > 0)
+                Say(T("recipe.need-wand"));
+            else if (!bag.Has(make.Essence))
+                Say(helper.Translation.Get("cauldron.no-essence", new { amount = make.Essence, have = bag.Total }));
+            else
+            {
+                who.Items.ReduceId(who.CurrentItem.QualifiedItemId, count);
+                bag.TrySpend(make.Essence);
+                PlayerData.SaveEssence(who, bag);
+                H.Set(cauldron, "Brewing", make.Id);
+                H.Set(cauldron, "ReadyAt", Clock + Catalog.BrewMinutes);
+                PlayerData.Did(who, "cauldron");
+                // The essence pours out of the wand into the pot.
+                var to = tile * 64 + new Vector2(32, -16);
+                for (int i = 0; i < 8; i++)
+                    effects.Add(location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, WandService.Tip(who, to), to,
+                        Textures.EssenceColour, 2.5f, 0.1, i * 0.06, swirl: 14, phase: i * 0.8);
+                Game1.playSound("bubbles");
+                Say(helper.Translation.Get("cauldron.started", new { name = RecipeMenu.OutputName(make.Output), amount = make.Essence }));
+            }
+            return true;
+        }
+
+        // Anything else: the recipe list. Choosing one decides what an item used by several recipes makes.
+        Game1.activeClickableMenu = new RecipeMenu(helper.Translation, Station.Cauldron, recipe =>
+        {
+            H.Set(cauldron, "Recipe", recipe.Id);
+            var input = ItemRegistry.Create(Ids.Q(recipe.Inputs[0].Item));
+            Say(helper.Translation.Get("cauldron.chosen", new { count = Math.Max(1, recipe.Inputs[0].N), item = input.DisplayName, name = RecipeMenu.OutputName(recipe.Output) }));
+        });
+        return true;
     }
 
     // ---- Charging pedestal
