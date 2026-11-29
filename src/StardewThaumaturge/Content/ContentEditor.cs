@@ -26,6 +26,7 @@ internal sealed class ContentEditor
         helper.Events.Content.AssetRequested += OnAssetRequested;
         helper.Events.GameLoop.DayStarted += (_, _) => { CheckLetter(Game1.player); CheckChapterGifts(Game1.player); LearnRecipes(Game1.player); };
         helper.Events.GameLoop.SaveLoaded += (_, _) => LearnRecipes(Game1.player);
+        helper.Events.GameLoop.DayEnding += (_, _) => CheckBrewLetter(Game1.player);
     }
 
     private string T(string key) => helper.Translation.Get(key);
@@ -42,6 +43,15 @@ internal sealed class ContentEditor
         if (!who.locationsVisited.Contains("WizardHouse") || who.hasOrWillReceiveMail(Ids.WizardMail))
             return false;
         who.mailForTomorrow.Add(Ids.WizardMail);
+        return true;
+    }
+
+    /// <summary>The morning after the wand first holds essence, the Wizard says what to do with it.</summary>
+    public bool CheckBrewLetter(Farmer who)
+    {
+        if (!PlayerData.Set(who, Ids.Flags).Contains("drained") || who.hasOrWillReceiveMail(Mail("Brew")))
+            return false;
+        who.mailForTomorrow.Add(Mail("Brew"));
         return true;
     }
 
@@ -246,6 +256,7 @@ internal sealed class ContentEditor
     private void AddMail(IDictionary<string, string> data)
     {
         data[Ids.WizardMail] = LetterText();
+        data[Mail("Brew")] = $"{T("mail.brew.text")}%item id (O)334 3 %%[#]{T("mail.brew.title")}";
         var gifts = new[] { "(O)338 5", "(O)335 5", "(O)334 10", "(O)336 5", "(O)337 1", "(O)72 3", "(O)74 1" };
         for (int chapter = 1; chapter <= Core.Almanac.BuiltChapters; chapter++)
             data[Mail("Gift" + chapter)] = $"{T("mail.gift." + chapter)}%item id {gifts[chapter - 1]} %%[#]{T("mail.gift.title")}";

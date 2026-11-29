@@ -47,6 +47,9 @@ public class ArtAndTextTests
             Assert.Contains($"wellspring.{t}", keys);
         foreach (var e in Enum.GetValues<Essence>())
             Assert.Contains($"essence.{e}", keys);
+        // Every "next step" the Almanac can show.
+        foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "StardewThaumaturge.Core", "Almanac.cs")), "\"(next\\.[a-z\\-]+)\""))
+            Assert.Contains(m.Groups[1].Value, keys);
         // Every translation key the code asks for by literal name: T("some.key").
         foreach (var file in Directory.EnumerateFiles(Mod, "*.cs", SearchOption.AllDirectories))
             foreach (Match m in Regex.Matches(File.ReadAllText(file), "\\bT\\(\"([A-Za-z0-9_.\\-]+)\""))

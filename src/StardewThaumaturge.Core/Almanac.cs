@@ -109,13 +109,34 @@ public static class Almanac
     {
         1 => true,
         2 => s.Log.Count >= ScansForChapterTwo,
-        3 => ChapterOpen(2, s) && s.MineLevel >= 40 && s.WizardHearts >= 2,
+        // Opens as soon as the wand has held essence, so there is always something to spend it on.
+        3 => ChapterOpen(2, s) && s.Did("drained"),
         4 => ChapterOpen(2, s) && s.JunimosSeen,
         5 => ChapterOpen(3, s) && s.MineLevel >= 80 && s.WizardHearts >= 4,
         6 => ChapterOpen(5, s) && s.MineLevel >= 120 && s.WizardHearts >= 5,
         7 => ChapterOpen(6, s) && s.SkullDepth >= 25 && s.WizardHearts >= 7,
         _ => false,
     };
+
+    /// <summary>
+    /// The one thing to do next, for the Almanac's "Next step" line: an i18n key under next.*.
+    /// </summary>
+    public static string NextStep(GuideState s)
+    {
+        if (!s.Has("SeersLens") && s.Log.Count == 0) return "next.lens";
+        if (!s.Did("held-wand"))
+        {
+            if (!ChapterOpen(2, s)) return "next.study";
+            return s.Knows("twig-wand") ? "next.craft-wand" : "next.learn-wand";
+        }
+        if (!s.Did("drained")) return "next.drain";
+        if (!s.Did("cauldron")) return s.Knows("cauldron") ? "next.use-cauldron" : "next.learn-cauldron";
+        if (!s.Did("distilled")) return "next.distil";
+        if (!s.Did("golem-placed") && s.JunimosSeen) return "next.golem";
+        if (!s.Did("held-elderwood-wand")) return ChapterOpen(5, s) ? "next.upgrade-wand" : "next.artifice";
+        if (!s.Did("ritual")) return ChapterOpen(6, s) ? "next.ritual" : "next.imbuing";
+        return ChapterOpen(7, s) ? "next.deep" : "next.deep-locked";
+    }
 
     public static bool Knows(AlmanacEntry entry, IReadOnlyCollection<string> bought) => entry.Cost == 0 || bought.Contains(entry.Id);
 

@@ -122,6 +122,21 @@ public class SightTests
         Assert.Equal(5, Almanac.Goals.Count(g => g.Done(state)));
         Assert.True(Almanac.ChapterOpen(2, state));
         Assert.False(Almanac.ChapterOpen(3, state));
-        Assert.True(Almanac.ChapterOpen(3, state with { MineLevel = 40, WizardHearts = 2 }));
+        Assert.True(Almanac.ChapterOpen(3, state with { Done = new[] { "drained" } }));
+    }
+
+    [Fact]
+    public void ThereIsAlwaysANextStepAfterTheWand()
+    {
+        var log = new ScanLog();
+        for (int i = 0; i < Almanac.ScansForChapterTwo; i++) log.Record("O:" + i, ScanGroup.Everyday, false);
+        var s = new GuideState { Log = log, Items = new[] { "SeersLens" } };
+        Assert.Equal("next.learn-wand", Almanac.NextStep(s));
+        s = s with { Done = new[] { "held-wand" } };
+        Assert.Equal("next.drain", Almanac.NextStep(s));
+        s = s with { Done = new[] { "held-wand", "drained" } };
+        Assert.Equal("next.learn-cauldron", Almanac.NextStep(s));
+        Assert.True(Almanac.ChapterOpen(3, s));
+        Assert.Equal("next.use-cauldron", Almanac.NextStep(s with { Bought = new[] { "cauldron" } }));
     }
 }

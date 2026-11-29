@@ -182,7 +182,9 @@ internal sealed class AlmanacMenu : IClickableMenu
         int y = yPositionOnScreen + 40;
         Write(b, text.Get("scan.insight", new { insight = log.Insight }), RightX, y, Game1.dialogueFont);
         Write(b, text.Get("almanac.collection", new { count = log.Count }), RightX, y + 52, Game1.smallFont);
-        y += 104;
+        y += 92;
+        string next = text.Get(Book.NextStep(guide), new { count = log.Count, needed = Book.ScansForChapterTwo });
+        y = Paragraph(b, text.Get("almanac.next-step", new { step = next }), y) + 20;
 
         if (!open)
         {

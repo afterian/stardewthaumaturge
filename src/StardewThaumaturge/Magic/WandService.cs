@@ -120,7 +120,12 @@ internal sealed class WandService
         int capacity = Capacity(who);
         var result = DrainRules.Drain(spring, bag, capacity, amount);
         PlayerData.SaveEssence(who, bag);
-        PlayerData.Did(who, "drained");
+        if (!PlayerData.Set(who, Ids.Flags).Contains("drained"))
+        {
+            // The first essence: say what it is for.
+            PlayerData.Did(who, "drained");
+            Game1.addHUDMessage(new HUDMessage(helper.Translation.Get("wand.first-essence"), HUDMessage.newQuest_type));
+        }
 
         insightPending += result.Overflow / (double)DrainRules.OverflowPerInsight;
         if (spring.Type == WellspringType.Radiant)
