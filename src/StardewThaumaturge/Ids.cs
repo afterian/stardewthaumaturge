@@ -24,7 +24,10 @@ internal static class Ids
     /// <summary>The mod's item id for a short name, e.g. Item("TwigWand").</summary>
     public static string Item(string name) => Prefix + "_" + name;
 
-    public static string QItem(string name) => "(O)" + Item(name);
+    /// <summary>Wands are weapons, so they are swung like one; everything else small is an object.</summary>
+    public static bool IsWand(string name) => name is "TwigWand" or "ElderwoodWand" or "MoonwoodWand";
+
+    public static string QItem(string name) => (IsWand(name) ? "(W)" : "(O)") + Item(name);
     public static string QBig(string name) => "(BC)" + Item(name);
 
     /// <summary>A catalogue reference ("388", "M:Name", "(H)Name", or a big craftable's name) as a qualified id.</summary>

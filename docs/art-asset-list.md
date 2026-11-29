@@ -172,6 +172,17 @@ Batches follow the build order. Batches 1 to 4 are the first release.
 | 78 | `golem-socket.png` | 3x3 | 1 | Glowing gem shown on a golem for each upgrade. Tintable |
 | 79 | `hoarder-portrait.png` | 64x64 | neutral, pleased | Shop portrait |
 
+### Wand animation (asked for 2026-11-29; the game works without these, using the wand icons and the scan sparkle)
+
+Wands are now swung like weapons. The game draws the wand's 16x16 icon (`wands.png`) rotated through the swing, so the icons stay as they are. These add the magic on top. All white or light grey so the code can tint them; transparent background.
+
+| # | File | Size | Frames | What it is |
+| --- | --- | --- | --- | --- |
+| 80 | `wand-swing-trail.png` | 32x32 | 5, one strip | A soft magic arc that follows a wand swing, drawn rotated to the swing |
+| 81 | `wand-tip-glow.png` | 16x16 | 4, looping | A pulsing glow at the wand tip while you hold it out to draw from a wellspring |
+| 82 | `wand-cast-burst.png` | 16x16 | 4 | A small flash at the tip when a zap or focus leaves the wand |
+
+
 ### Promotion
 
 | # | File | Size | Frames | What it is |

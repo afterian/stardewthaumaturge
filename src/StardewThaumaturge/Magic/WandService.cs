@@ -34,6 +34,7 @@ internal sealed class WandService
         this.config = config;
         helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         helper.Events.Display.RenderedHud += OnRenderedHud;
+        helper.Events.Display.RenderedWorld += (_, e) => DrawChannel(e.SpriteBatch);
         helper.Events.World.ObjectListChanged += OnObjectListChanged;
         helper.Events.Player.InventoryChanged += OnInventoryChanged;
         helper.Events.GameLoop.DayStarted += (_, _) => SpawnLostPage();
@@ -96,11 +97,15 @@ internal sealed class WandService
             return;
 
         draining = spring;
+        // Channelling: stand still, face the wellspring and hold the wand out to it.
+        who.Halt();
+        var towards = WellspringRenderer.WorldCentre(spring) - who.getStandingPosition();
+        who.faceDirection(Math.Abs(towards.X) > Math.Abs(towards.Y) ? (towards.X > 0 ? 1 : 3) : (towards.Y > 0 ? 2 : 0));
         pending += Wands.DrainPerSecond(tier, PlayerData.Knows(who, "quick-draw")) / 60.0;
         if (e.IsMultipleOf(8))
         {
             var from = WellspringRenderer.WorldCentre(spring);
-            var to = who.Position + new Vector2(32, -32);
+            var to = Tip(who, from);
             effects.Add(who.currentLocation, "drain-stream", new Rectangle(0, 0, 16, 16), 6, from, to,
                 Textures.Tint(spring.Main), 3f, 0.08);
         }
@@ -111,6 +116,44 @@ internal sealed class WandService
         int amount = (int)pending;
         pending -= amount;
         Drain(who, spring, tier, amount);
+    }
+
+    /// <summary>Where the held wand's tip is when it points at <paramref name="target"/> (world pixels).</summary>
+    public static Vector2 Tip(Farmer who, Vector2 target)
+    {
+        var hand = Hand(who);
+        var direction = target - hand;
+        if (direction == Vector2.Zero)
+            direction = new Vector2(0, 1);
+        direction.Normalize();
+        return hand + direction * 46;
+    }
+
+    private static Vector2 Hand(Farmer who) => who.Position + new Vector2(32, -22) + who.FacingDirection switch
+    {
+        1 => new Vector2(18, 0), 3 => new Vector2(-18, 0), 0 => new Vector2(14, -6), _ => new Vector2(-14, 4),
+    };
+
+    /// <summary>While drawing, the wand is held out towards the wellspring with a glow at its tip.</summary>
+    private void DrawChannel(SpriteBatch b)
+    {
+        if (draining is not { } spring || !Context.IsWorldReady || TierOf(Game1.player.CurrentItem) is not { } tier)
+            return;
+        var who = Game1.player;
+        var target = WellspringRenderer.WorldCentre(spring);
+        var hand = Hand(who);
+        var tip = Tip(who, target);
+        var mid = (hand + tip) / 2;
+        // The art points up and to the right (45 degrees); turn it to point at the wellspring.
+        float angle = (float)Math.Atan2(tip.Y - hand.Y, tip.X - hand.X) + MathHelper.PiOver4;
+        double ms = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
+        float bob = (float)Math.Sin(ms / 140) * 2;
+        float depth = Math.Max(0f, who.getStandingPosition().Y / 10000f + (who.FacingDirection == 0 ? -0.0001f : 0.0001f));
+        b.Draw(Textures.Get(ArtCatalog.Wands), Game1.GlobalToLocal(Game1.viewport, mid + new Vector2(0, bob)), new Rectangle((int)tier * 16, 0, 16, 16),
+            Color.White, angle, new Vector2(8, 8), 4f, SpriteEffects.None, depth);
+        int glow = (int)(ms / 90) % 6;
+        b.Draw(Textures.Get(ArtCatalog.ScanSparkle), Game1.GlobalToLocal(Game1.viewport, tip + new Vector2(0, bob)), new Rectangle(glow * 16, 0, 16, 16),
+            Textures.Tint(spring.Main), 0f, new Vector2(8, 8), 3f, SpriteEffects.None, depth + 0.00001f);
     }
 
     /// <summary>Takes up to <paramref name="amount"/> essence from the wellspring into the player's wand.</summary>

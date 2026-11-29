@@ -8,6 +8,7 @@ using StardewValley.GameData.BigCraftables;
 using StardewValley.GameData.Crops;
 using StardewValley.GameData.Objects;
 using StardewValley.GameData.Shops;
+using StardewValley.GameData.Weapons;
 using StardewValley.GameData.WildTrees;
 
 namespace StardewThaumaturge.Content;
@@ -25,7 +26,7 @@ internal sealed class ContentEditor
         composer = new Composer(helper);
         helper.Events.Content.AssetRequested += OnAssetRequested;
         helper.Events.GameLoop.DayStarted += (_, _) => { CheckLetter(Game1.player); CheckChapterGifts(Game1.player); LearnRecipes(Game1.player); };
-        helper.Events.GameLoop.SaveLoaded += (_, _) => LearnRecipes(Game1.player);
+        helper.Events.GameLoop.SaveLoaded += (_, _) => { LearnRecipes(Game1.player); SwapOldWands(Game1.player); };
         // Checked as the day ends too, so a letter earned today is in the mailbox tomorrow morning.
         helper.Events.GameLoop.DayEnding += (_, _) => { CheckLetter(Game1.player); CheckBrewLetter(Game1.player); CheckChapterGifts(Game1.player); };
     }
@@ -98,6 +99,8 @@ internal sealed class ContentEditor
         }
         else if (name.IsEquivalentTo("Data/Objects"))
             e.Edit(asset => AddObjects(asset.AsDictionary<string, ObjectData>().Data));
+        else if (name.IsEquivalentTo("Data/Weapons"))
+            e.Edit(asset => AddWands(asset.AsDictionary<string, WeaponData>().Data));
         else if (name.IsEquivalentTo("Data/BigCraftables"))
             e.Edit(asset => AddBigCraftables(asset.AsDictionary<string, BigCraftableData>().Data));
         else if (name.IsEquivalentTo("Data/CraftingRecipes"))
@@ -118,12 +121,20 @@ internal sealed class ContentEditor
             e.Edit(asset => AddMail(asset.AsDictionary<string, string>().Data));
     }
 
+    /// <summary>Wands were plain objects before 0.10.0: swap any in the bag for the swung kind.</summary>
+    public static void SwapOldWands(Farmer who)
+    {
+        for (int i = 0; i < who.Items.Count; i++)
+            if (who.Items[i] is { } item && item.QualifiedItemId.StartsWith("(O)") && Ids.NameOf(item) is { } n && Ids.IsWand(n))
+                who.Items[i] = ItemRegistry.Create(Ids.QItem(n));
+    }
+
     /// <summary>Hat and boot data is split on "/", so their texture names use backslashes.</summary>
     private static string Slashed(string sheet) => Ids.Texture(sheet).Replace("/", "\\");
 
     private void AddObjects(IDictionary<string, ObjectData> data)
     {
-        foreach (var thing in Catalog.Things)
+        foreach (var thing in Catalog.Things.Where(t => !Ids.IsWand(t.Name)))
         {
             var o = Object(thing.Name, Ids.Texture(thing.Sheet), thing.Frame, thing.Price);
             if (thing.Name is "SeersLens" or "Almanac")
@@ -144,6 +155,36 @@ internal sealed class ContentEditor
             o.Category = StardewValley.Object.ringCategory;
             o.Type = "Ring";
             data[Ids.Item(ring)] = o;
+        }
+    }
+
+    /// <summary>Wands are light swung weapons: the swing casts, the hit itself is a tap.</summary>
+    private void AddWands(IDictionary<string, WeaponData> data)
+    {
+        foreach (var thing in Catalog.Things.Where(t => Ids.IsWand(t.Name)))
+        {
+            int tier = thing.Frame;
+            data[Ids.Item(thing.Name)] = new WeaponData
+            {
+                Name = "Thaumaturge " + thing.Name,
+                DisplayName = T($"item.{thing.Name}.name"),
+                Description = T($"item.{thing.Name}.text"),
+                MinDamage = 1 + tier * 2,
+                MaxDamage = 3 + tier * 3,
+                Knockback = 0.6f,
+                Speed = 2,
+                Precision = 0,
+                Defense = 0,
+                Type = 3,
+                MineBaseLevel = -1,
+                MineMinLevel = -1,
+                AreaOfEffect = 0,
+                CritChance = 0.02f,
+                CritMultiplier = 3f,
+                CanBeLostOnDeath = false,
+                Texture = Ids.Texture(thing.Sheet),
+                SpriteIndex = thing.Frame,
+            };
         }
     }
 
@@ -186,7 +227,7 @@ internal sealed class ContentEditor
         {
             string inputs = string.Join(' ', craft.Inputs.Select(i => $"{Ids.Q(i.Item)} {i.N}"));
             bool big = Catalog.Bigs.Any(b => b.Name == craft.Output);
-            string output = Ids.Item(craft.Output) + (craft.Count > 1 ? " " + craft.Count : "");
+            string output = (Ids.IsWand(craft.Output) ? Ids.QItem(craft.Output) : Ids.Item(craft.Output)) + (craft.Count > 1 ? " " + craft.Count : "");
             data[Ids.Item(craft.Output)] = $"{inputs}/Home/{output}/{(big ? "true" : "false")}/none/{T($"item.{craft.Output}.name")}";
         }
     }

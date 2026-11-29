@@ -182,12 +182,16 @@ public sealed class ModEntry : Mod
             return;
 
         toolPress = e.Button.IsUseToolButton();
-        if (Use(e.Cursor.GrabTile))
+        letSwing = false;
+        if (Use(e.Cursor.GrabTile) && !letSwing)
             Helper.Input.Suppress(e.Button);
     }
 
     /// <summary>Whether the press being handled is the use-tool button (not the action button, which also talks and opens doors).</summary>
     private bool toolPress;
+    /// <summary>Set when the press cast something: the wand's own swing then plays with it.</summary>
+    private bool letSwing;
+    private double hintAfter;
 
     /// <summary>Everything the use button can do with this mod, at a target tile. True if it did.</summary>
     private bool Use(Vector2 tile)
@@ -226,7 +230,7 @@ public sealed class ModEntry : Mod
             // A monster close by: the bare wand zaps it (a combat focus takes over once chosen).
             bool wantsZap = s.Foci.WantsZap(who, tile);
             if (wantsZap && s.Foci.Zap(who, tile))
-                return true;
+                return letSwing = toolPress;
             if (wantsZap && FocusService.Selected(who) == null && s.Wand.Target(who, tier) == null)
             {
                 s.Foci.NoEssence();
@@ -240,11 +244,18 @@ public sealed class ModEntry : Mod
                 return true;
             if (FocusService.Selected(who) == null && toolPress)
             {
-                // Nothing in reach: say so, rather than doing nothing.
-                Game1.addHUDMessage(new HUDMessage(Helper.Translation.Get("wand.none-near", new { reach = Core.Wands.Spec(tier).Reach }), HUDMessage.error_type));
-                return true;
+                // Nothing in reach: a plain swing, and now and then a word on why nothing happened.
+                double now = Game1.currentGameTime.TotalGameTime.TotalSeconds;
+                if (now >= hintAfter)
+                {
+                    hintAfter = now + 20;
+                    Game1.addHUDMessage(new HUDMessage(Helper.Translation.Get("wand.none-near", new { reach = Core.Wands.Spec(tier).Reach }), HUDMessage.error_type));
+                }
+                return letSwing = true;
             }
-            return s.Foci.Cast(who, tile);
+            if (s.Foci.Cast(who, tile))
+                return letSwing = toolPress;
+            return false;
         }
         if (name == "TrottingTrunk")
         {

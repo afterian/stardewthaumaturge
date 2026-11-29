@@ -88,7 +88,7 @@ internal sealed class FocusService
         bag.TrySpend(Foci.ZapCost);
         PlayerData.SaveEssence(who, bag);
         PlayerData.Did(who, "zapped");
-        bolts.Add(new Zapped { Location = who.currentLocation, Target = target, At = who.Position + new Vector2(32, -32) });
+        bolts.Add(new Zapped { Location = who.currentLocation, Target = target, At = WandService.Tip(who, target.GetBoundingBox().Center.ToVector2()) });
         Game1.playSound("thunder_small");
         return true;
     }
@@ -262,7 +262,7 @@ internal sealed class FocusService
 
         int row = Catalog.FocusNames.ToList().IndexOf(focus);
         var end = (focus is "Delve" or "Ember" or "Rime" or "Spark" ? line.Last() : target) * 64 + new Vector2(32, 32);
-        effects.Add(location, "focus-effects", new Rectangle(0, row * 16, 16, 16), 4, who.Position + new Vector2(32, -32), end, scale: 4f);
+        effects.Add(location, "focus-effects", new Rectangle(0, row * 16, 16, 16), 4, WandService.Tip(who, end), end, scale: 4f);
         return true;
     }
 

@@ -475,6 +475,7 @@ internal sealed partial class SelfTest
         yield return 90;
         var bag = PlayerData.Essence(Who);
         Check("holding use draws essence", bag.Total > 5, bag.Serialize());
+        Check("the wand is a weapon, held out while drawing", Who.CurrentItem is StardewValley.Tools.MeleeWeapon && s.Wand.Draining != null);
         pendingShot = "draining";
         yield return 400;
         s.Wand.ForceUse = false;
@@ -762,7 +763,9 @@ internal sealed partial class SelfTest
         farm.characters.Add(slime);
         yield return 32;
         int before = PlayerData.Essence(Who).Total;
-        Check("the bare wand zaps a slime from a distance", s.Use(Who.Tile + new Vector2(0, 1)) && PlayerData.Essence(Who).Total == before - Foci.ZapCost, $"{before} -> {PlayerData.Essence(Who).Total}, slime health {slime.Health}");
+        Check("the wand is swung like a weapon", Who.CurrentItem is StardewValley.Tools.MeleeWeapon, Who.CurrentItem?.QualifiedItemId ?? "nothing");
+        bool suppressed = FakeInput.Press(s.Helper, s.Mod, SButton.ControllerX, Who.Tile + new Vector2(0, 1));
+        Check("tapping use zaps and lets the swing play", !suppressed && PlayerData.Essence(Who).Total == before - Foci.ZapCost, $"{before} -> {PlayerData.Essence(Who).Total}, slime health {slime.Health}");
         yield return 4;
         pendingShot = "zap";
         yield return 90;
