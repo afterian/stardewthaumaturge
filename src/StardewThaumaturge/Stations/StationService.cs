@@ -145,6 +145,9 @@ internal sealed class StationService
 
     // ---- Cauldron: loaded and emptied like the game's machines
 
+    /// <summary>How fast the essence visibly pours from the wand into a cauldron.</summary>
+    public const double PourPerSecond = 2;
+
     /// <summary>The time in game minutes since the farm began, for brewing.</summary>
     public static int Clock => (int)Game1.stats.DaysPlayed * 1440 + Game1.timeOfDay / 100 * 60 + Game1.timeOfDay % 100;
 
@@ -213,12 +216,20 @@ internal sealed class StationService
                 PlayerData.Did(who, "cauldron");
                 // The essence pours out of the wand into the pot.
                 var to = tile * 64 + new Vector2(32, -16);
-                // The same swirling motes as drawing from a wellspring, flowing the other way, for over a second.
+                // Essence pours out of the wand at two a second: a thick stream of big swirling motes, and a
+                // flash and chime in the pot for each one.
                 var from = WandService.Tip(who, to);
-                for (int i = 0; i < 26; i++)
+                double seconds = make.Essence / PourPerSecond;
+                for (int i = 0; i < seconds * 15; i++)
                     effects.Add(location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, from, to,
-                        Textures.EssenceColour, 2.5f + (float)Game1.random.NextDouble(), 0.14, i * 0.05,
-                        swirl: 18 + Game1.random.Next(18), phase: Game1.random.NextDouble() * Math.PI * 2);
+                        Color.Lerp(Textures.EssenceColour, Color.White, 0.3f), 4f + 1.5f * (float)Game1.random.NextDouble(), 0.2, i / 15.0,
+                        swirl: 22 + Game1.random.Next(22), phase: Game1.random.NextDouble() * Math.PI * 2);
+                for (int i = 1; i <= make.Essence; i++)
+                {
+                    double at = i / PourPerSecond;
+                    effects.Add(location, "scan-sparkle", new Rectangle(0, 0, 16, 16), 6, to, null, Color.White, 4f, 0.06, at);
+                    DelayedAction.playSoundAfterDelay("crystal", (int)(at * 1000), location);
+                }
                 Game1.playSound("bubbles");
                 Say(helper.Translation.Get("cauldron.started", new { name = RecipeMenu.OutputName(make.Output), amount = make.Essence }));
             }

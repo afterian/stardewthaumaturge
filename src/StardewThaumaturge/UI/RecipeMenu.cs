@@ -43,7 +43,9 @@ internal sealed class RecipeMenu : IClickableMenu
     public static List<MagicRecipe> Available(Farmer who, Station station)
     {
         var bought = PlayerData.Bought(who);
-        return Catalog.Magic.Where(r => r.Station == station && bought.Contains(r.Entry)).ToList();
+        // Entries that cost nothing (Charcoal) are known from the start.
+        var known = Almanac.Entries.Where(e => Almanac.Knows(e, bought)).Select(e => e.Id).ToHashSet();
+        return Catalog.Magic.Where(r => r.Station == station && known.Contains(r.Entry)).ToList();
     }
 
     private void Layout()

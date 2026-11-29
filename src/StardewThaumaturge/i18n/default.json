@@ -227,6 +227,8 @@
   "almanac.entry.glimmer-sense.text": "Notice glimmers from much further away.",
   "almanac.entry.cauldron.name": "Cauldron",
   "almanac.entry.cauldron.text": "Hold an ingredient and use it on the cauldron: it takes the essence from your wand and brews for half an hour. Use it again to collect. Click it with anything else to see your recipes.",
+  "almanac.entry.charcoal.name": "Charcoal",
+  "almanac.entry.charcoal.text": "Brew 10 wood with 10 essence into a lump of coal. Known from the start.",
   "almanac.entry.witchlight.name": "Witchlight",
   "almanac.entry.witchlight.text": "Brew a torch with essence.",
   "almanac.entry.bright-coal.name": "Bright Coal",

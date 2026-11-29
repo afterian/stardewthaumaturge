@@ -48,7 +48,7 @@ public static class Almanac
 
         A("twig-wand", 2, 5, "TwigWand"), A("wand-zap", 2, 0), A("draining", 2, 0), A("quick-draw", 2, 10), A("crystals", 2, 5), A("glimmer-sense", 2, 10),
 
-        A("cauldron", 3, 10, "Cauldron"), A("witchlight", 3, 5), A("bright-coal", 3, 5), A("arcane-alloy", 3, 10), A("woven-cloth", 3, 10),
+        A("cauldron", 3, 10, "Cauldron"), A("charcoal", 3, 0), A("witchlight", 3, 5), A("bright-coal", 3, 5), A("arcane-alloy", 3, 10), A("woven-cloth", 3, 10),
         A("elderwood", 3, 10), A("cinder-flower", 3, 5), A("transmute", 3, 15), A("ore-doubling", 3, 20), A("copying", 3, 15),
         A("distiller", 3, 15, "Distiller"), A("essence-jar", 3, 10, "EssenceJar"), A("hungry-chest", 3, 10, "HungryChest"),
 
