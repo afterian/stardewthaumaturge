@@ -132,14 +132,13 @@ public sealed class ModEntry : Mod
         helper.ConsoleCommands.Add("thaum_essence", "Test mode: fills your wand.", (_, _) => Test(() =>
         {
             var bag = PlayerData.Essence(Game1.player);
-            for (int i = 0; i < 6; i++)
-                bag.Add((Essence)i, 999, Math.Max(25, WandService.Capacity(Game1.player)));
+            bag.Add(999, Math.Max(50, WandService.Capacity(Game1.player)));
             PlayerData.SaveEssence(Game1.player, bag);
         }));
         helper.ConsoleCommands.Add("thaum_where", "Test mode: lists the wellsprings.", (_, _) => Test(() =>
         {
             foreach (var w in s.Wellsprings.All)
-                Monitor.Log($"{w.Type} {w.Size} ({w.Main} {w.MainAmount}/{w.Second} {w.SecondAmount}) at {w.Location} {w.X},{w.Y}", LogLevel.Info);
+                Monitor.Log($"{w.Type} {w.Size} ({w.Amount} essence) at {w.Location} {w.X},{w.Y}", LogLevel.Info);
         }));
     }
 
@@ -263,8 +262,7 @@ public sealed class ModEntry : Mod
 
         var full = (SObject)jar.getOne();
         Captured.Write(full, spring);
-        spring.MainAmount = 0;
-        spring.SecondAmount = 0;
+        spring.Amount = 0;
         s.Wellsprings.Changed(spring);
         who.reduceActiveItemByOne();
         who.addItemByMenuIfNecessary(full);

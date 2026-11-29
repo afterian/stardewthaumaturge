@@ -1,5 +1,7 @@
 # Stardew Thaumaturge - Design plan (v4)
 
+> **Changed in 0.9.0:** there is now one essence, not six. Wellspring colours are looks only, wands hold 50 / 150 / 300, and there is one jar content, crystal and bean. Where the text below names Air, Water, Fire, Earth, Light or Shadow essence, read "essence". Unused art is in `artwork/archive/six-essences/`.
+
 Updated 2026-11-28 with the user's third round of feedback: a hands-on Imbuing Altar, jars that hold essence and wellsprings, and wild magic trees. Background on the original mod: [research/thaumcraft-inventory.md](research/thaumcraft-inventory.md). Numbers are starting points to tune in play tests.
 
 ## 1. Brief and pillars

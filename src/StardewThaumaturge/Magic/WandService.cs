@@ -156,18 +156,14 @@ internal sealed class WandService
         var bag = PlayerData.Essence(Game1.player);
         int capacity = Math.Max(1, Capacity(Game1.player));
         var sheet = Textures.Get(ArtCatalog.EssenceMeter);
-        var icons = Textures.Get(ArtCatalog.EssenceIcons);
-        for (int i = 0; i < 6; i++)
-        {
-            var at = new Vector2(16 + i * 44, 16);
-            b.Draw(sheet, at, new Rectangle(0, 0, 8, 48), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
-            int filled = (int)Math.Round(40f * bag[(Essence)i] / capacity);
-            if (filled > 0)
-                b.Draw(sheet, at + new Vector2(0, (48 - 4 - filled) * 4), new Rectangle(8, 48 - 4 - filled, 8, filled),
-                    Textures.Tint((Essence)i), 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
-            b.Draw(icons, at + new Vector2(0, 196), new Rectangle(i * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None, 1f);
-            Utility.drawTextWithShadow(b, bag[(Essence)i].ToString(), Game1.tinyFont, at + new Vector2(4, 230), Color.White);
-        }
+        var at = new Vector2(16, 16);
+        b.Draw(sheet, at, new Rectangle(0, 0, 8, 48), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
+        int filled = Math.Min(40, (int)Math.Round(40f * bag.Total / capacity));
+        if (filled > 0)
+            b.Draw(sheet, at + new Vector2(0, (48 - 4 - filled) * 4), new Rectangle(8, 48 - 4 - filled, 8, filled),
+                Textures.EssenceColour, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
+        b.Draw(Textures.Get(ArtCatalog.EssenceIcon), at + new Vector2(0, 196), null, Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None, 1f);
+        Utility.drawTextWithShadow(b, bag.Total.ToString(), Game1.tinyFont, at + new Vector2(4, 230), Color.White);
     }
 
     // ---- Essence crystals
@@ -175,16 +171,15 @@ internal sealed class WandService
     /// <summary>Using a crystal while a wand is carried pours its essence into the wand.</summary>
     public bool UseCrystal(Farmer who, SObject item)
     {
-        int index = Catalog.CrystalNames.ToList().IndexOf(Ids.NameOf(item) ?? "");
-        if (index < 0 || Best(who) == null)
+        if (Ids.NameOf(item) != Catalog.Crystal || Best(who) == null)
             return false;
         var bag = PlayerData.Essence(who);
-        if (bag[(Essence)index] >= Capacity(who))
+        if (bag.Total >= Capacity(who))
         {
             Game1.playSound("cancel");
             return true;
         }
-        bag.Add((Essence)index, 10, Capacity(who));
+        bag.Add(10, Capacity(who));
         PlayerData.SaveEssence(who, bag);
         who.reduceActiveItemByOne();
         Game1.playSound("powerup");
@@ -199,14 +194,7 @@ internal sealed class WandService
         {
             if (!obj.IsBreakableStone() || Game1.random.Next(100) >= CrystalChance)
                 continue;
-            int essence = mine.mineLevel switch
-            {
-                < 40 => Game1.random.Next(2) == 0 ? (int)Essence.Earth : (int)Essence.Water,
-                < 80 => Game1.random.Next(2) == 0 ? (int)Essence.Air : (int)Essence.Water,
-                <= 120 => Game1.random.Next(2) == 0 ? (int)Essence.Fire : (int)Essence.Shadow,
-                _ => Game1.random.Next(6),
-            };
-            Game1.createItemDebris(ItemRegistry.Create(Ids.QItem(Catalog.CrystalNames[essence])), tile * 64, -1, mine);
+            Game1.createItemDebris(ItemRegistry.Create(Ids.QItem(Catalog.Crystal)), tile * 64, -1, mine);
         }
     }
 
@@ -217,7 +205,7 @@ internal sealed class WandService
         foreach (var item in e.Added)
         {
             string? name = Ids.NameOf(item);
-            if (name != null && Catalog.CrystalNames.Contains(name))
+            if (name == Catalog.Crystal)
                 PlayerData.Did(e.Player, "found-crystal");
             if (name == "LostPage")
             {

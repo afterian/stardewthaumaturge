@@ -15,15 +15,15 @@ public sealed class Wellspring
     public int Y { get; set; }
     public WellspringType Type { get; set; }
     public WellspringSize Size { get; set; }
-    public Essence Main { get; set; }
-    public Essence Second { get; set; }
-    public int MainAmount { get; set; }
-    public int SecondAmount { get; set; }
+    public Hue Main { get; set; }
+    public Hue Second { get; set; }
+    /// <summary>Essence left in it.</summary>
+    public int Amount { get; set; }
     public int BornDay { get; set; }
 }
 
-/// <summary>A part of the world wellsprings can appear in: its locations and the essence it favours.</summary>
-public sealed record WellspringArea(string Id, Essence Favours, IReadOnlyList<string> Locations);
+/// <summary>A part of the world wellsprings can appear in: its locations and the colour it favours.</summary>
+public sealed record WellspringArea(string Id, Hue Favours, IReadOnlyList<string> Locations);
 
 /// <summary>A spot the game says a wellspring could go.</summary>
 public readonly record struct SpawnSpot(string Location, int X, int Y);
@@ -36,13 +36,13 @@ public static class SpawnDirector
 
     public static readonly IReadOnlyList<WellspringArea> Areas = new[]
     {
-        new WellspringArea("backwoods", Essence.Air, new[] { "Backwoods", "BusStop" }),
-        new WellspringArea("town", Essence.Light, new[] { "Town" }),
-        new WellspringArea("forest", Essence.Earth, new[] { "Forest" }),
-        new WellspringArea("mountain", Essence.Air, new[] { "Mountain" }),
-        new WellspringArea("beach", Essence.Water, new[] { "Beach" }),
-        new WellspringArea("desert", Essence.Fire, new[] { "Desert" }),
-        new WellspringArea("island", Essence.Fire, new[] { "IslandSouth", "IslandNorth", "IslandWest" }),
+        new WellspringArea("backwoods", Hue.Air, new[] { "Backwoods", "BusStop" }),
+        new WellspringArea("town", Hue.Light, new[] { "Town" }),
+        new WellspringArea("forest", Hue.Earth, new[] { "Forest" }),
+        new WellspringArea("mountain", Hue.Air, new[] { "Mountain" }),
+        new WellspringArea("beach", Hue.Water, new[] { "Beach" }),
+        new WellspringArea("desert", Hue.Fire, new[] { "Desert" }),
+        new WellspringArea("island", Hue.Fire, new[] { "IslandSouth", "IslandNorth", "IslandWest" }),
     };
 
     /// <summary>
@@ -66,7 +66,7 @@ public static class SpawnDirector
         => existing.Where(w => w.Location == spot.Location)
                    .All(w => (w.X - spot.X) * (w.X - spot.X) + (w.Y - spot.Y) * (w.Y - spot.Y) >= minDistance * minDistance);
 
-    /// <summary>Rolls a new wellspring at a spot. Rain favours Water, storms Air.</summary>
+    /// <summary>Rolls a new wellspring at a spot. Weather and place only change its colours.</summary>
     public static Wellspring Create(WellspringArea area, SpawnSpot spot, int day, bool raining, bool storming, Random random)
     {
         int roll = random.Next(100);
@@ -84,18 +84,20 @@ public static class SpawnDirector
         }
 
         var main = area.Favours;
-        if (storming && random.Next(2) == 0) main = Essence.Air;
-        else if (raining && random.Next(2) == 0) main = Essence.Water;
-        if (type == WellspringType.Gloom) main = Essence.Shadow;
+        if (storming && random.Next(2) == 0) main = Hue.Air;
+        else if (raining && random.Next(2) == 0) main = Hue.Water;
+        if (type == WellspringType.Gloom) main = Hue.Shadow;
 
-        var second = (Essence)random.Next(5);
+        var second = (Hue)random.Next(5);
         if (second >= main) second++;   // any of the other five
 
         int total = Total(size);
+        if (type == WellspringType.Radiant)
+            total += total / 2;   // the rare bright ones hold more
         return new Wellspring
         {
             Area = area.Id, Location = spot.Location, X = spot.X, Y = spot.Y, Type = type, Size = size,
-            Main = main, Second = second, MainAmount = total * 3 / 4, SecondAmount = total - total * 3 / 4, BornDay = day,
+            Main = main, Second = second, Amount = total, BornDay = day,
         };
     }
 

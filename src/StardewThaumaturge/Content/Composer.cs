@@ -115,23 +115,19 @@ internal sealed class Composer
         return null;
     }
 
-    /// <summary>Six crop rows (one per essence) in the game's layout: two per 256 x 32 line.</summary>
+    /// <summary>The essence bean crop in the game's layout (one half of a 256 x 32 line).</summary>
     private Texture2D BeanCrops()
     {
         var crop = Load("bean-crop");
         var pods = Load("bean-crop-pods");
-        var c = new Canvas(256, 96);
+        var c = new Canvas(256, 32);
         // Game frames: seed, seed, sprout, low, tall, ready, ready again, regrowing.
         var order = new[] { 0, 1, 2, 3, 4, 5, 5, 6 };
-        for (int row = 0; row < 6; row++)
+        for (int i = 0; i < order.Length; i++)
         {
-            int x = row % 2 * 128, y = row / 2 * 32;
-            for (int i = 0; i < order.Length; i++)
-            {
-                c.Blit(crop, Frame(order[i]), x + i * 16, y);
-                if (order[i] == 5)
-                    c.Blit(pods, Frame(5), x + i * 16, y, Textures.Tint((Essence)row));
-            }
+            c.Blit(crop, Frame(order[i]), i * 16, 0);
+            if (order[i] == 5)
+                c.Blit(pods, Frame(5), i * 16, 0, Textures.EssenceColour);
         }
         return c.ToTexture();
     }

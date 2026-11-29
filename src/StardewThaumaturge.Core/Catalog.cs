@@ -16,7 +16,7 @@ public enum Station { Cauldron, Workbench }
 
 /// <summary>Made at the Cauldron or Arcane Workbench from items plus essence from the wand.</summary>
 public sealed record MagicRecipe(string Id, Station Station, string Entry, string Output, int Count,
-    (string Item, int N)[] Inputs, (Essence Essence, int N)[] Essences);
+    (string Item, int N)[] Inputs, int Essence);
 
 /// <summary>
 /// An Imbuing Altar ritual: the centre item, one item on each of four pedestals, and essence from jars.
@@ -24,13 +24,13 @@ public sealed record MagicRecipe(string Id, Station Station, string Entry, strin
 /// "empower:x" / "enchant:x" to improve the centre item.
 /// </summary>
 public sealed record RitualDef(string Id, string Entry, string Center, string[] Pedestals,
-    (Essence Essence, int N)[] Essences, string Result);
+    int Essence, string Result);
 
 /// <summary>Every item, recipe and ritual. Display text: i18n "item.Name.name"/".text".</summary>
 public static class Catalog
 {
-    public static readonly IReadOnlyList<string> CrystalNames = Enum.GetNames<Essence>().Select(e => e + "Crystal").ToList();
-    public static readonly IReadOnlyList<string> BeanSeedNames = Enum.GetNames<Essence>().Select(e => e + "BeanSeeds").ToList();
+    public const string Crystal = "EssenceCrystal";
+    public const string BeanSeeds = "EssenceBeanSeeds";
     public static readonly IReadOnlyList<string> FocusNames = new[]
         { "Ember", "Rime", "Spark", "Delve", "Bloom", "Lantern", "Blink", "Mason", "Starfall" };   // frame order of foci.png
     public static readonly IReadOnlyList<string> FocusUpgradeNames = new[] { "Stronger", "Thrifty", "Wider", "Lucky" };
@@ -55,10 +55,8 @@ public static class Catalog
             new("SeersSpectaclesIcon", "seers-lens", 0), new("SwiftPaving", "paving", 0, 10), new("WardingPaving", "paving", 1, 10),
             new("TrottingTrunk", "icon-trunk", 0, 1000),
         };
-        for (int i = 0; i < 6; i++)
-            list.Add(new(Enum.GetName((Essence)i) + "Crystal", "essence-crystals", i, 40));
-        for (int i = 0; i < 6; i++)
-            list.Add(new(Enum.GetName((Essence)i) + "BeanSeeds", "magic-plants", 2, 40));
+        list.Add(new(Crystal, "essence-crystal", 0, 40));
+        list.Add(new(BeanSeeds, "magic-plants", 2, 40));
         var jobs = new[] { "Gather", "Harvest", "Water", "Porter", "Lumber", "Rancher", "Tender" };
         for (int i = 0; i < jobs.Length; i++)
             list.Add(new(jobs[i] + "Hat", "job-hats", i, 100));
@@ -120,73 +118,67 @@ public static class Catalog
         new CraftDef("ImbuingAltar", 1, ("390", 100), ("M:ArcaneAlloy", 4), ("M:WovenCloth", 2)),
         new CraftDef("ImbuingPedestal", 1, ("390", 20), ("334", 1)),
         new CraftDef("WellspringJar", 1, ("338", 3), ("M:ArcaneAlloy", 2), ("M:MoonwoodWood", 5)),
-        new CraftDef("GrowthLamp", 1, ("336", 1), ("M:ArcaneAlloy", 2), ("M:EarthCrystal", 5)),
-        new CraftDef("FertilityLamp", 1, ("336", 1), ("M:ArcaneAlloy", 2), ("M:LightCrystal", 5)),
-        new CraftDef("SwiftGem", 1, ("M:AirCrystal", 5), ("M:ArcaneAlloy", 1)),
-        new CraftDef("FarsightedGem", 1, ("M:WaterCrystal", 5), ("M:ArcaneAlloy", 1)),
-        new CraftDef("FierceGem", 1, ("M:FireCrystal", 5), ("M:ArcaneAlloy", 1)),
-        new CraftDef("BackpackGem", 1, ("M:EarthCrystal", 5), ("M:ArcaneAlloy", 1)),
-        new CraftDef("CleverGem", 1, ("M:LightCrystal", 5), ("M:ArcaneAlloy", 1)),
-        new CraftDef("SturdyGem", 1, ("M:ShadowCrystal", 5), ("M:ArcaneAlloy", 1)),
+        new CraftDef("GrowthLamp", 1, ("336", 1), ("M:ArcaneAlloy", 2), ("M:EssenceCrystal", 5)),
+        new CraftDef("FertilityLamp", 1, ("336", 1), ("M:ArcaneAlloy", 2), ("M:EssenceCrystal", 5)),
+        new CraftDef("SwiftGem", 1, ("M:EssenceCrystal", 5), ("M:ArcaneAlloy", 1)),
+        new CraftDef("FarsightedGem", 1, ("M:EssenceCrystal", 5), ("M:ArcaneAlloy", 1)),
+        new CraftDef("FierceGem", 1, ("M:EssenceCrystal", 5), ("M:ArcaneAlloy", 1)),
+        new CraftDef("BackpackGem", 1, ("M:EssenceCrystal", 5), ("M:ArcaneAlloy", 1)),
+        new CraftDef("CleverGem", 1, ("M:EssenceCrystal", 5), ("M:ArcaneAlloy", 1)),
+        new CraftDef("SturdyGem", 1, ("M:EssenceCrystal", 5), ("M:ArcaneAlloy", 1)),
         new CraftDef("TrottingTrunk", 1, ("709", 30), ("M:ArcaneAlloy", 3), ("M:WovenCloth", 3)),
         new CraftDef("TwinMirror", 2, ("338", 4), ("M:ArcaneAlloy", 2)),
         new CraftDef("SelfStirringCauldron", 1, ("335", 5), ("M:ArcaneAlloy", 3), ("787", 1)),
     };
 
     private static (string, int)[] I(params (string, int)[] x) => x;
-    private static (Essence, int)[] E(params (Essence, int)[] x) => x;
 
     public static readonly IReadOnlyList<MagicRecipe> Magic = new[]
     {
-        new MagicRecipe("witchlight", Station.Cauldron, "witchlight", "Witchlight", 1, I(("388", 2), ("382", 1)), E((Essence.Light, 5))),
-        new MagicRecipe("bright-coal", Station.Cauldron, "bright-coal", "BrightCoal", 2, I(("382", 5)), E((Essence.Fire, 8))),
-        new MagicRecipe("arcane-alloy", Station.Cauldron, "arcane-alloy", "ArcaneAlloy", 1, I(("334", 1)), E((Essence.Earth, 8), (Essence.Fire, 5))),
-        new MagicRecipe("woven-cloth", Station.Cauldron, "woven-cloth", "WovenCloth", 1, I(("771", 10)), E((Essence.Air, 8), (Essence.Light, 3))),
-        new MagicRecipe("elderwood-seed", Station.Cauldron, "elderwood", "ElderwoodSeed", 1, I(("309", 1)), E((Essence.Earth, 10))),
-        new MagicRecipe("cinder-seed", Station.Cauldron, "cinder-flower", "CinderFlower", 2, I(("418", 1)), E((Essence.Fire, 8))),
-        new MagicRecipe("transmute-iron", Station.Cauldron, "transmute", "335", 1, I(("334", 2)), E((Essence.Fire, 8))),
-        new MagicRecipe("transmute-gold", Station.Cauldron, "transmute", "336", 1, I(("335", 2)), E((Essence.Fire, 10), (Essence.Light, 8))),
-        new MagicRecipe("double-copper", Station.Cauldron, "ore-doubling", "378", 10, I(("378", 5)), E((Essence.Earth, 10))),
-        new MagicRecipe("double-iron", Station.Cauldron, "ore-doubling", "380", 10, I(("380", 5)), E((Essence.Earth, 15))),
-        new MagicRecipe("double-gold", Station.Cauldron, "ore-doubling", "384", 10, I(("384", 5)), E((Essence.Earth, 20), (Essence.Light, 5))),
-        new MagicRecipe("copy-clay", Station.Cauldron, "copying", "330", 3, I(("330", 1)), E((Essence.Earth, 4), (Essence.Water, 3))),
-        new MagicRecipe("copy-slime", Station.Cauldron, "copying", "766", 5, I(("766", 1)), E((Essence.Shadow, 3), (Essence.Water, 3))),
-        new MagicRecipe("copy-fiber", Station.Cauldron, "copying", "771", 8, I(("771", 2)), E((Essence.Air, 4))),
-        new MagicRecipe("moonwood-seed", Station.Cauldron, "moonwood", "MoonwoodSeed", 1, I(("311", 1)), E((Essence.Light, 15), (Essence.Shadow, 15))),
-        new MagicRecipe("air-beans", Station.Cauldron, "essence-beans", "AirBeanSeeds", 1, I(("M:EssenceBean", 1)), E((Essence.Air, 10))),
-        new MagicRecipe("water-beans", Station.Cauldron, "essence-beans", "WaterBeanSeeds", 1, I(("M:EssenceBean", 1)), E((Essence.Water, 10))),
-        new MagicRecipe("fire-beans", Station.Cauldron, "essence-beans", "FireBeanSeeds", 1, I(("M:EssenceBean", 1)), E((Essence.Fire, 10))),
-        new MagicRecipe("earth-beans", Station.Cauldron, "essence-beans", "EarthBeanSeeds", 1, I(("M:EssenceBean", 1)), E((Essence.Earth, 10))),
-        new MagicRecipe("light-beans", Station.Cauldron, "essence-beans", "LightBeanSeeds", 1, I(("M:EssenceBean", 1)), E((Essence.Light, 10))),
-        new MagicRecipe("shadow-beans", Station.Cauldron, "essence-beans", "ShadowBeanSeeds", 1, I(("M:EssenceBean", 1)), E((Essence.Shadow, 10))),
+        new MagicRecipe("witchlight", Station.Cauldron, "witchlight", "Witchlight", 1, I(("388", 2), ("382", 1)), 5),
+        new MagicRecipe("bright-coal", Station.Cauldron, "bright-coal", "BrightCoal", 2, I(("382", 5)), 8),
+        new MagicRecipe("arcane-alloy", Station.Cauldron, "arcane-alloy", "ArcaneAlloy", 1, I(("334", 1)), 13),
+        new MagicRecipe("woven-cloth", Station.Cauldron, "woven-cloth", "WovenCloth", 1, I(("771", 10)), 11),
+        new MagicRecipe("elderwood-seed", Station.Cauldron, "elderwood", "ElderwoodSeed", 1, I(("309", 1)), 10),
+        new MagicRecipe("cinder-seed", Station.Cauldron, "cinder-flower", "CinderFlower", 2, I(("418", 1)), 8),
+        new MagicRecipe("transmute-iron", Station.Cauldron, "transmute", "335", 1, I(("334", 2)), 8),
+        new MagicRecipe("transmute-gold", Station.Cauldron, "transmute", "336", 1, I(("335", 2)), 18),
+        new MagicRecipe("double-copper", Station.Cauldron, "ore-doubling", "378", 10, I(("378", 5)), 10),
+        new MagicRecipe("double-iron", Station.Cauldron, "ore-doubling", "380", 10, I(("380", 5)), 15),
+        new MagicRecipe("double-gold", Station.Cauldron, "ore-doubling", "384", 10, I(("384", 5)), 25),
+        new MagicRecipe("copy-clay", Station.Cauldron, "copying", "330", 3, I(("330", 1)), 7),
+        new MagicRecipe("copy-slime", Station.Cauldron, "copying", "766", 5, I(("766", 1)), 6),
+        new MagicRecipe("copy-fiber", Station.Cauldron, "copying", "771", 8, I(("771", 2)), 4),
+        new MagicRecipe("moonwood-seed", Station.Cauldron, "moonwood", "MoonwoodSeed", 1, I(("311", 1)), 30),
+        new MagicRecipe("essence-beans", Station.Cauldron, "essence-beans", "EssenceBeanSeeds", 1, I(("M:EssenceBean", 1)), 10),
 
-        new MagicRecipe("elderwood-wand", Station.Workbench, "elderwood-wand", "ElderwoodWand", 1, I(("M:TwigWand", 1), ("M:ElderwoodWood", 10), ("336", 1)), E((Essence.Earth, 20), (Essence.Air, 15))),
-        new MagicRecipe("moonwood-wand", Station.Workbench, "moonwood-wand", "MoonwoodWand", 1, I(("M:ElderwoodWand", 1), ("M:MoonwoodWood", 10), ("337", 2)), E((Essence.Light, 50), (Essence.Shadow, 50))),
-        new MagicRecipe("ember", Station.Workbench, "focus-ember", "EmberFocus", 1, I(("82", 2), ("M:ArcaneAlloy", 1)), E((Essence.Fire, 25))),
-        new MagicRecipe("rime", Station.Workbench, "focus-rime", "RimeFocus", 1, I(("84", 2), ("M:ArcaneAlloy", 1)), E((Essence.Water, 25))),
-        new MagicRecipe("spark", Station.Workbench, "focus-spark", "SparkFocus", 1, I(("338", 2), ("M:ArcaneAlloy", 1)), E((Essence.Air, 25))),
-        new MagicRecipe("delve", Station.Workbench, "focus-delve", "DelveFocus", 1, I(("86", 2), ("M:ArcaneAlloy", 1)), E((Essence.Earth, 25))),
-        new MagicRecipe("lantern", Station.Workbench, "focus-lantern", "LanternFocus", 1, I(("768", 3), ("M:ArcaneAlloy", 1)), E((Essence.Light, 25))),
-        new MagicRecipe("bloom", Station.Workbench, "focus-bloom", "BloomFocus", 1, I(("M:CinderFlower", 3), ("M:ArcaneAlloy", 1)), E((Essence.Water, 20), (Essence.Earth, 20))),
-        new MagicRecipe("blink", Station.Workbench, "focus-blink", "BlinkFocus", 1, I(("769", 5), ("M:ArcaneAlloy", 2)), E((Essence.Shadow, 30), (Essence.Air, 20))),
-        new MagicRecipe("mason", Station.Workbench, "focus-mason", "MasonFocus", 1, I(("390", 50), ("M:ArcaneAlloy", 2)), E((Essence.Earth, 30))),
-        new MagicRecipe("stronger", Station.Workbench, "focus-upgrades", "StrongerCharm", 1, I(("M:ArcaneAlloy", 2), ("M:FireCrystal", 5)), E((Essence.Fire, 20))),
-        new MagicRecipe("thrifty", Station.Workbench, "focus-upgrades", "ThriftyCharm", 1, I(("M:ArcaneAlloy", 2), ("M:EarthCrystal", 5)), E((Essence.Earth, 20))),
-        new MagicRecipe("wider", Station.Workbench, "focus-upgrades", "WiderCharm", 1, I(("M:ArcaneAlloy", 2), ("M:AirCrystal", 5)), E((Essence.Air, 20))),
-        new MagicRecipe("lucky", Station.Workbench, "focus-upgrades", "LuckyCharm", 1, I(("M:ArcaneAlloy", 2), ("M:LightCrystal", 5)), E((Essence.Light, 20))),
-        new MagicRecipe("spectacles", Station.Workbench, "spectacles", "(H)SeersSpectacles", 1, I(("M:SeersLens", 0), ("338", 2), ("M:WovenCloth", 1)), E((Essence.Light, 15))),
-        new MagicRecipe("boots", Station.Workbench, "boots", "(B)WayfarerBoots", 1, I(("M:WovenCloth", 2), ("M:ArcaneAlloy", 1)), E((Essence.Air, 25))),
-        new MagicRecipe("locket", Station.Workbench, "locket", "(O)EssenceLocket", 1, I(("336", 2), ("M:ArcaneAlloy", 1)), E((Essence.Light, 15), (Essence.Shadow, 15))),
+        new MagicRecipe("elderwood-wand", Station.Workbench, "elderwood-wand", "ElderwoodWand", 1, I(("M:TwigWand", 1), ("M:ElderwoodWood", 10), ("336", 1)), 35),
+        new MagicRecipe("moonwood-wand", Station.Workbench, "moonwood-wand", "MoonwoodWand", 1, I(("M:ElderwoodWand", 1), ("M:MoonwoodWood", 10), ("337", 2)), 100),
+        new MagicRecipe("ember", Station.Workbench, "focus-ember", "EmberFocus", 1, I(("82", 2), ("M:ArcaneAlloy", 1)), 25),
+        new MagicRecipe("rime", Station.Workbench, "focus-rime", "RimeFocus", 1, I(("84", 2), ("M:ArcaneAlloy", 1)), 25),
+        new MagicRecipe("spark", Station.Workbench, "focus-spark", "SparkFocus", 1, I(("338", 2), ("M:ArcaneAlloy", 1)), 25),
+        new MagicRecipe("delve", Station.Workbench, "focus-delve", "DelveFocus", 1, I(("86", 2), ("M:ArcaneAlloy", 1)), 25),
+        new MagicRecipe("lantern", Station.Workbench, "focus-lantern", "LanternFocus", 1, I(("768", 3), ("M:ArcaneAlloy", 1)), 25),
+        new MagicRecipe("bloom", Station.Workbench, "focus-bloom", "BloomFocus", 1, I(("M:CinderFlower", 3), ("M:ArcaneAlloy", 1)), 40),
+        new MagicRecipe("blink", Station.Workbench, "focus-blink", "BlinkFocus", 1, I(("769", 5), ("M:ArcaneAlloy", 2)), 50),
+        new MagicRecipe("mason", Station.Workbench, "focus-mason", "MasonFocus", 1, I(("390", 50), ("M:ArcaneAlloy", 2)), 30),
+        new MagicRecipe("stronger", Station.Workbench, "focus-upgrades", "StrongerCharm", 1, I(("M:ArcaneAlloy", 2), ("M:EssenceCrystal", 5)), 20),
+        new MagicRecipe("thrifty", Station.Workbench, "focus-upgrades", "ThriftyCharm", 1, I(("M:ArcaneAlloy", 2), ("M:EssenceCrystal", 5)), 20),
+        new MagicRecipe("wider", Station.Workbench, "focus-upgrades", "WiderCharm", 1, I(("M:ArcaneAlloy", 2), ("M:EssenceCrystal", 5)), 20),
+        new MagicRecipe("lucky", Station.Workbench, "focus-upgrades", "LuckyCharm", 1, I(("M:ArcaneAlloy", 2), ("M:EssenceCrystal", 5)), 20),
+        new MagicRecipe("spectacles", Station.Workbench, "spectacles", "(H)SeersSpectacles", 1, I(("M:SeersLens", 0), ("338", 2), ("M:WovenCloth", 1)), 15),
+        new MagicRecipe("boots", Station.Workbench, "boots", "(B)WayfarerBoots", 1, I(("M:WovenCloth", 2), ("M:ArcaneAlloy", 1)), 25),
+        new MagicRecipe("locket", Station.Workbench, "locket", "(O)EssenceLocket", 1, I(("336", 2), ("M:ArcaneAlloy", 1)), 30),
     };
 
     public static readonly IReadOnlyList<RitualDef> Rituals = new[]
     {
-        new RitualDef("empower-axe", "empower-axe", "tool:Axe", new[] { "M:ElderwoodWood", "M:ArcaneAlloy", "M:EarthCrystal", "M:AirCrystal" }, E((Essence.Earth, 30), (Essence.Air, 20)), "empower:axe"),
-        new RitualDef("empower-pickaxe", "empower-pickaxe", "tool:Pickaxe", new[] { "337", "M:ArcaneAlloy", "M:EarthCrystal", "M:LightCrystal" }, E((Essence.Earth, 30), (Essence.Light, 20)), "empower:pickaxe"),
-        new RitualDef("empower-hoe", "empower-hoe", "tool:Hoe", new[] { "M:ElderwoodWood", "M:ArcaneAlloy", "M:EarthCrystal", "M:EarthCrystal" }, E((Essence.Earth, 40)), "empower:hoe"),
-        new RitualDef("empower-can", "empower-can", "tool:WateringCan", new[] { "M:MoonwoodWood", "M:ArcaneAlloy", "M:WaterCrystal", "M:WaterCrystal" }, E((Essence.Water, 40)), "empower:can"),
-        new RitualDef("empower-sword", "empower-sword", "tool:Weapon", new[] { "337", "M:ArcaneAlloy", "M:FireCrystal", "M:AirCrystal" }, E((Essence.Fire, 30), (Essence.Air, 20)), "empower:sword"),
-        new RitualDef("keen-edge", "enchants", "tool:Weapon", new[] { "72", "M:ShadowCrystal", "M:ShadowCrystal", "M:FireCrystal" }, E((Essence.Shadow, 30), (Essence.Fire, 30)), "enchant:keen"),
-        new RitualDef("ward-ring", "ward-ring", "336", new[] { "M:ArcaneAlloy", "86", "M:LightCrystal", "M:EarthCrystal" }, E((Essence.Earth, 25), (Essence.Light, 25)), "(O)WardRing"),
+        new RitualDef("empower-axe", "empower-axe", "tool:Axe", new[] { "M:ElderwoodWood", "M:ArcaneAlloy", "M:EssenceCrystal", "M:EssenceCrystal" }, 50, "empower:axe"),
+        new RitualDef("empower-pickaxe", "empower-pickaxe", "tool:Pickaxe", new[] { "337", "M:ArcaneAlloy", "M:EssenceCrystal", "M:EssenceCrystal" }, 50, "empower:pickaxe"),
+        new RitualDef("empower-hoe", "empower-hoe", "tool:Hoe", new[] { "M:ElderwoodWood", "M:ArcaneAlloy", "M:EssenceCrystal", "M:EssenceCrystal" }, 40, "empower:hoe"),
+        new RitualDef("empower-can", "empower-can", "tool:WateringCan", new[] { "M:MoonwoodWood", "M:ArcaneAlloy", "M:EssenceCrystal", "M:EssenceCrystal" }, 40, "empower:can"),
+        new RitualDef("empower-sword", "empower-sword", "tool:Weapon", new[] { "337", "M:ArcaneAlloy", "M:EssenceCrystal", "M:EssenceCrystal" }, 50, "empower:sword"),
+        new RitualDef("keen-edge", "enchants", "tool:Weapon", new[] { "72", "M:EssenceCrystal", "M:EssenceCrystal", "M:EssenceCrystal" }, 60, "enchant:keen"),
+        new RitualDef("ward-ring", "ward-ring", "336", new[] { "M:ArcaneAlloy", "86", "M:EssenceCrystal", "M:EssenceCrystal" }, 50, "(O)WardRing"),
     };
 }

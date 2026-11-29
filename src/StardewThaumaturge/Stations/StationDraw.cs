@@ -89,15 +89,13 @@ internal static class StationDraw
                 break;
             case "EssenceJar":
             {
-                var essence = H.JarEssence(o);
                 int amount = H.JarAmount(o);
-                if (essence is { } e && amount > 0)
+                if (amount > 0)
                 {
-                    // Back glass is the base sprite; then liquid, front glass, lid and tag.
-                    Layer("essence-jar-fill", Frame(JarRules.FillFrame(amount, (int)(ms / 500) % 2)), colour: Textures.Tint(e), order: 0.000001f);
+                    // Back glass is the base sprite; then liquid, front glass and lid.
+                    Layer("essence-jar-fill", Frame(JarRules.FillFrame(amount, (int)(ms / 500) % 2)), colour: Textures.EssenceColour, order: 0.000001f);
                     Layer("essence-jar", Frame(1), order: 0.000002f);
                     Layer("essence-jar", Frame(2), order: 0.000003f);
-                    Layer("essence-tags", new Rectangle((int)e * 9, 0, 9, 9), new Vector2(7 * 4, 13 * 4), order: 0.000004f);
                 }
                 break;
             }

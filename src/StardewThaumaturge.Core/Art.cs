@@ -17,9 +17,9 @@ public static class ArtCatalog
     public static readonly ArtSheet ScanMinigame = new("scan-minigame", 384, 32);        // ring 6, mote 4, hit, miss
     public static readonly ArtSheet ScanSparkle = new("scan-sparkle", 96, 16);
     public static readonly ArtSheet Wands = new("wands", 64, 16);
-    public static readonly ArtSheet EssenceCrystals = new("essence-crystals", 96, 16);
+    public static readonly ArtSheet EssenceCrystal = new("essence-crystal", 16, 16);
     public static readonly ArtSheet EssenceMeter = new("essence-meter", 16, 48);
-    public static readonly ArtSheet EssenceIcons = new("essence-icons", 96, 16);
+    public static readonly ArtSheet EssenceIcon = new("essence-icon", 16, 16);
     public static readonly ArtSheet DrainStream = new("drain-stream", 96, 16);
     public static readonly ArtSheet WellspringPop = new("wellspring-pop", 192, 32);
     public static readonly ArtSheet LostPage = new("lost-page", 16, 16);
@@ -27,12 +27,10 @@ public static class ArtCatalog
     public static readonly ArtSheet FocusWheel = new("focus-wheel", 64, 64);
     public static readonly ArtSheet Foci = new("foci", 144, 16);
     public static readonly ArtSheet FocusUpgrades = new("focus-upgrades", 64, 16);
-    public static readonly ArtSheet CrystalRocks = new("crystal-rocks", 192, 16);
     public static readonly ArtSheet Cauldron = new("cauldron", 64, 32);
     public static readonly ArtSheet Distiller = new("distiller", 64, 32);
     public static readonly ArtSheet EssenceJar = new("essence-jar", 48, 32);
     public static readonly ArtSheet EssenceJarFill = new("essence-jar-fill", 256, 32);
-    public static readonly ArtSheet EssenceTags = new("essence-tags", 54, 9);
     public static readonly ArtSheet Witchlight = new("witchlight", 64, 16);
     public static readonly ArtSheet BrightCoal = new("bright-coal", 16, 16);
     public static readonly ArtSheet ArcaneAlloy = new("arcane-alloy", 16, 16);
@@ -94,10 +92,10 @@ public static class ArtCatalog
     public static readonly IReadOnlyList<ArtSheet> All = new[]
     {
         SeersLens, AlmanacItem, Wellspring, WellspringTypes, WellspringHungry, AlmanacFrame,
-        AlmanacChapters, ScanCursor, ScanMinigame, ScanSparkle, Wands, EssenceCrystals,
-        EssenceMeter, EssenceIcons, DrainStream, WellspringPop, LostPage, FocusEffects,
-        FocusWheel, Foci, FocusUpgrades, CrystalRocks, Cauldron, Distiller,
-        EssenceJar, EssenceJarFill, EssenceTags, Witchlight, BrightCoal, ArcaneAlloy,
+        AlmanacChapters, ScanCursor, ScanMinigame, ScanSparkle, Wands, EssenceCrystal,
+        EssenceMeter, EssenceIcon, DrainStream, WellspringPop, LostPage, FocusEffects,
+        FocusWheel, Foci, FocusUpgrades, Cauldron, Distiller,
+        EssenceJar, EssenceJarFill, Witchlight, BrightCoal, ArcaneAlloy,
         WovenCloth, MagicPlants, BeanCrop, BeanCropPods, Saplings, Woods,
         HungryChest, GolemStraw, GolemElderwood, GolemStone, GolemIron, GolemWorkStraw,
         GolemWorkElderwood, GolemWorkStone, GolemWorkIron, GolemItems, JobHats, JobHatsLate,

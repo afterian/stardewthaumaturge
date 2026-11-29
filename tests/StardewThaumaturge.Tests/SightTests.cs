@@ -44,7 +44,7 @@ public class SightTests
         for (int i = 0; i < 500; i++)
         {
             var w = SpawnDirector.Create(SpawnDirector.Areas[i % 7], new SpawnSpot("x", 0, 0), 4, i % 2 == 0, i % 5 == 0, random);
-            Assert.Equal(SpawnDirector.Total(w.Size), w.MainAmount + w.SecondAmount);
+            Assert.Equal(SpawnDirector.Total(w.Size) * (w.Type == WellspringType.Radiant ? 3 : 2) / 2, w.Amount);
             Assert.NotEqual(w.Main, w.Second);
             Assert.InRange((int)w.Second, 0, 5);
             Assert.Equal(w.Type == WellspringType.Flickering, SpawnDirector.HasFaded(w, 5));

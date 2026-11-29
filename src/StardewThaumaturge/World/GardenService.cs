@@ -104,12 +104,11 @@ internal sealed class GardenService
                 int x = (int)tile.X, y = (int)tile.Y - 2;
                 if (Game1.random.NextDouble() >= chance || list.Any(w => w.Location == location.NameOrUniqueName && Math.Abs(w.X - x) <= 1 && Math.Abs(w.Y - y) <= 2))
                     continue;
-                var spring = SpawnDirector.Create(new WellspringArea("moonwood", Essence.Light, Array.Empty<string>()),
+                var spring = SpawnDirector.Create(new WellspringArea("moonwood", Hue.Light, Array.Empty<string>()),
                     new SpawnSpot(location.NameOrUniqueName, x, y), (int)Game1.stats.DaysPlayed, false, false, Game1.random);
                 spring.Type = WellspringType.Calm;
                 spring.Size = WellspringSize.Small;
-                spring.MainAmount = 15;
-                spring.SecondAmount = 5;
+                spring.Amount = 20;
                 list.Add(spring);
                 changed = true;
             }

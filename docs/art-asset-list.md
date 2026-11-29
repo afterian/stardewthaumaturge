@@ -65,7 +65,7 @@ Batches follow the build order. Batches 1 to 4 are the first release.
 | 4 | `wellspring-types.png` | 32x32 | radiant, gloom, flickering, murky | Overlay that marks each type |
 | 5 | `wellspring-hungry.png` | 32x32 | idle x 4, chomp x 4, full x 2 | A wellspring that eats things; cute and greedy, not scary |
 | 6 | `wellspring-pop.png` | 32x32 | 6 | Burst when drained dry. Tintable |
-| 7 | `essence-icons.png` | 16x16 | air, water, fire, earth, light, shadow | The six essence emblems |
+| 7 | `essence-icons.png` | 16x16 | air, water, fire, earth, light, shadow | The six essence emblems (0.9.0: now `essence-icon.png`, one frame) |
 | 8 | `lost-page.png` | 16x16 | 1 | A torn page of lore |
 | 9 | `almanac-frame.png` | 48x48 | 1 | Open-book menu border |
 | 10 | `almanac-chapters.png` | 16x16 | 8 | Chapter icons: eye, wand, cauldron, golem, workbench, altar, jar, star door |
@@ -78,8 +78,8 @@ Batches follow the build order. Batches 1 to 4 are the first release.
 | # | File | Size | Frames | What it is |
 | --- | --- | --- | --- | --- |
 | 14 | `wands.png` | 16x16 | twig, elderwood, moonwood, starmetal staff | Each tier clearly grander, held like a tool, pointing up-right |
-| 15 | `essence-crystals.png` | 16x16 | 6 | One cut crystal per essence |
-| 16 | `crystal-rocks.png` | 16x16 | 6 rocks, 6 clusters | Mine rocks and decorative clusters |
+| 15 | `essence-crystals.png` | 16x16 | 6 | One cut crystal per essence (0.9.0: now `essence-crystal.png`, one frame) |
+| 16 | `crystal-rocks.png` | 16x16 | 6 rocks, 6 clusters | Mine rocks and decorative clusters (0.9.0: archived) |
 | 17 | `essence-meter.png` | 8x48 | frame, fill | Wand charge vial. Fill tintable |
 | 18 | `drain-stream.png` | 16x16 | 6 | Wisps flowing into the wand. Tintable |
 
@@ -91,7 +91,7 @@ Batches follow the build order. Batches 1 to 4 are the first release.
 | 20 | `distiller.png` | 16x32 | idle, working x 3 | Melts items into liquid essence |
 | 21 | `essence-jar.png` | 16x32 | back glass, front glass, lid | **Showpiece.** See "Jar construction" |
 | 22 | `essence-jar-fill.png` | 16x32 | 8 levels x 2 shimmer | Liquid inside the jar. Tintable |
-| 23 | `essence-tags.png` | 9x9 | 6 | Paper tags with essence symbols |
+| 23 | `essence-tags.png` | 9x9 | 6 | Paper tags with essence symbols (0.9.0: archived) |
 | 24 | `witchlight.png` | 16x16 | 4 | Floating warm flame |
 | 25 | `bright-coal.png` | 16x16 | 1 | Super fuel |
 | 26 | `arcane-alloy.png` | 16x16 | 1 | Magic metal bar |

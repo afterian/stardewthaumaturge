@@ -84,13 +84,13 @@ internal sealed class GolemRenderer
         // Upgrade gems glow in sockets on the suit.
         for (int i = 0; i < Math.Min(2, golem.Upgrades.Count); i++)
         {
-            var essence = golem.Upgrades[i] switch
+            var hue = golem.Upgrades[i] switch
             {
-                GolemUpgrade.Swift => Essence.Air, GolemUpgrade.Farsighted => Essence.Water, GolemUpgrade.Fierce => Essence.Fire,
-                GolemUpgrade.Backpack => Essence.Earth, GolemUpgrade.Clever => Essence.Light, _ => Essence.Shadow,
+                GolemUpgrade.Swift => Hue.Air, GolemUpgrade.Farsighted => Hue.Water, GolemUpgrade.Fierce => Hue.Fire,
+                GolemUpgrade.Backpack => Hue.Earth, GolemUpgrade.Clever => Hue.Light, _ => Hue.Shadow,
             };
             var p = new Vector2(Socket[w.Facing].X + i * 4, Socket[w.Facing].Y) * 4;
-            b.Draw(Textures.Get("golem-socket"), at + p, null, Textures.Tint(essence), 0f, Vector2.Zero, 4f, SpriteEffects.None, depth + 0.000001f);
+            b.Draw(Textures.Get("golem-socket"), at + p, null, Textures.Tint(hue), 0f, Vector2.Zero, 4f, SpriteEffects.None, depth + 0.000001f);
         }
 
         var head = HatAnchor[w.Facing];

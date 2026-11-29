@@ -229,7 +229,7 @@ internal sealed partial class SelfTest
     }
 
     private static void FillWand(int amount = 300)
-        => PlayerData.SaveEssence(Who, new EssenceBag(string.Join(',', Enumerable.Repeat(amount, 6))));
+        => PlayerData.SaveEssence(Who, new EssenceBag(amount.ToString()));
 
     /// <summary>Empties a square of the farm and stands the player below it.</summary>
     private IEnumerable<int> GoToYard()
@@ -326,7 +326,7 @@ internal sealed partial class SelfTest
             .Where(i => ItemRegistry.GetData(Ids.Q(i)) == null).ToList();
         Check("every ingredient is a real item", inputs.Count == 0, string.Join(", ", inputs));
         Check("bean crops, trees and the shop are in the data",
-            Game1.content.Load<Dictionary<string, StardewValley.GameData.Crops.CropData>>("Data/Crops").ContainsKey(Ids.Item("FireBeanSeeds"))
+            Game1.content.Load<Dictionary<string, StardewValley.GameData.Crops.CropData>>("Data/Crops").ContainsKey(Ids.Item(Catalog.BeanSeeds))
             && Game1.content.Load<Dictionary<string, StardewValley.GameData.WildTrees.WildTreeData>>("Data/WildTrees").ContainsKey(Ids.Item("Moonwood"))
             && Game1.content.Load<Dictionary<string, StardewValley.GameData.Shops.ShopData>>("Data/Shops").ContainsKey(ContentEditor.HoarderShop));
         yield return 1;
@@ -461,7 +461,7 @@ internal sealed partial class SelfTest
         ClearPockets();
         Who.modData.Remove(Ids.Essence);
         Hold(Ids.QItem("TwigWand"));
-        var spring = new Wellspring { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y + 6, Type = WellspringType.Calm, Size = WellspringSize.Medium, Main = Essence.Water, Second = Essence.Air, MainAmount = 38, SecondAmount = 12 };
+        var spring = new Wellspring { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y + 6, Type = WellspringType.Calm, Size = WellspringSize.Medium, Main = Hue.Water, Second = Hue.Air, Amount = 50 };
         s.Wellsprings.Write(new List<Wellspring> { spring });
         yield return 5;
         Check("the wand reaches the wellspring", s.Wand.Target(Who, WandTier.Twig) != null, $"player {Who.Tile}");
@@ -474,13 +474,13 @@ internal sealed partial class SelfTest
         s.Wand.ForceUse = true;
         yield return 90;
         var bag = PlayerData.Essence(Who);
-        Check("holding use draws essence", bag[Essence.Water] > 5, bag.Serialize());
+        Check("holding use draws essence", bag.Total > 5, bag.Serialize());
         pendingShot = "draining";
         yield return 400;
         s.Wand.ForceUse = false;
         bag = PlayerData.Essence(Who);
-        Check("the Twig Wand holds 25 of each", bag[Essence.Water] == 25 && bag[Essence.Air] <= 25, bag.Serialize());
-        Check("a full wand still empties it", !s.Wellsprings.All.Any(), s.Wellsprings.All.FirstOrDefault()?.MainAmount.ToString() ?? "");
+        Check("the Twig Wand holds 50", bag.Total == 50, bag.Serialize());
+        Check("a full wand still empties it", !s.Wellsprings.All.Any(), s.Wellsprings.All.FirstOrDefault()?.Amount.ToString() ?? "");
     }
 
     private IEnumerable<int> DrainRespawn()
@@ -490,31 +490,31 @@ internal sealed partial class SelfTest
         s.Wellsprings.TopUp();
         var all = s.Wellsprings.All.ToList();
         Check("new ones appear the next morning", all.Count == s.Config().WellspringsInWorld, all.Count.ToString());
-        Check("new ones are full", all.All(w => w.MainAmount + w.SecondAmount == SpawnDirector.Total(w.Size)));
+        Check("new ones are full", all.All(w => w.Amount >= SpawnDirector.Total(w.Size)));
         yield return 1;
     }
 
     private IEnumerable<int> HungryEats()
     {
         foreach (var t in GoToYard()) yield return t;
-        var spring = new Wellspring { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y, Type = WellspringType.Hungry, Size = WellspringSize.Small, Main = Essence.Earth, Second = Essence.Air, MainAmount = 15, SecondAmount = 5 };
+        var spring = new Wellspring { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y, Type = WellspringType.Hungry, Size = WellspringSize.Small, Main = Hue.Earth, Second = Hue.Air, Amount = 20 };
         s.Wellsprings.Write(new List<Wellspring> { spring });
         Game1.currentLocation.objects[At(1, 0)] = ItemRegistry.Create<SObject>("(O)450");
         Game1.currentLocation.terrainFeatures[At(-1, 0)] = new HoeDirt(1, new Crop("472", Yard.X - 1, Yard.Y, Game1.currentLocation));
         s.Wellsprings.FeedHungry();
         var fed = s.Wellsprings.All.First();
-        Check("it eats a loose stone and grows", !Game1.currentLocation.objects.ContainsKey(At(1, 0)) && fed.MainAmount > 15, fed.MainAmount.ToString());
+        Check("it eats a loose stone and grows", !Game1.currentLocation.objects.ContainsKey(At(1, 0)) && fed.Amount > 20, fed.Amount.ToString());
         Check("it never eats crops", ((HoeDirt)Game1.currentLocation.terrainFeatures[At(-1, 0)]).crop != null);
     }
 
     private IEnumerable<int> CrystalsAndPages()
     {
         ClearPockets();
-        Hold(Ids.QItem("FireCrystal"), 2);
+        Hold(Ids.QItem(Catalog.Crystal), 2);
         Who.Items[1] = ItemRegistry.Create(Ids.QItem("TwigWand"));
         Who.modData.Remove(Ids.Essence);
         s.Wand.UseCrystal(Who, (SObject)Who.CurrentItem);
-        Check("a crystal pours into the wand", PlayerData.Essence(Who)[Essence.Fire] == 10);
+        Check("a crystal pours into the wand", PlayerData.Essence(Who).Total == 10);
         Check("one crystal is used up", Who.Items[0]?.Stack == 1);
         int before = PlayerData.Log(Who).Insight;
         Who.addItemToInventory(ItemRegistry.Create(Ids.QItem("LostPage")));
@@ -570,22 +570,24 @@ internal sealed partial class SelfTest
         pendingShot = "distilling";
         yield return 5;
         s.Stations.Overnight();
-        Check("overnight the essence pours into the jar", H.JarEssence(jar) == Essence.Fire && H.JarAmount(jar) == 8, $"{H.JarEssence(jar)} {H.JarAmount(jar)}");
-        Hold(Ids.QItem("ShadowCrystal"));
+        Check("overnight the essence pours into the jar", H.JarAmount(jar) == 8, H.JarAmount(jar).ToString());
+        H.SetJar(jar, JarRules.Capacity);
+        Hold(Ids.QItem(Catalog.Crystal));
         s.Stations.UseDistiller(Who, Game1.currentLocation, At(0, 5), distiller);
         s.Stations.Overnight();
-        Check("a second essence waits for its own jar", H.JarEssence(jar) == Essence.Fire && H.Text(distiller, "Pending") != null);
+        Check("with the jar full it waits", H.Text(distiller, "Pending") != null);
         var second = Place("EssenceJar", At(-1, 5));
         s.Stations.UseDistiller(Who, Game1.currentLocation, At(0, 5), distiller);
-        Check("and pours when there is one", H.JarEssence(second) == Essence.Shadow && H.JarAmount(second) == 10);
+        Check("and pours when there is room", H.JarAmount(second) == 10, H.JarAmount(second).ToString());
+        H.SetJar(jar, 8);
         Hold(Ids.QItem("TwigWand"));
         Who.modData.Remove(Ids.Essence);
         Place("ChargingPedestal", At(0, 4));
         s.Stations.Charge(Who, Game1.currentLocation, At(0, 4));
         var bag = PlayerData.Essence(Who);
-        Check("the charging pedestal fills the wand from jars", bag[Essence.Fire] == 8 && bag[Essence.Shadow] == 10, bag.Serialize());
-        H.SetJar(jar, Essence.Fire, 70);
-        H.SetJar(second, Essence.Water, 40);
+        Check("the charging pedestal fills the wand from jars", bag.Total == 18, bag.Serialize());
+        H.SetJar(jar, 70);
+        H.SetJar(second, 40);
         yield return 10;
         pendingShot = "jars";
         yield return 5;
@@ -606,7 +608,7 @@ internal sealed partial class SelfTest
         {
             var dirt = new HoeDirt(1);
             farm.terrainFeatures[dirtAt + new Vector2(i, 0)] = dirt;
-            dirt.crop = new Crop(Ids.Item(Catalog.BeanSeedNames[i]), (int)dirtAt.X + i, (int)dirtAt.Y, farm);
+            dirt.crop = new Crop(Ids.Item(Catalog.BeanSeeds), (int)dirtAt.X + i, (int)dirtAt.Y, farm);
             dirt.crop.growCompletely();
         }
         yield return 20;
@@ -620,7 +622,7 @@ internal sealed partial class SelfTest
         }
         Check("the new trees exist as wild trees", ((Tree)farm.terrainFeatures[At(0, 2)]).GetData() != null);
         var first = (HoeDirt)farm.terrainFeatures[dirtAt];
-        Check("bean crops ripen into crystals", first.readyForHarvest() && (first.crop?.indexOfHarvest.Value ?? "").EndsWith("AirCrystal"), first.crop?.indexOfHarvest.Value ?? "no crop");
+        Check("bean crops ripen into crystals", first.readyForHarvest() && (first.crop?.indexOfHarvest.Value ?? "").EndsWith(Catalog.Crystal), first.crop?.indexOfHarvest.Value ?? "no crop");
         pendingShot = "trees-and-beans";
         yield return 5;
         s.Wellsprings.Write(new List<Wellspring>());
@@ -835,8 +837,8 @@ internal sealed partial class SelfTest
         Who.CurrentToolIndex = 1;
         yield return 90;
         Check("boots and ring give their buffs", Who.hasBuff(Ids.Prefix + "_Wayfarer") && Who.hasBuff(Ids.Prefix + "_Ward"));
-        Check("the locket adds capacity", WandService.Capacity(Who) == 50, WandService.Capacity(Who).ToString());
-        s.Wellsprings.Write(new List<Wellspring> { new() { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y + 4, Main = Essence.Light, Second = Essence.Air, MainAmount = 15, SecondAmount = 5 } });
+        Check("the locket adds capacity", WandService.Capacity(Who) == 100, WandService.Capacity(Who).ToString());
+        s.Wellsprings.Write(new List<Wellspring> { new() { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y + 4, Main = Hue.Light, Second = Hue.Air, Amount = 20 } });
         yield return 30;
         Check("spectacles show wellsprings bare-handed", s.Renderer.DrawnLastFrame > 0);
         Hold(Ids.QItem("SwiftPaving"), 3);
@@ -867,7 +869,7 @@ internal sealed partial class SelfTest
             var altar = Place("ImbuingAltar", altarAt);
             var pedestals = RitualService.Corners.Select(c => Place("ImbuingPedestal", altarAt + c)).ToList();
             for (int i = 0; i < 6; i++)
-                H.SetJar(Place("EssenceJar", At(-3 + i, -1)), (Essence)i, 100);
+                H.SetJar(Place("EssenceJar", At(-3 + i, -1)), 100);
             Place("ArcaneLamp", At(-3, 2));
             Place("Witchlight", At(3, 2));
             Item center = ritual.Center switch
@@ -922,7 +924,7 @@ internal sealed partial class SelfTest
     {
         foreach (var t in GoToYard()) yield return t;
         ClearPockets();
-        s.Wellsprings.Write(new List<Wellspring> { new() { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y + 6, Type = WellspringType.Radiant, Main = Essence.Light, Second = Essence.Air, MainAmount = 38, SecondAmount = 12, Size = WellspringSize.Medium } });
+        s.Wellsprings.Write(new List<Wellspring> { new() { Area = "town", Location = "Farm", X = Yard.X, Y = Yard.Y + 6, Type = WellspringType.Radiant, Main = Hue.Light, Second = Hue.Air, Amount = 50, Size = WellspringSize.Medium } });
         Hold(Ids.QBig("WellspringJar"));
         Check("using an empty jar on a wellspring catches it", s.Use(At(0, 6)) && !s.Wellsprings.All.Any());
         var jar = Who.Items.OfType<SObject>().FirstOrDefault(o => H.Kind(o) == "WellspringJar" && Captured.Read(o) != null);
@@ -936,12 +938,12 @@ internal sealed partial class SelfTest
         pendingShot = "wellspring-jar";
         yield return 5;
         s.Stations.Interact(Who, Game1.currentLocation, At(1, 5));
-        Check("drawing from it fills the wand and empties the jar", PlayerData.Essence(Who)[Essence.Light] == 38 && Captured.Read(jar) == null, PlayerData.Essence(Who).Serialize());
+        Check("drawing from it fills the wand and empties the jar", PlayerData.Essence(Who).Total == 50 && Captured.Read(jar) == null, PlayerData.Essence(Who).Serialize());
 
-        Captured.Write(jar, new Wellspring { Type = WellspringType.Hungry, Size = WellspringSize.Small, Main = Essence.Earth, Second = Essence.Air });
+        Captured.Write(jar, new Wellspring { Type = WellspringType.Hungry, Size = WellspringSize.Small, Main = Hue.Earth, Second = Hue.Air });
         Hold("(O)390", 5);
         s.Stations.Interact(Who, Game1.currentLocation, At(1, 5));
-        Check("a hungry one can be fed at home", Captured.Read(jar)?.MainAmount == HungryRules.PerBite && Who.Items[0]?.Stack == 4);
+        Check("a hungry one can be fed at home", Captured.Read(jar)?.Amount == HungryRules.PerBite && Who.Items[0]?.Stack == 4);
     }
 
     private IEnumerable<int> EmpoweredTools()
@@ -1020,7 +1022,7 @@ internal sealed partial class SelfTest
             yield return 320;
             pendingShot = "hoarder";
             yield return 5;
-            Check("talking to it opens the shop", s.Companions.Trade(Who, spot) && Game1.activeClickableMenu is ShopMenu { forSale.Count: > 8 });
+            Check("talking to it opens the shop", s.Companions.Trade(Who, spot) && Game1.activeClickableMenu is ShopMenu { forSale.Count: >= 7 });
             yield return 20;
             pendingShot = "hoarder-shop";
             yield return 5;
@@ -1043,8 +1045,8 @@ internal sealed partial class SelfTest
         var stir = Place("SelfStirringCauldron", At(0, 2));
         H.Set(stir, "Recipe", "woven-cloth");
         var chest = PlaceChest(At(1, 2), ItemRegistry.Create("(O)771", 10));
-        H.SetJar(Place("EssenceJar", At(-2, 2)), Essence.Air, 20);
-        H.SetJar(Place("EssenceJar", At(-3, 2)), Essence.Light, 20);
+        H.SetJar(Place("EssenceJar", At(-2, 2)), 8);
+        H.SetJar(Place("EssenceJar", At(-3, 2)), 8);
         s.Stations.Stir(Game1.currentLocation, At(0, 2), stir);
         Check("the self-stirring cauldron brews from the chest and jars", CountIn(chest, Ids.QItem("WovenCloth")) == 1 && CountIn(chest, "(O)771") == 0);
 

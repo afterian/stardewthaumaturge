@@ -80,8 +80,8 @@ internal sealed class ContentEditor
 
     private static readonly (string Item, int Price)[] HoarderStock =
     {
-        ("M:AirCrystal", 400), ("M:WaterCrystal", 400), ("M:FireCrystal", 400), ("M:EarthCrystal", 400),
-        ("M:LightCrystal", 600), ("M:ShadowCrystal", 600), ("M:LostPage", 1500), ("M:ArcaneAlloy", 2500),
+        ("M:EssenceCrystal", 500),
+        ("M:LostPage", 1500), ("M:ArcaneAlloy", 2500),
         ("M:MoonwoodSeed", 5000), ("M:TopHat", 1000), ("72", 2000), ("74", 50000),
     };
 
@@ -131,10 +131,10 @@ internal sealed class ContentEditor
                 o.CanBeTrashed = false;
                 o.CanBeGivenAsGift = false;
             }
-            if (thing.Name.EndsWith("Seed") || thing.Name.EndsWith("BeanSeeds"))
+            if (thing.Name.EndsWith("Seed") || thing.Name == Catalog.BeanSeeds)
             {
                 o.Category = StardewValley.Object.SeedsCategory;
-                o.Type = thing.Name.EndsWith("BeanSeeds") ? "Seeds" : "Basic";
+                o.Type = thing.Name == Catalog.BeanSeeds ? "Seeds" : "Basic";
             }
             data[Ids.Item(thing.Name)] = o;
         }
@@ -193,18 +193,17 @@ internal sealed class ContentEditor
 
     private void AddCrops(IDictionary<string, CropData> data)
     {
-        for (int i = 0; i < 6; i++)
+        data[Ids.Item(Catalog.BeanSeeds)] = new CropData
         {
-            data[Ids.Item(Catalog.BeanSeedNames[i])] = new CropData
-            {
-                Seasons = new List<Season> { Season.Spring, Season.Summer, Season.Fall },
-                DaysInPhase = new List<int> { 1, 2, 2, 3 },
-                RegrowDays = 4,
-                HarvestItemId = Ids.QItem(Catalog.CrystalNames[i]),
-                Texture = Ids.Texture("bean-crops"),
-                SpriteIndex = i,
-            };
-        }
+            Seasons = new List<Season> { Season.Spring, Season.Summer, Season.Fall },
+            DaysInPhase = new List<int> { 1, 2, 2, 3 },
+            RegrowDays = 4,
+            HarvestItemId = Ids.QItem(Catalog.Crystal),
+            HarvestMinStack = 2,
+            HarvestMaxStack = 2,
+            Texture = Ids.Texture("bean-crops"),
+            SpriteIndex = 0,
+        };
     }
 
     private void AddTrees(IDictionary<string, WildTreeData> data)

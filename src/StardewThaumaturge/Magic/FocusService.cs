@@ -79,13 +79,13 @@ internal sealed class FocusService
         if (InRange(who, aim).FirstOrDefault() is not { } target)
             return false;
         var bag = PlayerData.Essence(who);
-        if (bag.Total < Foci.ZapCost)
+        if (!bag.Has(Foci.ZapCost))
             return false;
         double now = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
         if (now < cooldownUntil)
             return true;
         cooldownUntil = now + 450;
-        bag.TrySpendAny(Foci.ZapCost);
+        bag.TrySpend(Foci.ZapCost);
         PlayerData.SaveEssence(who, bag);
         PlayerData.Did(who, "zapped");
         bolts.Add(new Zapped { Location = who.currentLocation, Target = target, At = who.Position + new Vector2(32, -32) });
@@ -221,7 +221,7 @@ internal sealed class FocusService
 
         var location = who.currentLocation;
         bool wider = HasUpgrade(who, focus, "Wider");
-        var cost = Foci.Cost(focus, HasUpgrade(who, focus, "Thrifty")).ToDictionary(c => c.Item1, c => c.Item2);
+        int cost = Foci.Cost(focus, HasUpgrade(who, focus, "Thrifty"));
         var bag = PlayerData.Essence(who);
         if (!bag.Has(cost))
         {

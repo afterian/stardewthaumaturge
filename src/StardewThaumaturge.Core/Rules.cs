@@ -4,41 +4,26 @@ namespace StardewThaumaturge.Core;
 public static class Distilling
 {
     /// <summary>Per single item. Item ids are unqualified object ids or "M:Name"; category is the game's.</summary>
-    public static IReadOnlyList<(Essence Essence, int Amount)> Melt(string id, int category)
+    public static int Melt(string id, int category)
     {
-        (Essence, int)[] One(Essence e, int n) => new[] { (e, n) };
-        for (int i = 0; i < 6; i++)
-            if (id == "M:" + Catalog.CrystalNames[i])
-                return One((Essence)i, 10);
         switch (id)
         {
-            case "771": return One(Essence.Air, 1);       // Fiber
-            case "767": return One(Essence.Air, 5);       // Bat Wing
-            case "62": case "84": return One(Essence.Water, 5);
-            case "382": return One(Essence.Fire, 3);      // Coal
-            case "82": return One(Essence.Fire, 8);       // Fire Quartz
-            case "M:BrightCoal": return One(Essence.Fire, 8);
-            case "390": return One(Essence.Earth, 1);     // Stone (5 per batch)
-            case "86": return One(Essence.Earth, 8);      // Earth Crystal
-            case "80": return One(Essence.Light, 3);      // Quartz
-            case "768": return One(Essence.Light, 8);     // Solar Essence
-            case "766": return One(Essence.Shadow, 1);    // Slime
-            case "769": return One(Essence.Shadow, 8);    // Void Essence
-            case "M:CinderFlower": return One(Essence.Fire, 6);
-            case "M:ShimmerLeaf": return One(Essence.Light, 6);
-            case "M:EssenceBean": return new[] { (Essence.Light, 2), (Essence.Shadow, 2) };
+            case "M:EssenceCrystal": return 10;
+            case "771": return 1;                          // Fiber
+            case "390": return 1;                          // Stone (5 per batch)
+            case "766": return 1;                          // Slime
+            case "382": case "80": return 3;               // Coal, Quartz
+            case "62": case "84": case "767": return 5;    // Aquamarine, Frozen Tear, Bat Wing
+            case "M:CinderFlower": case "M:ShimmerLeaf": return 6;
+            case "M:EssenceBean": return 4;
+            case "82": case "86": case "768": case "769": case "M:BrightCoal": return 8;
         }
         return category switch
         {
-            -4 => One(Essence.Water, 4),                                       // fish
-            -75 => new[] { (Essence.Earth, 2), (Essence.Water, 1) },           // vegetables
-            -79 => new[] { (Essence.Earth, 2), (Essence.Light, 1) },           // fruit
-            -81 => new[] { (Essence.Earth, 2), (Essence.Air, 1) },             // forage
-            -80 => new[] { (Essence.Light, 2), (Essence.Earth, 1) },           // flowers
-            -2 => One(Essence.Light, 4),                                       // gems
-            -15 => One(Essence.Earth, 2),                                      // metals
-            -28 => One(Essence.Shadow, 3),                                     // monster loot
-            _ => Array.Empty<(Essence, int)>(),
+            -4 or -2 => 4,                       // fish, gems
+            -75 or -79 or -81 or -80 or -28 => 3,   // vegetables, fruit, forage, flowers, monster loot
+            -15 => 2,                            // metals
+            _ => 0,
         };
     }
 
@@ -46,14 +31,12 @@ public static class Distilling
     public static int BatchSize(string id) => id is "390" or "771" or "766" ? 5 : 1;
 }
 
-/// <summary>An Essence Jar holds one essence.</summary>
+/// <summary>An Essence Jar stores essence for the stations near it.</summary>
 public static class JarRules
 {
     public const int Capacity = 100;
     public const int Range = 6;
 
-    public static int Room(Essence? held, int amount, Essence incoming)
-        => held == null || amount == 0 || held == incoming ? Capacity - amount : 0;
 
     /// <summary>The fill frame (level 0-7, two shimmer frames each).</summary>
     public static int FillFrame(int amount, int shimmer) => (amount <= 0 ? 0 : 1 + Math.Min(6, (amount - 1) * 7 / Capacity)) * 2 + shimmer;
@@ -193,21 +176,18 @@ public static class GolemRules
 /// <summary>Focus costs and power, with upgrades applied.</summary>
 public static class Foci
 {
-    public static (Essence, int)[] Cost(string focus, bool thrifty)
+    public static int Cost(string focus, bool thrifty)
     {
-        (Essence, int)[] cost = focus switch
+        int cost = focus switch
         {
-            "Ember" => new[] { (Essence.Fire, 3) },
-            "Rime" => new[] { (Essence.Water, 3) },
-            "Spark" => new[] { (Essence.Air, 4) },
-            "Delve" => new[] { (Essence.Earth, 2) },
-            "Bloom" => new[] { (Essence.Water, 2), (Essence.Earth, 2) },
-            "Lantern" => new[] { (Essence.Light, 3) },
-            "Blink" => new[] { (Essence.Shadow, 4), (Essence.Air, 2) },
-            "Mason" => new[] { (Essence.Earth, 1) },
-            _ => Array.Empty<(Essence, int)>(),
+            "Ember" or "Rime" or "Lantern" => 3,
+            "Spark" or "Bloom" => 4,
+            "Delve" => 2,
+            "Blink" => 6,
+            "Mason" => 1,
+            _ => 0,
         };
-        return thrifty ? cost.Select(c => (c.Item1, Math.Max(1, c.Item2 - 1))).ToArray() : cost;
+        return thrifty ? Math.Max(1, cost - 1) : cost;
     }
 
     public static int Reach(string focus, bool wider) => (focus switch { "Blink" => 4, "Delve" => 4, "Ember" or "Spark" or "Rime" => 5, _ => 3 }) + (wider ? 2 : 0);

@@ -32,70 +32,60 @@ internal static class StationHelpers
 
     // ---- Essence jars
 
-    public static Essence? JarEssence(SObject jar) => Enum.TryParse(Text(jar, "Essence"), out Essence e) ? e : null;
     public static int JarAmount(SObject jar) => Int(jar, "Amount");
 
-    public static void SetJar(SObject jar, Essence? essence, int amount)
-    {
-        amount = Math.Clamp(amount, 0, JarRules.Capacity);
-        Set(jar, "Amount", amount);
-        if (amount == 0 || essence == null)
-            Clear(jar, "Essence");
-        else
-            Set(jar, "Essence", essence.Value);
-    }
+    public static void SetJar(SObject jar, int amount)
+        => Set(jar, "Amount", Math.Clamp(amount, 0, JarRules.Capacity));
 
-    /// <summary>Pours essence into jars near a tile (matching jars first, then empty ones); returns what didn't fit.</summary>
-    public static int Pour(GameLocation location, Vector2 centre, Essence essence, int amount)
+    /// <summary>Pours essence into jars near a tile (part-filled first); returns what didn't fit.</summary>
+    public static int Pour(GameLocation location, Vector2 centre, int amount)
     {
         var jars = Nearby(location, centre, JarRules.Range, "EssenceJar").Select(p => p.Object)
-            .OrderBy(j => JarEssence(j) == essence ? 0 : 1).ToList();
+            .OrderByDescending(JarAmount).ToList();
         foreach (var jar in jars)
         {
-            if (amount <= 0)
-                break;
-            int room = JarRules.Room(JarEssence(jar), JarAmount(jar), essence);
-            int pour = Math.Min(room, amount);
+            int pour = Math.Min(JarRules.Capacity - JarAmount(jar), amount);
             if (pour <= 0)
                 continue;
-            SetJar(jar, essence, JarAmount(jar) + pour);
+            SetJar(jar, JarAmount(jar) + pour);
             amount -= pour;
         }
         return amount;
     }
 
     /// <summary>Essence available in jars and wellspring jars near a tile.</summary>
-    public static int Available(GameLocation location, Vector2 centre, Essence essence)
+    public static int Available(GameLocation location, Vector2 centre)
     {
         int total = 0;
         foreach (var (_, o) in Nearby(location, centre, JarRules.Range))
         {
-            if (Kind(o) == "EssenceJar" && JarEssence(o) == essence)
+            if (Kind(o) == "EssenceJar")
                 total += JarAmount(o);
             else if (Kind(o) == "WellspringJar" && Captured.Read(o) is { } spring)
-                total += (spring.Main == essence ? spring.MainAmount : 0) + (spring.Second == essence ? spring.SecondAmount : 0);
+                total += spring.Amount;
         }
         return total;
     }
 
     /// <summary>Takes essence from nearby jars; returns how much was taken.</summary>
-    public static int Draw(GameLocation location, Vector2 centre, Essence essence, int amount)
+    public static int Draw(GameLocation location, Vector2 centre, int amount)
     {
         int left = amount;
         foreach (var (_, o) in Nearby(location, centre, JarRules.Range).ToList())
         {
             if (left <= 0)
                 break;
-            if (Kind(o) == "EssenceJar" && JarEssence(o) == essence)
+            if (Kind(o) == "EssenceJar")
             {
                 int take = Math.Min(left, JarAmount(o));
-                SetJar(o, essence, JarAmount(o) - take);
+                SetJar(o, JarAmount(o) - take);
                 left -= take;
             }
             else if (Kind(o) == "WellspringJar" && Captured.Read(o) is { } spring)
             {
-                if (spring.Main == essence) { int t = Math.Min(left, spring.MainAmount); spring.MainAmount -= t; left -= t; }
-                if (spring.Second == essence) { int t = Math.Min(left, spring.SecondAmount); spring.SecondAmount -= t; left -= t; }
+                int take = Math.Min(left, spring.Amount);
+                spring.Amount -= take;
+                left -= take;
                 Captured.Write(o, spring);
             }
         }
@@ -111,18 +101,18 @@ internal static class Captured
         if (StationHelpers.Text(jar, "Spring") is not { } text)
             return null;
         var p = text.Split(',');
-        if (p.Length < 6 || !Enum.TryParse(p[0], out WellspringType type) || !Enum.TryParse(p[1], out WellspringSize size)
-            || !Enum.TryParse(p[2], out Essence main) || !Enum.TryParse(p[3], out Essence second))
+        if (p.Length < 5 || !Enum.TryParse(p[0], out WellspringType type) || !Enum.TryParse(p[1], out WellspringSize size)
+            || !Enum.TryParse(p[2], out Hue main) || !Enum.TryParse(p[3], out Hue second))
             return null;
-        return new Wellspring { Type = type, Size = size, Main = main, Second = second, MainAmount = int.Parse(p[4]), SecondAmount = int.Parse(p[5]) };
+        return new Wellspring { Type = type, Size = size, Main = main, Second = second, Amount = int.Parse(p[4]) };
     }
 
     /// <summary>Stores the wellspring; a dry one leaves the jar empty (unless it is Hungry and can be fed).</summary>
     public static void Write(SObject jar, Wellspring w)
     {
-        if (w.MainAmount + w.SecondAmount <= 0 && w.Type != WellspringType.Hungry)
+        if (w.Amount <= 0 && w.Type != WellspringType.Hungry)
             StationHelpers.Clear(jar, "Spring");
         else
-            StationHelpers.Set(jar, "Spring", $"{w.Type},{w.Size},{w.Main},{w.Second},{w.MainAmount},{w.SecondAmount}");
+            StationHelpers.Set(jar, "Spring", $"{w.Type},{w.Size},{w.Main},{w.Second},{w.Amount}");
     }
 }

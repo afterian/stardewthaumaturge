@@ -198,7 +198,7 @@ internal sealed class ScanMenu : IClickableMenu
             {
                 double a = gameTime * 2 + i * Math.PI / 2;
                 var offset = new Vector2((float)Math.Cos(a) * 44, (float)Math.Sin(a * 1.3) * 30);
-                var colour = Textures.Tint((Essence)((Math.Abs(locked.Key.GetHashCode()) + i % 2) % 6));
+                var colour = Textures.Tint((Hue)((Math.Abs(locked.Key.GetHashCode()) + i % 2) % 6));
                 b.Draw(sheet, point + offset, new Rectangle((6 + i) * 32, 0, 32, 32), colour, 0f, new Vector2(16, 16), 2f, SpriteEffects.None, 1f);
             }
             // The ring closes on the drifting point; press when it is nearly shut.

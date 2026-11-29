@@ -50,8 +50,8 @@ internal sealed class StationService
                 UseDistiller(who, location, tile, o);
                 return true;
             case "EssenceJar":
-                Say(H.JarEssence(o) is { } e
-                    ? helper.Translation.Get("jar.holds", new { amount = H.JarAmount(o), essence = T("essence." + e) })
+                Say(H.JarAmount(o) > 0
+                    ? helper.Translation.Get("jar.holds", new { amount = H.JarAmount(o) })
                     : T("jar.empty"));
                 return true;
             case "ChargingPedestal":
@@ -106,12 +106,12 @@ internal sealed class StationService
         string id = Ids.NameOf(item) is { } name ? "M:" + name : item.ItemId;
         var yield = Distilling.Melt(id, item.Category);
         int batch = Distilling.BatchSize(id);
-        if (yield.Count == 0 || item.Stack < batch)
+        if (yield == 0 || item.Stack < batch)
         {
-            Say(yield.Count == 0 ? T("distiller.nothing") : helper.Translation.Get("distiller.batch", new { count = batch }));
+            Say(yield == 0 ? T("distiller.nothing") : helper.Translation.Get("distiller.batch", new { count = batch }));
             return;
         }
-        H.Set(distiller, "Input", string.Join(';', yield.Select(y => $"{y.Essence}:{y.Amount * batch}")));
+        H.Set(distiller, "Input", yield * batch);
         if (id == "M:BrightCoal")
             Finish(location, tile, distiller);
         for (int i = 0; i < batch; i++)
@@ -134,19 +134,11 @@ internal sealed class StationService
     {
         if (H.Text(distiller, "Pending") is not { } pending)
             return;
-        var left = new List<string>();
-        foreach (var part in pending.Split(';'))
-        {
-            var bits = part.Split(':');
-            var essence = Enum.Parse<Essence>(bits[0]);
-            int rest = H.Pour(location, tile, essence, int.Parse(bits[1]));
-            if (rest > 0)
-                left.Add($"{essence}:{rest}");
-        }
-        if (left.Count == 0)
+        int rest = H.Pour(location, tile, int.TryParse(pending, out int n) ? n : 0);
+        if (rest <= 0)
             H.Clear(distiller, "Pending");
         else
-            H.Set(distiller, "Pending", string.Join(';', left));
+            H.Set(distiller, "Pending", rest);
     }
 
     // ---- Charging pedestal
@@ -161,15 +153,10 @@ internal sealed class StationService
         }
         var bag = PlayerData.Essence(who);
         int moved = 0;
-        for (int i = 0; i < 6; i++)
+        if (capacity > bag.Total)
         {
-            var essence = (Essence)i;
-            int want = capacity - bag[essence];
-            if (want <= 0)
-                continue;
-            int got = H.Draw(location, tile, essence, want);
-            bag.Add(essence, got, capacity);
-            moved += got;
+            moved = H.Draw(location, tile, capacity - bag.Total);
+            bag.Add(moved, capacity);
         }
         PlayerData.SaveEssence(who, bag);
         Say(moved > 0 ? helper.Translation.Get("pedestal.charged", new { amount = moved }) : T("pedestal.nothing"));
@@ -249,21 +236,17 @@ internal sealed class StationService
         {
             var bag = PlayerData.Essence(who);
             int capacity = WandService.Capacity(who);
-            int take = Math.Min(spring.MainAmount, capacity - bag[spring.Main]);
-            bag.Add(spring.Main, take, capacity);
-            spring.MainAmount -= take;
-            int take2 = Math.Min(spring.SecondAmount, capacity - bag[spring.Second]);
-            bag.Add(spring.Second, take2, capacity);
-            spring.SecondAmount -= take2;
+            int take = Math.Max(0, Math.Min(spring.Amount, capacity - bag.Total));
+            bag.Add(take, capacity);
+            spring.Amount -= take;
             PlayerData.SaveEssence(who, bag);
             Captured.Write(jar, spring);
-            if (take + take2 > 0)
+            if (take > 0)
                 Game1.playSound("wand");
         }
         Say(helper.Translation.Get("wellspring-jar.holds", new
         {
-            name = T("wellspring." + spring.Type), main = spring.MainAmount, mainName = T("essence." + spring.Main),
-            second = spring.SecondAmount, secondName = T("essence." + spring.Second),
+            name = T("wellspring." + spring.Type), amount = spring.Amount,
         }));
         return true;
     }
@@ -322,7 +305,7 @@ internal sealed class StationService
             return;
         var chests = new[] { new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1), new Vector2(0, -1) }
             .Select(d => location.objects.TryGetValue(tile + d, out var o) ? o as Chest : null).Where(c => c != null).ToList();
-        if (chests.Count == 0 || recipe.Essences.Any(e => H.Available(location, tile, e.Essence) < e.N))
+        if (chests.Count == 0 || H.Available(location, tile) < recipe.Essence)
             return;
         foreach (var chest in chests)
         {
@@ -330,8 +313,7 @@ internal sealed class StationService
                 continue;
             foreach (var input in recipe.Inputs)
                 chest!.Items.ReduceId(Ids.Q(input.Item), input.N);
-            foreach (var (essence, n) in recipe.Essences)
-                H.Draw(location, tile, essence, n);
+            H.Draw(location, tile, recipe.Essence);
             var made = ItemRegistry.Create(Ids.Q(recipe.Output), recipe.Count);
             if (chest!.addItem(made) is { } over)
                 Game1.createItemDebris(over, tile * 64, -1, location);

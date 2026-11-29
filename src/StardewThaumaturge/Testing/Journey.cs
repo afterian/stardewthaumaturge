@@ -256,7 +256,7 @@ internal sealed partial class SelfTest
         Check("4. every entry can be bought in the book", Core.Almanac.Entries.All(e => Core.Almanac.Knows(e, PlayerData.Bought(Who))));
         var wand = Craft("TwigWand");
         Check("4. the Twig Wand is crafted in the crafting menu", wand != null && Ids.NameOf(wand) == "TwigWand", wand?.Name ?? "nothing");
-        var spring = new Wellspring { Area = "town", Location = "Farm", X = Yard.X + 3, Y = Yard.Y + 4, Main = Essence.Water, Second = Essence.Air, MainAmount = 15, SecondAmount = 5 };
+        var spring = new Wellspring { Area = "town", Location = "Farm", X = Yard.X + 3, Y = Yard.Y + 4, Main = Hue.Water, Second = Hue.Air, Amount = 20 };
         s.Wellsprings.Write(new List<Wellspring> { spring });
         Select(Ids.QItem("TwigWand"));
         yield return 10;
@@ -273,7 +273,7 @@ internal sealed partial class SelfTest
         pendingShot = "almanac-next-step";
         yield return 5;
         Game1.activeClickableMenu = null;
-        Check("4. it drains dry and pops", !s.Wellsprings.All.Any() && PlayerData.Essence(Who)[Essence.Water] == 15, PlayerData.Essence(Who).Serialize());
+        Check("4. it drains dry and pops", !s.Wellsprings.All.Any() && PlayerData.Essence(Who).Total == 20, PlayerData.Essence(Who).Serialize());
 
         // 6. Mine rocks give crystals.
         Game1.enterMine(5);
@@ -292,8 +292,8 @@ internal sealed partial class SelfTest
                 pick.DoFunction(mine, (int)v.X * 64 + 32, (int)v.Y * 64 + 32, 1, Who);
             Who.Stamina = stamina;
             yield return 60;
-            int crystals = mine.debris.Count(d => Catalog.CrystalNames.Contains(Ids.NameOf(d.item) ?? ""))
-                + Who.Items.Where(i => Catalog.CrystalNames.Contains(Ids.NameOf(i) ?? "")).Sum(i => i!.Stack);
+            int crystals = mine.debris.Count(d => Ids.NameOf(d.item) == Catalog.Crystal)
+                + Who.Items.Where(i => Ids.NameOf(i) == Catalog.Crystal).Sum(i => i!.Stack);
             Check($"6. breaking {free.Count} mine rocks drops essence crystals", crystals > 0, crystals.ToString());
             report.AppendLine($"       {crystals} crystals from {free.Count} rocks");
         }
@@ -336,8 +336,8 @@ internal sealed partial class SelfTest
         Select(Ids.QItem("MoonwoodSeed"));
         Check("9. a Moonwood Seed plants a tree", PlaceHeld(At(5, 1)) && Game1.currentLocation.terrainFeatures.TryGetValue(At(5, 1), out var m1) && m1 is Tree mt && mt.treeType.Value == Ids.Item("Moonwood"));
         Game1.currentLocation.makeHoeDirt(At(-4, 3));
-        Who.addItemToInventory(ItemRegistry.Create(Ids.QItem("FireBeanSeeds")));
-        Select(Ids.QItem("FireBeanSeeds"));
+        Who.addItemToInventory(ItemRegistry.Create(Ids.QItem(Catalog.BeanSeeds)));
+        Select(Ids.QItem(Catalog.BeanSeeds));
         PlaceHeld(At(-4, 3));
         var beanDirt = Game1.currentLocation.terrainFeatures.GetValueOrDefault(At(-4, 3)) as HoeDirt;
         Check("9. bean seeds plant in tilled soil", beanDirt?.crop != null);
@@ -374,7 +374,7 @@ internal sealed partial class SelfTest
 
         // 14 and the things that must survive being picked up.
         Who.addItemToInventory(ItemRegistry.Create(Ids.QBig("WellspringJar")));
-        s.Wellsprings.Write(new List<Wellspring> { new() { Area = "town", Location = "Farm", X = Yard.X + 2, Y = Yard.Y + 7, Main = Essence.Light, Second = Essence.Shadow, MainAmount = 38, SecondAmount = 12, Size = WellspringSize.Medium } });
+        s.Wellsprings.Write(new List<Wellspring> { new() { Area = "town", Location = "Farm", X = Yard.X + 2, Y = Yard.Y + 7, Main = Hue.Light, Second = Hue.Shadow, Amount = 50, Size = WellspringSize.Medium } });
         Select(Ids.QBig("WellspringJar"));
         Check("14. using an empty jar by a wellspring captures it", Press(At(2, 7)) && !s.Wellsprings.All.Any());
         var full = Who.Items.OfType<SObject>().FirstOrDefault(o => H.Kind(o) == "WellspringJar" && Captured.Read(o) != null);
@@ -384,18 +384,18 @@ internal sealed partial class SelfTest
             Who.CurrentToolIndex = 0;
             Check("14. it can be set down", PlaceHeld(At(-2, 7)));
             var placed = Game1.currentLocation.objects.GetValueOrDefault(At(-2, 7));
-            Check("14. the placed jar still holds the wellspring", placed != null && Captured.Read(placed)?.MainAmount == 38, placed == null ? "not placed" : "empty");
+            Check("14. the placed jar still holds the wellspring", placed != null && Captured.Read(placed)?.Amount == 50, placed == null ? "not placed" : "empty");
             if (placed != null)
             {
                 Item? got = null;
                 foreach (var t in PickUp(At(-2, 7), i => got = i)) yield return t;
-                Check("14. picking it up keeps the wellspring inside", got is SObject g1 && Captured.Read(g1)?.MainAmount == 38, got == null ? "nothing dropped" : "came up empty");
+                Check("14. picking it up keeps the wellspring inside", got is SObject g1 && Captured.Read(g1)?.Amount == 50, got == null ? "nothing dropped" : "came up empty");
                 if (got is SObject back) { back.TileLocation = At(-2, 7); Game1.currentLocation.objects[At(-2, 7)] = back; }
             }
         }
 
         var jarAt = At(5, 6);
-        H.SetJar(Place("EssenceJar", jarAt), Essence.Shadow, 55);
+        H.SetJar(Place("EssenceJar", jarAt), 55);
         Item? jarBack = null;
         foreach (var t in PickUp(jarAt, i => jarBack = i)) yield return t;
         Check("8. an essence jar keeps its liquid when picked up", jarBack is SObject g2 && H.JarAmount(g2) == 55, jarBack == null ? "nothing dropped" : "came up empty");
@@ -418,9 +418,9 @@ internal sealed partial class SelfTest
         // Two filled jars must stay two items in the bag, and an empty station still comes up normally.
         ClearPockets();
         var first = ItemRegistry.Create<SObject>(Ids.QBig("EssenceJar"));
-        H.SetJar(first, Essence.Fire, 10);
+        H.SetJar(first, 10);
         var second = ItemRegistry.Create<SObject>(Ids.QBig("EssenceJar"));
-        H.SetJar(second, Essence.Water, 30);
+        H.SetJar(second, 30);
         Who.addItemToInventory(first);
         Who.addItemToInventory(second);
         Check("8. two filled jars stay separate in the bag", Who.Items.OfType<SObject>().Count(o => H.Kind(o) == "EssenceJar") == 2
@@ -432,7 +432,7 @@ internal sealed partial class SelfTest
         Check("8. an empty station can still be taken up", plain != null && !Game1.currentLocation.objects.ContainsKey(plainAt));
 
         // State to carry over a save: set it, sleep, reload, look again.
-        H.SetJar((SObject)Game1.currentLocation.objects[At(0, 5)], Essence.Water, 20);
+        H.SetJar((SObject)Game1.currentLocation.objects[At(0, 5)], 20);
         var altar = Place("ImbuingAltar", At(-5, 7));
         RitualService.Hold(altar, ItemRegistry.Create("(O)336"));
         var axe = (Axe)ItemRegistry.Create("(T)IridiumAxe");
@@ -451,7 +451,7 @@ internal sealed partial class SelfTest
             yield break;
         }
         var jar = (SObject)farm.objects[At(0, 5)];
-        // The jar held 20 Water; the distiller's Fire waits for a jar of its own.
+        // The jar held 20 Water; the distiller pours into whatever jar has room.
         var distiller = (SObject)farm.objects[At(-1, 5)];
         Check("8. overnight the distiller finished", H.Text(distiller, "Input") == null && (H.Text(distiller, "Pending") != null || H.JarAmount(jar) > 0), H.Text(distiller, "Pending") ?? "poured");
         Check("9. the planted trees are still there", farm.terrainFeatures.GetValueOrDefault(At(-5, 1)) is Tree && farm.terrainFeatures.GetValueOrDefault(At(5, 1)) is Tree);
@@ -489,7 +489,7 @@ internal sealed partial class SelfTest
         Check("save. the golem comes back with its job", s.Golems.All.Any(g => g.Job == GolemJob.Harvest));
         Check("save. stations come back with their contents",
             farm.objects.GetValueOrDefault(At(0, 5)) is { } j && H.Kind(j) == "EssenceJar" && H.JarAmount(j) > 0
-            && farm.objects.GetValueOrDefault(At(-2, 7)) is { } w && Captured.Read(w)?.MainAmount == 38
+            && farm.objects.GetValueOrDefault(At(-2, 7)) is { } w && Captured.Read(w)?.Amount == 50
             && farm.objects.GetValueOrDefault(At(-5, 7)) is { } a && RitualService.Held(a)?.QualifiedItemId == "(O)336");
         Check("save. paving comes back", GearService.PavingAt(farm, At(1, 7)) == 0);
         Check("save. worn gear comes back", Who.boots.Value?.ItemId == Ids.Item("WayfarerBoots") && Who.hat.Value?.ItemId == Ids.Item("SeersSpectacles") && Who.rightRing.Value?.ItemId == Ids.Item("EssenceLocket"));

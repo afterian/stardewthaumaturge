@@ -74,7 +74,7 @@ internal sealed class RecipeMenu : IClickableMenu
     /// <summary>Whether the player has the items and essence.</summary>
     public static bool CanMake(Farmer who, MagicRecipe recipe)
         => recipe.Inputs.All(i => i.N == 0 ? Count(who, i.Item) > 0 : Count(who, i.Item) >= i.N)
-           && PlayerData.Essence(who).Has(recipe.Essences.ToDictionary(e => e.Essence, e => e.N));
+           && PlayerData.Essence(who).Has(recipe.Essence);
 
     /// <summary>Makes one of the recipe. Inputs with a count of 0 are only needed, not used up.</summary>
     public static bool Make(Farmer who, MagicRecipe recipe)
@@ -86,7 +86,7 @@ internal sealed class RecipeMenu : IClickableMenu
             if (input.N > 0)
                 who.Items.ReduceId(Ids.Q(input.Item), input.N);
         var bag = PlayerData.Essence(who);
-        bag.TrySpend(recipe.Essences.ToDictionary(e => e.Essence, e => e.N));
+        bag.TrySpend(recipe.Essence);
         PlayerData.SaveEssence(who, bag);
         who.addItemByMenuIfNecessary(made);
         PlayerData.Did(who, recipe.Station == Station.Cauldron ? "cauldron" : "workbench");
@@ -179,15 +179,14 @@ internal sealed class RecipeMenu : IClickableMenu
                 y += 52;
             }
             var bag = PlayerData.Essence(Game1.player);
-            var icons = Textures.Get(ArtCatalog.EssenceIcons);
-            foreach (var (essence, n) in recipe.Essences)
+            if (recipe.Essence > 0)
             {
-                b.Draw(icons, new Vector2(x, y), new Rectangle((int)essence * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 2.5f, SpriteEffects.None, 1f);
-                Utility.drawTextWithShadow(b, $"{text.Get("essence." + essence)}  {bag[essence]}/{n}", Game1.smallFont, new Vector2(x + 56, y + 6),
-                    bag[essence] >= n ? Game1.textColor : Color.DarkRed);
+                b.Draw(Textures.Get(ArtCatalog.EssenceIcon), new Vector2(x, y), null, Color.White, 0f, Vector2.Zero, 2.5f, SpriteEffects.None, 1f);
+                Utility.drawTextWithShadow(b, $"{text.Get("essence")}  {bag.Total}/{recipe.Essence}", Game1.smallFont, new Vector2(x + 56, y + 6),
+                    bag.Total >= recipe.Essence ? Game1.textColor : Color.DarkRed);
                 y += 46;
             }
-            if (WandService.Capacity(Game1.player) == 0 && recipe.Essences.Length > 0)
+            if (WandService.Capacity(Game1.player) == 0 && recipe.Essence > 0)
                 Utility.drawTextWithShadow(b, text.Get("recipe.need-wand"), Game1.smallFont, new Vector2(x, y), Color.DarkRed);
 
             drawTextureBox(b, make.bounds.X, make.bounds.Y, make.bounds.Width, make.bounds.Height, Color.White);

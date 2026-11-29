@@ -33,7 +33,7 @@ internal sealed class RitualService
         public int Consumed;
         public double SinceStream;
         public bool Waiting;
-        public double[] Drawn = new double[6];   // essence taken so far
+        public double Drawn;   // essence taken so far
     }
 
     private readonly IModHelper helper;
@@ -235,10 +235,9 @@ internal sealed class RitualService
             Say(T("altar.no-ritual"));
             return false;
         }
-        var short_ = ritual.Essences.Where(e => H.Available(location, tile, e.Essence) < e.N).ToList();
-        if (short_.Count > 0)
+        if (H.Available(location, tile) < ritual.Essence)
         {
-            Say(helper.Translation.Get("altar.need-essence", new { essence = string.Join(", ", short_.Select(e => $"{e.N} {T("essence." + e.Essence)}")) }));
+            Say(helper.Translation.Get("altar.need-essence", new { amount = ritual.Essence }));
             return false;
         }
         int stability = Stability.Score(Decor(location, tile));
@@ -266,19 +265,17 @@ internal sealed class RitualService
 
         // Essence flows from the jars over the course of the ritual; a dry jar makes it wait.
         a.Waiting = false;
-        foreach (var (essence, n) in a.Ritual.Essences)
+        double due = a.Ritual.Essence * Math.Min(1, a.Run.Progress + 0.02);
+        int whole = (int)(due - a.Drawn);
+        if (whole > 0)
         {
-            double due = n * Math.Min(1, (a.Run.Progress + 0.02));
-            int whole = (int)(due - a.Drawn[(int)essence]);
-            if (whole <= 0)
-                continue;
-            int got = H.Draw(a.Location, a.Tile, essence, whole);
-            a.Drawn[(int)essence] += got;
+            int got = H.Draw(a.Location, a.Tile, whole);
+            a.Drawn += got;
             if (got < whole)
                 a.Waiting = true;
             else if (a.SinceStream > 0.25)
-                effects.Add(a.Location, "ritual-effects", new Rectangle(0, 0, 16, 16), 6, Jar(a, essence) * 64 + new Vector2(32, 0),
-                    a.Tile * 64 + new Vector2(32, -16), Textures.Tint(essence), 3f, 0.12);
+                effects.Add(a.Location, "ritual-effects", new Rectangle(0, 0, 16, 16), 6, Jar(a) * 64 + new Vector2(32, 0),
+                    a.Tile * 64 + new Vector2(32, -16), Textures.EssenceColour, 3f, 0.12);
         }
         a.SinceStream = a.SinceStream > 0.25 ? 0 : a.SinceStream + 1 / 60.0;
 
@@ -304,8 +301,8 @@ internal sealed class RitualService
             Complete(a);
     }
 
-    private Vector2 Jar(Active a, Essence essence)
-        => H.Nearby(a.Location, a.Tile, JarRules.Range, "EssenceJar").Where(p => H.JarEssence(p.Object) == essence).Select(p => p.Tile).DefaultIfEmpty(a.Tile + new Vector2(0, -3)).First();
+    private Vector2 Jar(Active a)
+        => H.Nearby(a.Location, a.Tile, JarRules.Range, "EssenceJar").Where(p => H.JarAmount(p.Object) > 0).Select(p => p.Tile).DefaultIfEmpty(a.Tile + new Vector2(0, -3)).First();
 
     private void Collapse(Active a)
     {

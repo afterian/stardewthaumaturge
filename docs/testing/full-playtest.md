@@ -1,6 +1,6 @@
 # Full feature play-test
 
-Version 0.8.0: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
+Version 0.9.0: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
 
 ## Automatic
 
@@ -34,6 +34,8 @@ Set `"TestMode": true` and `"ChapterGates": false` in `Mods/StardewThaumaturge/c
 | `thaum_where` | Lists the wellsprings |
 
 **Zap (new in 0.8.0):** with any wand, use it while a monster is within eight tiles; a bolt homes in for 3 essence and drops a green slime. Foci open at Mines level 10, Imbuing at 40, Deep Magic at 80, with no friendship needed.
+
+**One essence (0.9.0):** every wellspring fills the same meter (Twig 50, Elderwood 150, Moonwood 300), jars, crystals and bean seeds come in one kind, and recipes cost a single number. Wellspring colours are looks only.
 
 Keys: **K** opens the Almanac, **R** (right stick click) chooses a focus while holding a wand.
 

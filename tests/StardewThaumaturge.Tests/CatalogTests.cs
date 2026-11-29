@@ -48,23 +48,29 @@ public class CatalogTests
     }
 
     [Fact]
-    public void JarsHoldOneEssence()
+    public void JarsFillUpInSteps()
     {
-        Assert.Equal(JarRules.Capacity, JarRules.Room(null, 0, Essence.Air));
-        Assert.Equal(0, JarRules.Room(Essence.Fire, 5, Essence.Air));
-        Assert.Equal(95, JarRules.Room(Essence.Air, 5, Essence.Air));
         Assert.Equal(0, JarRules.FillFrame(0, 0));
         Assert.Equal(14, JarRules.FillFrame(100, 0));
     }
 
     [Fact]
-    public void MeltingGivesTheRightEssence()
+    public void MeltingGivesEssence()
     {
-        Assert.Equal((Essence.Fire, 8), Distilling.Melt("82", -2).Single());
-        Assert.Equal((Essence.Shadow, 10), Distilling.Melt("M:ShadowCrystal", 0).Single());
-        Assert.Equal(2, Distilling.Melt("24", -75).Count);
-        Assert.Empty(Distilling.Melt("709", 0));
+        Assert.Equal(8, Distilling.Melt("82", -2));
+        Assert.Equal(10, Distilling.Melt("M:EssenceCrystal", 0));
+        Assert.Equal(3, Distilling.Melt("24", -75));
+        Assert.Equal(0, Distilling.Melt("709", 0));
         Assert.Equal(5, Distilling.BatchSize("390"));
+    }
+
+    [Fact]
+    public void EveryRecipeFitsTheWandThatMakesIt()
+    {
+        // Cauldron work starts with a Twig Wand; the Workbench's dearest piece is made with an Elderwood one.
+        Assert.All(Catalog.Magic.Where(r => r.Station == Station.Cauldron), r => Assert.True(r.Essence <= Wands.Spec(WandTier.Twig).Capacity, r.Id));
+        Assert.All(Catalog.Magic, r => Assert.True(r.Essence <= Wands.Spec(WandTier.Elderwood).Capacity, r.Id));
+        Assert.True(Catalog.Magic.Single(r => r.Id == "elderwood-wand").Essence <= Wands.Spec(WandTier.Twig).Capacity);
     }
 
     [Fact]

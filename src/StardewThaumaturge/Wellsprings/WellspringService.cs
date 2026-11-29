@@ -10,7 +10,7 @@ using SObject = StardewValley.Object;
 namespace StardewThaumaturge.Wellsprings;
 
 /// <summary>A farmhand's change to a wellspring, sent to the host.</summary>
-internal sealed record SpringChange(string Location, int X, int Y, int Main, int Second, bool Removed);
+internal sealed record SpringChange(string Location, int X, int Y, int Amount, bool Removed);
 
 /// <summary>
 /// The wellsprings in this save. The host spawns them and writes them to the farm's modData;
@@ -54,6 +54,8 @@ internal sealed class WellspringService
                 cachedText = text;
                 try { cached = string.IsNullOrEmpty(text) ? new() : JsonSerializer.Deserialize<List<Wellspring>>(text) ?? new(); }
                 catch (JsonException ex) { monitor.Log($"Couldn't read the saved wellsprings; making new ones. {ex.Message}", LogLevel.Warn); cached = new(); }
+                // Ones saved before essence was merged hold nothing now; drop them so new ones spawn.
+                cached.RemoveAll(w => w.Amount <= 0 && w.Type != WellspringType.Hungry);
             }
             return cached;
         }
@@ -70,7 +72,7 @@ internal sealed class WellspringService
     /// <summary>Saves what was drained from a wellspring; an empty one disappears (a new one comes tomorrow).</summary>
     public void Changed(Wellspring w)
     {
-        var change = new SpringChange(w.Location, w.X, w.Y, w.MainAmount, w.SecondAmount, w.MainAmount + w.SecondAmount <= 0);
+        var change = new SpringChange(w.Location, w.X, w.Y, w.Amount, w.Amount <= 0);
         if (Context.IsMainPlayer)
             Apply(change);
         else
@@ -90,8 +92,7 @@ internal sealed class WellspringService
         }
         else
         {
-            w.MainAmount = change.Main;
-            w.SecondAmount = change.Second;
+            w.Amount = change.Amount;
         }
         cachedText = null;
         Write(list);
