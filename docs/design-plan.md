@@ -67,7 +67,7 @@ The Almanac keeps a **scan collection** with pages to fill, like the shipping an
 | Twig | 25 | |
 | Elderwood | 75 | Drains 50% faster |
 | Moonwood | 150 | Drains twice as fast; 2 focus upgrade slots |
-| Starmetal Staff | 300 | Drains from 3 tiles away |
+| Starmetal Staff | 300 | Drains from 7 tiles away (other wands: 5) |
 
 - **Foci** change what the wand does. Switch with the focus wheel. Each can take **upgrades**: Stronger, Thrifty, Wider, Lucky.
 

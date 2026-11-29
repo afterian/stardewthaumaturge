@@ -216,8 +216,11 @@ public sealed class ModEntry : Mod
         }
         if (WandService.TierOf(item) is { } tier)
         {
-            // Beside a wellspring the held button drains it; otherwise the chosen focus is cast.
-            if (s.Wand.Target(who, tier) != null)
+            // Near a wellspring the held button drains it; otherwise the chosen focus is cast. The drain
+            // range is wide, so aiming at a rock or weed, or having a monster close, still casts.
+            bool busy = location.objects.ContainsKey(tile)
+                || location.characters.Any(c => c is StardewValley.Monsters.Monster && Vector2.Distance(c.Tile, who.Tile) <= 5);
+            if (s.Wand.Target(who, tier) != null && (!busy || FocusService.Selected(who) == null))
                 return true;
             return s.Foci.Cast(who, tile);
         }

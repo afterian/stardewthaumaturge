@@ -13,10 +13,10 @@ public static class Wands
 
     public static readonly IReadOnlyList<WandSpec> Specs = new[]
     {
-        new WandSpec(WandTier.Twig, 25, 1.0, 2, 0),
-        new WandSpec(WandTier.Elderwood, 75, 1.5, 2, 1),
-        new WandSpec(WandTier.Moonwood, 150, 2.0, 2, 2),
-        new WandSpec(WandTier.Starmetal, 300, 2.5, 4, 2),
+        new WandSpec(WandTier.Twig, 25, 1.0, 5, 0),
+        new WandSpec(WandTier.Elderwood, 75, 1.5, 5, 1),
+        new WandSpec(WandTier.Moonwood, 150, 2.0, 5, 2),
+        new WandSpec(WandTier.Starmetal, 300, 2.5, 7, 2),
     };
 
     public static WandSpec Spec(WandTier tier) => Specs[(int)tier];

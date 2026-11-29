@@ -461,6 +461,12 @@ internal sealed class SelfTest
         s.Wellsprings.Write(new List<Wellspring> { spring });
         yield return 5;
         Check("the wand reaches the wellspring", s.Wand.Target(Who, WandTier.Twig) != null, $"player {Who.Tile}");
+        var home = Who.Position;
+        Who.Position = new Vector2(spring.X + 3, spring.Y + 4) * 64;
+        Check("it reaches from five tiles off, diagonally too", s.Wand.Target(Who, WandTier.Twig) != null, $"player {Who.Tile}");
+        Who.Position = new Vector2(spring.X + 7, spring.Y) * 64;
+        Check("but not from across the screen", s.Wand.Target(Who, WandTier.Twig) == null);
+        Who.Position = home;
         s.Wand.ForceUse = true;
         yield return 90;
         var bag = PlayerData.Essence(Who);

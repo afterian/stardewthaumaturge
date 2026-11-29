@@ -49,7 +49,7 @@ internal sealed class WellspringRenderer
             if (!onScreen)
                 continue;
             // A wand in hand also shows the wellsprings close enough to draw from.
-            if (revealed || wand && Vector2.Distance(Game1.player.Tile, new Vector2(w.X, w.Y)) <= 5)
+            if (revealed || wand && Vector2.Distance(Game1.player.Tile, new Vector2(w.X, w.Y)) <= 7)
             {
                 Draw(e.SpriteBatch, w, centre);
                 DrawnLastFrame++;

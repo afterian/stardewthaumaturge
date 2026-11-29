@@ -30,7 +30,7 @@ Keys: **K** opens the Almanac, **R** (right stick click) chooses a focus while h
 | 1 | Visit the Wizard's tower, sleep | His letter with the lens and Almanac |
 | 2 | Walk around holding the lens | Swirls in town, forest, mountain, beach, backwoods; faint glimmers without it |
 | 3 | Use the lens, study things | Scanner cursor and mini game; Insight; Almanac goals tick |
-| 4 | Craft a Twig Wand, hold use by a wellspring | Essence flows into the meter; the swirl pops when empty; a new one elsewhere next day |
+| 4 | Craft a Twig Wand, hold use within five tiles of a wellspring | Essence flows into the meter; the swirl pops when empty; a new one elsewhere next day |
 | 5 | Drop stones by a Hungry wellspring | It eats them and grows |
 | 6 | Break mine rocks; use a crystal | Crystals pour into the wand |
 | 7 | Cauldron | Every learned recipe makes its item from items plus wand essence |
