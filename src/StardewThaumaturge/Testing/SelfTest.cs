@@ -410,6 +410,8 @@ internal sealed class SelfTest
         Game1.currentLocation.objects[tile] = ItemRegistry.Create<SObject>("(O)390");
         var stone = s.Targets.At(Game1.currentLocation, tile * 64 + new Vector2(32, 32));
         Check("an object under the scanner is recognised", stone?.Key == "(O)390", stone?.Key ?? "nothing");
+        var near = s.Targets.Near(Game1.currentLocation, tile * 64 + new Vector2(100, 32));
+        Check("aiming a little to one side still picks it", near?.Key == "(O)390", near?.Key ?? "nothing");
         Game1.currentLocation.objects.Remove(tile);
         Game1.activeClickableMenu = null;
     }

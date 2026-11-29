@@ -51,10 +51,10 @@ public sealed class ScanMinigame
 {
     public const int Rounds = 3;
     public const int HitsToPass = 2;
-    public const double RoundSeconds = 1.6;
+    public const double RoundSeconds = 2.2;
     public const double RingStart = 2.0;
-    public const double RingWindow = 0.55;   // a press counts once the ring radius is this small
-    public const double AimRadius = 0.9;
+    public const double RingWindow = 1.2;    // a press counts once the ring radius is this small (the last 60% of a round)
+    public const double AimRadius = 2.0;     // how far from the target the scanner may be
 
     private double elapsed;
     private bool pressed;

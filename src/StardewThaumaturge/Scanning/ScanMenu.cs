@@ -48,7 +48,7 @@ internal sealed class ScanMenu : IClickableMenu
 
     /// <summary>The point to keep the scanner on during the mini game: the target, drifting.</summary>
     public Vector2 DriftPoint => locked == null ? Cursor
-        : locked.Centre + new Vector2((float)Math.Sin(gameTime * 2.1) * 34f, (float)Math.Cos(gameTime * 2.9) * 24f);
+        : locked.Centre + new Vector2((float)Math.Sin(gameTime * 1.4) * 18f, (float)Math.Cos(gameTime * 1.9) * 12f);
 
     private string T(string key) => text.Get(key);
 
@@ -71,7 +71,7 @@ internal sealed class ScanMenu : IClickableMenu
         }
 
         Pan();
-        hovered = targets.At(Game1.currentLocation, Cursor);
+        hovered = targets.Near(Game1.currentLocation, Cursor);
     }
 
     /// <summary>Move the view when the cursor nears an edge or a movement key is held.</summary>
@@ -102,7 +102,7 @@ internal sealed class ScanMenu : IClickableMenu
             return;
         }
 
-        var target = targets.At(Game1.currentLocation, Cursor);
+        var target = targets.Near(Game1.currentLocation, Cursor);
         if (target == null)
             return;
         if (PlayerData.Log(Game1.player).Has(target.Key))

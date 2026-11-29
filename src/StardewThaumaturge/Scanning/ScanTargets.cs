@@ -30,6 +30,27 @@ internal sealed class ScanTargets
 
     private string T(string key) => text.Get(key);
 
+    /// <summary>
+    /// What the scanner picks: whatever is right under it, or, when that is only ground or water or
+    /// nothing, the nearest thing within about a tile, so aiming needn't be exact.
+    /// </summary>
+    public ScanTarget? Near(GameLocation location, Vector2 world)
+    {
+        static bool Scenery(ScanTarget? t) => t == null || t.Key.StartsWith("Water:") || t.Key.StartsWith("Ground:");
+        var exact = At(location, world);
+        if (!Scenery(exact))
+            return exact;
+        foreach (float reach in new[] { 40f, 80f })
+            for (int step = 0; step < 8; step++)
+            {
+                double angle = step * Math.PI / 4;
+                var found = At(location, world + new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle)) * reach);
+                if (!Scenery(found))
+                    return found;
+            }
+        return exact;
+    }
+
     public ScanTarget? At(GameLocation location, Vector2 world)
     {
         var tile = new Vector2((int)Math.Floor(world.X / 64), (int)Math.Floor(world.Y / 64));
@@ -39,7 +60,7 @@ internal sealed class ScanTargets
         foreach (var w in wellsprings.In(location))
         {
             var c = WellspringRenderer.WorldCentre(w);
-            if (Vector2.Distance(c, world) <= 56)
+            if (Vector2.Distance(c, world) <= 96)
                 return new ScanTarget($"Wellspring:{w.Type}", T("wellspring." + w.Type), ScanGroup.Wonder,
                     new Rectangle((int)c.X - 48, (int)c.Y - 48, 96, 96));
         }

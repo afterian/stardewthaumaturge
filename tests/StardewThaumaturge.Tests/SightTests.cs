@@ -72,7 +72,7 @@ public class SightTests
         Assert.False(game.Press(0));                       // ring still wide
         game.Update(ScanMinigame.RoundSeconds);
         game.Update(ScanMinigame.RoundSeconds * 0.85);
-        Assert.False(game.Press(3));                       // aimed away
+        Assert.False(game.Press(ScanMinigame.AimRadius + 1)); // aimed away
         game.Update(ScanMinigame.RoundSeconds * 0.2);
         game.Update(ScanMinigame.RoundSeconds * 0.85);
         Assert.True(game.Press(0.2));
