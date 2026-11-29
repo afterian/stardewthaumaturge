@@ -606,6 +606,14 @@ internal sealed class SelfTest
             dirt.crop.growCompletely();
         }
         yield return 20;
+        foreach (var kind in new[] { "elderwood", "moonwood" })
+        {
+            // A grown tree's roots must reach the bottom of the canopy piece, where the ground is.
+            var sheet = Textures.Get(kind + "-spring");
+            var roots = new Color[48 * 4];
+            sheet.GetData(0, new Rectangle(0, 91, 48, 4), roots, 0, roots.Length);
+            Check($"the {kind} trunk stands on the ground", roots.Count(c => c.A > 0) > 20, roots.Count(c => c.A > 0).ToString());
+        }
         Check("the new trees exist as wild trees", ((Tree)farm.terrainFeatures[At(0, 2)]).GetData() != null);
         var first = (HoeDirt)farm.terrainFeatures[dirtAt];
         Check("bean crops ripen into crystals", first.readyForHarvest() && (first.crop?.indexOfHarvest.Value ?? "").EndsWith("AirCrystal"), first.crop?.indexOfHarvest.Value ?? "no crop");

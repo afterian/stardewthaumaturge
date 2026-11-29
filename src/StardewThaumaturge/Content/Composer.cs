@@ -141,8 +141,9 @@ internal sealed class Composer
     {
         var art = Load(sheet);
         var c = new Canvas(144, 160);
-        // The art's trunk touches the ground 11 px lower than vanilla trees do, so lift the canopy.
-        var canopy = new Rectangle(0, 11, 48, 85);
+        // The game anchors this 48 x 96 piece to the bottom of the tile, over the stump; the art's roots
+        // are already at its bottom edge, so it must not be moved.
+        var canopy = new Rectangle(0, 0, 48, 96);
         c.Blit(art, canopy, 0, 0);
         c.Blit(art, canopy, 96, 0);                              // mossy copy
         var stump = new Rectangle(0, 96, 16, 32);
