@@ -392,6 +392,7 @@
   "focus.full": "That focus can't take that charm.",
   "focus.upgraded": "The {{name}} is improved.",
   "focus.no-essence": "Not enough essence.",
+  "wand.none-near": "No wellspring within {{reach}} tiles. Hold the lens to find one, then hold the button near it.",
   "jar.holds": "{{amount}} of 100 essence",
   "jar.empty": "An empty jar. Distil something nearby to fill it.",
   "distiller.help": "Hold something to melt down.",

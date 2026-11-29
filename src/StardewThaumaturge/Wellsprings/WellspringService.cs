@@ -55,7 +55,10 @@ internal sealed class WellspringService
                 try { cached = string.IsNullOrEmpty(text) ? new() : JsonSerializer.Deserialize<List<Wellspring>>(text) ?? new(); }
                 catch (JsonException ex) { monitor.Log($"Couldn't read the saved wellsprings; making new ones. {ex.Message}", LogLevel.Warn); cached = new(); }
                 // Ones saved before essence was merged hold nothing now; drop them so new ones spawn.
-                cached.RemoveAll(w => w.Amount <= 0 && w.Type != WellspringType.Hungry);
+                int before = cached.Count;
+                cached.RemoveAll(w => w.Amount <= 0);
+                if (cached.Count < before)
+                    monitor.Log($"Dropped {before - cached.Count} wellsprings saved before 0.9.0; new ones will appear.", LogLevel.Debug);
             }
             return cached;
         }

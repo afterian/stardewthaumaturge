@@ -491,6 +491,22 @@ internal sealed partial class SelfTest
         var all = s.Wellsprings.All.ToList();
         Check("new ones appear the next morning", all.Count == s.Config().WellspringsInWorld, all.Count.ToString());
         Check("new ones are full", all.All(w => w.Amount >= SpawnDirector.Total(w.Size)));
+
+        // A save from before 0.9.0 kept two amounts per wellspring; those are dropped and replaced.
+        string saved = farm.modData[Ids.Wellsprings];
+        farm.modData[Ids.Wellsprings] = "[{\"Area\":\"town\",\"Location\":\"Farm\",\"X\":" + Yard.X + ",\"Y\":" + (Yard.Y + 6) + ",\"Type\":4,\"Size\":0,\"Main\":1,\"Second\":0,\"MainAmount\":15,\"SecondAmount\":5,\"BornDay\":1}]";
+        Check("old-style wellsprings are dropped", s.Wellsprings.All.Count == 0, s.Wellsprings.All.Count.ToString());
+        s.Wellsprings.TopUp();
+        var fresh = s.Wellsprings.All.FirstOrDefault();
+        Check("and new ones that can be drained take their place", s.Wellsprings.All.Count == s.Config().WellspringsInWorld && fresh != null && fresh.Amount > 0);
+        if (fresh != null)
+        {
+            var bag = new EssenceBag();
+            DrainRules.Drain(fresh, bag, 50, 5);
+            s.Wellsprings.Changed(fresh);
+            Check("draining one saves the new amount", s.Wellsprings.All.Any(w => w.X == fresh.X && w.Y == fresh.Y && w.Amount == fresh.Amount) && bag.Total == 5);
+        }
+        farm.modData[Ids.Wellsprings] = saved;
         yield return 1;
     }
 

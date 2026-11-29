@@ -181,9 +181,13 @@ public sealed class ModEntry : Mod
         if (e.Button == SButton.MouseLeft && Game1.onScreenMenus.Any(m => m.isWithinBounds(Game1.getMouseX(true), Game1.getMouseY(true))))
             return;
 
+        toolPress = e.Button.IsUseToolButton();
         if (Use(e.Cursor.GrabTile))
             Helper.Input.Suppress(e.Button);
     }
+
+    /// <summary>Whether the press being handled is the use-tool button (not the action button, which also talks and opens doors).</summary>
+    private bool toolPress;
 
     /// <summary>Everything the use button can do with this mod, at a target tile. True if it did.</summary>
     private bool Use(Vector2 tile)
@@ -234,6 +238,12 @@ public sealed class ModEntry : Mod
                 || location.characters.Any(c => c is StardewValley.Monsters.Monster && Vector2.Distance(c.Tile, who.Tile) <= 5);
             if (s.Wand.Target(who, tier) != null && (!busy || FocusService.Selected(who) == null))
                 return true;
+            if (FocusService.Selected(who) == null && toolPress)
+            {
+                // Nothing in reach: say so, rather than doing nothing.
+                Game1.addHUDMessage(new HUDMessage(Helper.Translation.Get("wand.none-near", new { reach = Core.Wands.Spec(tier).Reach }), HUDMessage.error_type));
+                return true;
+            }
             return s.Foci.Cast(who, tile);
         }
         if (name == "TrottingTrunk")
