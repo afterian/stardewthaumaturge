@@ -197,9 +197,12 @@ internal sealed class StationService
                 PlayerData.Did(who, "cauldron");
                 // The essence pours out of the wand into the pot.
                 var to = tile * 64 + new Vector2(32, -16);
-                for (int i = 0; i < 8; i++)
-                    effects.Add(location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, WandService.Tip(who, to), to,
-                        Textures.EssenceColour, 2.5f, 0.1, i * 0.06, swirl: 14, phase: i * 0.8);
+                // The same swirling motes as drawing from a wellspring, flowing the other way, for over a second.
+                var from = WandService.Tip(who, to);
+                for (int i = 0; i < 26; i++)
+                    effects.Add(location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, from, to,
+                        Textures.EssenceColour, 2.5f + (float)Game1.random.NextDouble(), 0.14, i * 0.05,
+                        swirl: 18 + Game1.random.Next(18), phase: Game1.random.NextDouble() * Math.PI * 2);
                 Game1.playSound("bubbles");
                 Say(helper.Translation.Get("cauldron.started", new { name = RecipeMenu.OutputName(make.Output), amount = make.Essence }));
             }
