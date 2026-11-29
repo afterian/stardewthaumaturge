@@ -17,6 +17,7 @@
   "scan.tilled": "Tilled soil",
   "scan.floor": "Path",
   "scan.clump": "Great stump or boulder",
+  "scan.decor": "A furnishing ({{place}})",
   "scan.water": "Water",
   "wellspring.Calm": "Calm wellspring",
   "wellspring.Radiant": "Radiant wellspring",

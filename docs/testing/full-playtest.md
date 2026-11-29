@@ -1,6 +1,6 @@
 # Full feature play-test
 
-Version 0.14.0: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
+Version 0.15.0: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
 
 ## Automatic
 
@@ -42,6 +42,8 @@ Set `"TestMode": true` and `"ChapterGates": false` in `Mods/StardewThaumaturge/c
 **Cauldron (0.13.0):** hold one ingredient and use it on the cauldron; it takes the essence from your wand and brews for half an hour, then shows a ready bubble. Use it again to collect. With anything else in hand it opens the recipe list; picking one there decides what an item shared by two recipes (fiber, copper bars) makes. Witchlight is now a torch plus essence. Charcoal (0.13.3): 10 wood and 10 essence make 1 coal, known from the start. Loading pours the essence out of the wand at two a second with big swirling motes.
 
 **Wand controls (0.12.0):** tap Square to swing; a nearby monster gets the homing zap, or your focus goes with the swing. Hold Square and you plant your feet: by a wellspring with the left stick at rest you draw from it; otherwise you charge a shot, aim the scanner-style marker with the left stick (the mouse on PC) and let go to fire (30 to 60 damage with charge, 3 essence). Push the stick while drawing to switch to aiming. Clicking the right stick opens the focus wheel.
+
+**More to study (0.15.0):** furnishings painted into the maps (beds, shelves, stoves, benches, lamps, signs) can be scanned, in houses and outdoors. Each different piece counts once.
 
 **Heartstring focus (0.14.0):** buy it in Almanac chapter 5 (15 Insight) and it is learned at once. Choose it on the focus wheel and cast at a villager within 8 tiles: 50 essence, once a day. +30 friendship now and +30 the first time you talk to them that day; until bed a heart floats over them, a heart at the screen edge points to them, and a box shows where they are.
 

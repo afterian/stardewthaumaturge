@@ -381,6 +381,16 @@ internal sealed partial class SelfTest
 
     private IEnumerable<int> ScanGame()
     {
+        // Furnishings painted into the map count too: count how many different pieces one house has.
+        var house = Game1.getLocationFromName("HaleyHouse");
+        var pieces = new HashSet<string>();
+        if (house?.map?.GetLayer("Buildings") is { } layer)
+            for (int x = 0; x < layer.LayerWidth; x++)
+                for (int y = 0; y < layer.LayerHeight; y++)
+                    if (s.Targets.At(house, new Vector2(x * 64 + 32, y * 64 + 32)) is { } found && found.Key.StartsWith("Decor:"))
+                        pieces.Add(found.Key);
+        Check("furnishings in a villager's house can be studied", pieces.Count >= 8, pieces.Count.ToString());
+
         var spring = s.Wellsprings.In(Game1.currentLocation).FirstOrDefault();
         if (!Check("a wellspring is here to scan", spring != null))
             yield break;

@@ -142,9 +142,68 @@ internal sealed class ScanTargets
                 return new ScanTarget($"Tree:{t.treeType.Value}", T("scan.tree"), ScanGroup.Valley, new Rectangle((int)below.X * 64, (int)below.Y * 64, 64, 64));
         }
 
+        if (Decor(location, tile) is { } decor)
+            return decor;
+
         if (location.isWaterTile((int)tile.X, (int)tile.Y))
             return new ScanTarget($"Water:{location.Name}", T("scan.water"), ScanGroup.Everyday, tileRect);
 
+        return null;
+    }
+
+    /// <summary>Most furnishings are painted into the map (beds, shelves, stoves, benches, lamps).</summary>
+    private const int MaxDecorTiles = 16;
+
+    /// <summary>
+    /// A furnishing drawn into the map: the small cluster of tiles under the scanner on the Front or
+    /// Buildings layer. Walls, cliffs and roofs are far bigger, so they don't count. The same piece
+    /// (by its art) counts once, wherever it stands.
+    /// </summary>
+    private ScanTarget? Decor(GameLocation location, Vector2 tile)
+    {
+        foreach (string layerId in new[] { "Front", "Buildings" })
+        {
+            var layer = location.map?.GetLayer(layerId);
+            if (layer == null)
+                continue;
+            int x0 = (int)tile.X, y0 = (int)tile.Y;
+            if (x0 < 0 || y0 < 0 || x0 >= layer.LayerWidth || y0 >= layer.LayerHeight || layer.Tiles[x0, y0] is not { } start)
+                continue;
+            var sheet = start.TileSheet;
+            var seen = new HashSet<(int, int)> { (x0, y0) };
+            var queue = new Queue<(int X, int Y)>();
+            queue.Enqueue((x0, y0));
+            bool tooBig = false;
+            while (queue.Count > 0 && !tooBig)
+            {
+                var (x, y) = queue.Dequeue();
+                foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    int nx = x + dx, ny = y + dy;
+                    if (nx < 0 || ny < 0 || nx >= layer.LayerWidth || ny >= layer.LayerHeight || seen.Contains((nx, ny)))
+                        continue;
+                    if (layer.Tiles[nx, ny] is { } t && t.TileSheet == sheet)
+                    {
+                        seen.Add((nx, ny));
+                        queue.Enqueue((nx, ny));
+                        if (seen.Count > MaxDecorTiles)
+                        {
+                            tooBig = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (tooBig)
+                continue;
+            int left = seen.Min(p => p.Item1), top = seen.Min(p => p.Item2);
+            int right = seen.Max(p => p.Item1), bottom = seen.Max(p => p.Item2);
+            var anchor = seen.Where(p => p.Item2 == top).OrderBy(p => p.Item1).First();
+            int art = layer.Tiles[anchor.Item1, anchor.Item2].TileIndex;
+            string place = location.DisplayName ?? location.Name;
+            return new ScanTarget($"Decor:{sheet.Id}:{art}:{seen.Count}", text.Get("scan.decor", new { place }), ScanGroup.Everyday,
+                new Rectangle(left * 64, top * 64, (right - left + 1) * 64, (bottom - top + 1) * 64));
+        }
         return null;
     }
 }
