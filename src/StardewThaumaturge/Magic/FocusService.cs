@@ -31,6 +31,115 @@ internal sealed class FocusService
     {
         this.helper = helper;
         this.effects = effects;
+        helper.Events.GameLoop.UpdateTicked += (_, _) => MoveBolts();
+        helper.Events.Display.RenderedWorld += (_, e) => DrawBolts(e.SpriteBatch);
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) => bolts.Clear();
+    }
+
+    // ---- The bare wand's zap: a homing bolt, so the essence is never wasted on a miss.
+
+    private sealed class Zapped
+    {
+        public GameLocation Location = null!;
+        public Monster Target = null!;
+        public Vector2 At;
+        public int Age;
+    }
+
+    private const float BoltSpeed = 14f;
+    private readonly List<Zapped> bolts = new();
+
+    /// <summary>Monsters close enough to zap, nearest to the aimed tile first.</summary>
+    private static IEnumerable<Monster> InRange(Farmer who, Vector2 aim)
+        => who.currentLocation.characters.OfType<Monster>()
+            .Where(m => m.Health > 0 && !m.IsInvisible && Vector2.Distance(m.Tile, who.Tile) <= Foci.ZapRange)
+            .OrderBy(m => Vector2.Distance(m.Tile, aim));
+
+    /// <summary>
+    /// Whether this press should zap: always with no focus; with a combat focus never (it does better);
+    /// with another focus when aiming at a monster, or at nothing in particular with one close by.
+    /// Blink only zaps when aimed, so it can still be used to get away.
+    /// </summary>
+    public bool WantsZap(Farmer who, Vector2 aim)
+    {
+        var nearest = InRange(who, aim).FirstOrDefault();
+        if (nearest == null)
+            return false;
+        var focus = Selected(who);
+        if (focus == null)
+            return true;
+        if (Foci.IsCombat(focus))
+            return false;
+        return Vector2.Distance(nearest.Tile, aim) <= 1.5f || (focus != "Blink" && !who.currentLocation.objects.ContainsKey(aim));
+    }
+
+    /// <summary>Sends a bolt at the monster nearest the aimed tile. False if there is none or no essence.</summary>
+    public bool Zap(Farmer who, Vector2 aim)
+    {
+        if (InRange(who, aim).FirstOrDefault() is not { } target)
+            return false;
+        var bag = PlayerData.Essence(who);
+        if (bag.Total < Foci.ZapCost)
+            return false;
+        double now = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
+        if (now < cooldownUntil)
+            return true;
+        cooldownUntil = now + 450;
+        bag.TrySpendAny(Foci.ZapCost);
+        PlayerData.SaveEssence(who, bag);
+        PlayerData.Did(who, "zapped");
+        bolts.Add(new Zapped { Location = who.currentLocation, Target = target, At = who.Position + new Vector2(32, -32) });
+        Game1.playSound("thunder_small");
+        return true;
+    }
+
+    public void NoEssence() => Say("focus.no-essence");
+
+    private void MoveBolts()
+    {
+        if (bolts.Count == 0 || !Context.IsWorldReady || !Game1.shouldTimePass())
+            return;
+        var who = Game1.player;
+        for (int i = bolts.Count - 1; i >= 0; i--)
+        {
+            var bolt = bolts[i];
+            // The target may die first (another bolt, a sword): seek the next one.
+            if (bolt.Target.Health <= 0 || !bolt.Location.characters.Contains(bolt.Target))
+            {
+                var next = bolt.Location.characters.OfType<Monster>().Where(m => m.Health > 0 && !m.IsInvisible)
+                    .OrderBy(m => Vector2.Distance(m.Position, bolt.At)).FirstOrDefault();
+                if (next == null || Vector2.Distance(next.Position, bolt.At) > Foci.ZapRange * 64)
+                {
+                    bolts.RemoveAt(i);
+                    continue;
+                }
+                bolt.Target = next;
+            }
+            if (bolt.Location != who.currentLocation || ++bolt.Age > 180)
+            {
+                bolts.RemoveAt(i);
+                continue;
+            }
+            var to = bolt.Target.GetBoundingBox().Center.ToVector2() - bolt.At;
+            if (to.Length() <= BoltSpeed + 8)
+            {
+                bolt.Location.damageMonster(bolt.Target.GetBoundingBox(), Foci.ZapDamage, Foci.ZapDamage + 4, false, 0f, 100, 0f, 1f, false, who);
+                bolts.RemoveAt(i);
+                continue;
+            }
+            to.Normalize();
+            bolt.At += to * BoltSpeed;
+        }
+    }
+
+    private void DrawBolts(SpriteBatch b)
+    {
+        if (!Context.IsWorldReady)
+            return;
+        int row = Catalog.FocusNames.ToList().IndexOf("Spark");
+        foreach (var bolt in bolts.Where(z => z.Location == Game1.currentLocation))
+            b.Draw(Textures.Get("focus-effects"), Game1.GlobalToLocal(Game1.viewport, bolt.At), new Rectangle(bolt.Age / 4 % 4 * 16, row * 16, 16, 16),
+                Color.White, 0f, new Vector2(8, 8), 4f, SpriteEffects.None, 1f);
     }
 
     public static HashSet<string> Learned(Farmer who) => PlayerData.Set(who, LearnedKey);

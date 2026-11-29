@@ -212,5 +212,13 @@ public static class Foci
 
     public static int Reach(string focus, bool wider) => (focus switch { "Blink" => 4, "Delve" => 4, "Ember" or "Spark" or "Rime" => 5, _ => 3 }) + (wider ? 2 : 0);
 
-    public static int Damage(string focus, bool stronger) => (focus switch { "Ember" => 18, "Rime" => 10, "Spark" => 14, _ => 0 }) * (stronger ? 2 : 1);
+    // The combat foci are upgrades on the bare wand's zap, so none hits softer than it does.
+    public static int Damage(string focus, bool stronger) => (focus switch { "Ember" => 34, "Rime" => 40, "Spark" => 32, _ => 0 }) * (stronger ? 2 : 1);
+
+    public static bool IsCombat(string? focus) => focus is "Ember" or "Rime" or "Spark";
+
+    /// <summary>The bare wand's homing bolt. 30 damage drops a green slime (24 health) in one.</summary>
+    public const int ZapDamage = 30;
+    public const int ZapCost = 3;
+    public const int ZapRange = 8;
 }

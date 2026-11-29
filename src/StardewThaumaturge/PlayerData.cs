@@ -72,10 +72,8 @@ internal static class PlayerData
             Done = flags,
             Items = items,
             MineLevel = Math.Min(120, who.deepestMineLevel),
-            SkullDepth = Math.Max(0, who.deepestMineLevel - 120),
-            WizardHearts = who.getFriendshipHeartLevelForNPC("Wizard"),
             JunimosSeen = Game1.MasterPlayer.mailReceived.Any(m => m.StartsWith("cc", StringComparison.Ordinal))
-                || (Game1.MasterPlayer.mailReceived.Contains("JojaMember") && who.getFriendshipHeartLevelForNPC("Wizard") >= 3),
+                || Game1.MasterPlayer.mailReceived.Contains("JojaMember"),
         };
     }
 }

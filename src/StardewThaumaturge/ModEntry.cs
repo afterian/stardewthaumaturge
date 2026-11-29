@@ -220,6 +220,15 @@ public sealed class ModEntry : Mod
         }
         if (WandService.TierOf(item) is { } tier)
         {
+            // A monster close by: the bare wand zaps it (a combat focus takes over once chosen).
+            bool wantsZap = s.Foci.WantsZap(who, tile);
+            if (wantsZap && s.Foci.Zap(who, tile))
+                return true;
+            if (wantsZap && FocusService.Selected(who) == null && s.Wand.Target(who, tier) == null)
+            {
+                s.Foci.NoEssence();
+                return true;
+            }
             // Near a wellspring the held button drains it; otherwise the chosen focus is cast. The drain
             // range is wide, so aiming at a rock or weed, or having a monster close, still casts.
             bool busy = location.objects.ContainsKey(tile)

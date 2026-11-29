@@ -140,7 +140,7 @@ public static class Catalog
     {
         new MagicRecipe("witchlight", Station.Cauldron, "witchlight", "Witchlight", 1, I(("388", 2), ("382", 1)), E((Essence.Light, 5))),
         new MagicRecipe("bright-coal", Station.Cauldron, "bright-coal", "BrightCoal", 2, I(("382", 5)), E((Essence.Fire, 8))),
-        new MagicRecipe("arcane-alloy", Station.Cauldron, "arcane-alloy", "ArcaneAlloy", 1, I(("335", 1)), E((Essence.Earth, 8), (Essence.Fire, 5))),
+        new MagicRecipe("arcane-alloy", Station.Cauldron, "arcane-alloy", "ArcaneAlloy", 1, I(("334", 1)), E((Essence.Earth, 8), (Essence.Fire, 5))),
         new MagicRecipe("woven-cloth", Station.Cauldron, "woven-cloth", "WovenCloth", 1, I(("771", 10)), E((Essence.Air, 8), (Essence.Light, 3))),
         new MagicRecipe("elderwood-seed", Station.Cauldron, "elderwood", "ElderwoodSeed", 1, I(("309", 1)), E((Essence.Earth, 10))),
         new MagicRecipe("cinder-seed", Station.Cauldron, "cinder-flower", "CinderFlower", 2, I(("418", 1)), E((Essence.Fire, 8))),

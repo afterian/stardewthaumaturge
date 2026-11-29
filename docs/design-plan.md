@@ -69,6 +69,7 @@ The Almanac keeps a **scan collection** with pages to fill, like the shipping an
 | Moonwood | 150 | Drains twice as fast; 2 focus upgrade slots |
 | Starmetal Staff | 300 | Drains from 7 tiles away (other wands: 5) |
 
+- **Zap** is built into every wand: with a monster within eight tiles, a homing bolt costs 3 essence of any kind and does 30 damage (one green slime). Ember, Rime and Spark are its upgrades; more combat abilities can grow from here. No friendship is needed anywhere (2026-11-29).
 - **Foci** change what the wand does. Switch with the focus wheel. Each can take **upgrades**: Stronger, Thrifty, Wider, Lucky.
 
 | Focus | Uses | Does |
@@ -190,7 +191,7 @@ A golem is a **tiny exo-suit that a Junimo climbs into and drives**.
 
 **Upgrades** (one per essence): Swift (Air), Strong backpack (Earth), Fierce (Fire), Far-sighted (Water), Clever (Light: filters, replanting), Sturdy (Shadow).
 
-**Getting them:** unlocked when the Junimos appear (one Community Center bundle; on the Joja route, 3 hearts with the Wizard). Golems never trample crops or block doors.
+**Getting them:** unlocked when the Junimos appear (one Community Center bundle; on the Joja route, once you join). Golems never trample crops or block doors.
 
 ## 9. Murk
 
@@ -206,9 +207,9 @@ The guidebook and the research tree in one, like the Tinkerer's Journal: chapter
 | **2. The Wand** (15 things scanned) | Twig Wand (5), Quick Draw: faster draining (10), Essence Crystals (5), Glimmer Sense: hints at nearby wellsprings (10) |
 | **3. Cauldron and Garden** (essence drawn with a wand) | Cauldron (10), Witchlight (5), Bright Coal (5), Arcane Alloy (10), Woven Cloth (10), Elderwood (10), Cinder Flower (5), Transmute bars (15), Ore doubling (20), Copy materials: clay, slime, fibre (15), Distiller (15), Essence Jar (10), Hungry Chest (10) |
 | **4. Junimo Helpers** (Junimos appear) | Golem Bell and Straw rig (10), Gather (5), Harvest (10), Porter (10), Water (10), Elderwood rig (15), Lumber (10), Rancher (15), Tender (15), Stone rig (20), Golem hats (5) |
-| **5. Artifice** (Mines 80, Wizard 4 hearts) | Arcane Workbench (15), Elderwood Wand (20), Ember, Rime, Delve, Spark, Lantern, Bloom foci (10 each), Focus upgrades (20), Seer's Spectacles (15), Wayfarer Boots (15), Essence Locket (15), Charging Pedestal (15), Swift and Warding paving (5 each), Arcane Lamp (10) |
-| **6. Imbuing** (Mines 120, Wizard 5 hearts) | Imbuing Altar and pedestals (25), Moonwood (20), Wellspring Jar (30), Empowered axe, pickaxe, hoe, can, sword (15 each), Extra enchants (20), Ward Ring (20), Growth and Fertility Lamps (15 each), Iron rig (25), Golem upgrades (20), Guard and Fisher (20), Trotting Trunk (25) |
-| **7. Deep Magic** (Skull Cavern 25, Wizard 7 hearts) | Moonwood Wand (30), Blink and Mason foci (15 each), Twin Mirrors (25), Self-Stirring Cauldron (25), Murk lore and Shimmer Leaf (10), Essence Beans (20), The Hoarder, a night trader (15) |
+| **5. Artifice** (Mines 10) | Arcane Workbench (15), Elderwood Wand (20), Ember, Rime, Delve, Spark, Lantern, Bloom foci (10 each), Focus upgrades (20), Seer's Spectacles (15), Wayfarer Boots (15), Essence Locket (15), Charging Pedestal (15), Swift and Warding paving (5 each), Arcane Lamp (10) |
+| **6. Imbuing** (Mines 40) | Imbuing Altar and pedestals (25), Moonwood (20), Wellspring Jar (30), Empowered axe, pickaxe, hoe, can, sword (15 each), Extra enchants (20), Ward Ring (20), Growth and Fertility Lamps (15 each), Iron rig (25), Golem upgrades (20), Guard and Fisher (20), Trotting Trunk (25) |
+| **7. Deep Magic** (Mines 80) | Moonwood Wand (30), Blink and Mason foci (15 each), Twin Mirrors (25), Self-Stirring Cauldron (25), Murk lore and Shimmer Leaf (10), Essence Beans (20), The Hoarder, a night trader (15) |
 | **8. The Beyond** (Ginger Island volcano) | Beyond Gate (40), Starmetal (30), Starmetal Staff (40), Starfall focus (40), the boss |
 
 **Empowered tools** add one power to your own iridium tool: the axe fells a whole tree and pulls the drops to you; the pickaxe hints at ore and gems in rocks; the hoe tills a wide patch; the watering can keeps soil wet two days; the sword pushes monsters back with a gust.

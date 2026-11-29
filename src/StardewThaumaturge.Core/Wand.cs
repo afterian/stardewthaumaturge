@@ -60,6 +60,16 @@ public sealed class EssenceBag
         return true;
     }
 
+    /// <summary>Spends essence of any kind, taking from whatever there is most of.</summary>
+    public bool TrySpendAny(int n)
+    {
+        if (Total < n)
+            return false;
+        for (; n > 0; n--)
+            amounts[Array.IndexOf(amounts, amounts.Max())]--;
+        return true;
+    }
+
     public bool TrySpend(Essence e, int n) => TrySpend(new Dictionary<Essence, int> { [e] = n });
 }
 

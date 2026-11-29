@@ -18,8 +18,6 @@ public sealed record GuideState
     public IReadOnlyCollection<string> Done { get; init; } = Array.Empty<string>();
     public IReadOnlyCollection<string> Items { get; init; } = Array.Empty<string>();
     public int MineLevel { get; init; }
-    public int SkullDepth { get; init; }
-    public int WizardHearts { get; init; }
     public bool JunimosSeen { get; init; }
 
     public bool Has(string item) => Items.Contains(item);
@@ -36,6 +34,10 @@ public static class Almanac
     /// <summary>Chapters 1 to this are playable; The Beyond waits for its art.</summary>
     public const int BuiltChapters = 7;
     public const int ScansForChapterTwo = 15;
+    // Mine levels that open the later chapters: the wand is for the Mines, so it starts early.
+    public const int FociMineLevel = 10;
+    public const int ImbuingMineLevel = 40;
+    public const int DeepMineLevel = 80;
     public const string LetterGiftFlag = "chapter-gift-";
 
     private static AlmanacEntry A(string id, int chapter, int cost, params string[] recipes) => new(id, chapter, cost, recipes);
@@ -44,7 +46,7 @@ public static class Almanac
     {
         A("lens", 1, 0), A("scanning", 1, 0), A("wellsprings", 1, 0), A("types", 1, 5), A("lost-pages", 1, 5),
 
-        A("twig-wand", 2, 5, "TwigWand"), A("draining", 2, 0), A("quick-draw", 2, 10), A("crystals", 2, 5), A("glimmer-sense", 2, 10),
+        A("twig-wand", 2, 5, "TwigWand"), A("wand-zap", 2, 0), A("draining", 2, 0), A("quick-draw", 2, 10), A("crystals", 2, 5), A("glimmer-sense", 2, 10),
 
         A("cauldron", 3, 10, "Cauldron"), A("witchlight", 3, 5), A("bright-coal", 3, 5), A("arcane-alloy", 3, 10), A("woven-cloth", 3, 10),
         A("elderwood", 3, 10), A("cinder-flower", 3, 5), A("transmute", 3, 15), A("ore-doubling", 3, 20), A("copying", 3, 15),
@@ -112,9 +114,9 @@ public static class Almanac
         // Opens as soon as the wand has held essence, so there is always something to spend it on.
         3 => ChapterOpen(2, s) && s.Did("drained"),
         4 => ChapterOpen(2, s) && s.JunimosSeen,
-        5 => ChapterOpen(3, s) && s.MineLevel >= 80 && s.WizardHearts >= 4,
-        6 => ChapterOpen(5, s) && s.MineLevel >= 120 && s.WizardHearts >= 5,
-        7 => ChapterOpen(6, s) && s.SkullDepth >= 25 && s.WizardHearts >= 7,
+        5 => ChapterOpen(3, s) && s.MineLevel >= FociMineLevel,
+        6 => ChapterOpen(5, s) && s.MineLevel >= ImbuingMineLevel,
+        7 => ChapterOpen(6, s) && s.MineLevel >= DeepMineLevel,
         _ => false,
     };
 

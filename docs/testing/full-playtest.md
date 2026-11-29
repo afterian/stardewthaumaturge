@@ -1,6 +1,6 @@
 # Full feature play-test
 
-Version 0.7.6: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
+Version 0.8.0: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
 
 ## Automatic
 
@@ -32,6 +32,8 @@ Set `"TestMode": true` and `"ChapterGates": false` in `Mods/StardewThaumaturge/c
 | `thaum_learn` | Learns every entry and recipe |
 | `thaum_essence` | Fills your wand |
 | `thaum_where` | Lists the wellsprings |
+
+**Zap (new in 0.8.0):** with any wand, use it while a monster is within eight tiles; a bolt homes in for 3 essence and drops a green slime. Foci open at Mines level 10, Imbuing at 40, Deep Magic at 80, with no friendship needed.
 
 Keys: **K** opens the Almanac, **R** (right stick click) chooses a focus while holding a wand.
 

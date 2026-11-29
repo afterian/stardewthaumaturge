@@ -734,6 +734,26 @@ internal sealed partial class SelfTest
         yield return 1;
     }
 
+    private IEnumerable<int> ZapCheck()
+    {
+        var farm = Game1.currentLocation;
+        var learned = PlayerData.Set(Who, Ids.Prefix + "/Foci");
+        var chosen = Who.modData[Ids.Prefix + "/Focus"];
+        Who.modData.Remove(Ids.Prefix + "/Foci");
+        var slime = new StardewValley.Monsters.GreenSlime(Who.Position + new Vector2(4 * 64, 0));
+        farm.characters.Add(slime);
+        yield return 32;
+        int before = PlayerData.Essence(Who).Total;
+        Check("the bare wand zaps a slime from a distance", s.Use(Who.Tile + new Vector2(0, 1)) && PlayerData.Essence(Who).Total == before - Foci.ZapCost, $"{before} -> {PlayerData.Essence(Who).Total}, slime health {slime.Health}");
+        yield return 4;
+        pendingShot = "zap";
+        yield return 90;
+        Check("one zap kills a green slime", !farm.characters.Contains(slime), slime.Health.ToString());
+        farm.characters.Remove(slime);
+        PlayerData.SaveSet(Who, Ids.Prefix + "/Foci", learned);
+        Who.modData[Ids.Prefix + "/Focus"] = chosen;
+    }
+
     private IEnumerable<int> FocusCasts()
     {
         foreach (var t in GoToYard()) yield return t;
@@ -781,6 +801,7 @@ internal sealed partial class SelfTest
         foreach (var t in Cast("Spark", At(0, 5))) yield return t;
         farm.characters.Remove(slime);
         farm.terrainFeatures[At(2, 6)] = new HoeDirt(0);
+        foreach (var t in ZapCheck()) yield return t;
         foreach (var t in Cast("Bloom", At(2, 6))) yield return t;
         Check("Bloom waters", ((HoeDirt)farm.terrainFeatures[At(2, 6)]).state.Value == HoeDirt.watered);
         foreach (var t in Cast("Lantern", At(-2, 6))) yield return t;
