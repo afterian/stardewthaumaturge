@@ -32,7 +32,7 @@ public readonly record struct SpawnSpot(string Location, int X, int Y);
 public static class SpawnDirector
 {
     /// <summary>No two wellsprings in one location closer than this (tiles).</summary>
-    public const int MinDistance = 15;
+    public const int MinDistance = 8;
 
     public static readonly IReadOnlyList<WellspringArea> Areas = new[]
     {

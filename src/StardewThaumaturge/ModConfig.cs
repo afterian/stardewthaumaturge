@@ -15,7 +15,7 @@ public sealed class ModConfig
     public bool SkipScanGame { get; set; } = false;
 
     /// <summary>How many wellsprings exist in the world at once.</summary>
-    public int WellspringCount { get; set; } = 12;
+    public int WellspringsInWorld { get; set; } = 60;
 
     /// <summary>Opens the focus wheel while a wand is in hand.</summary>
     public KeybindList FocusKey { get; set; } = KeybindList.Parse("R, RightStick");

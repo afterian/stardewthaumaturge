@@ -28,7 +28,7 @@ internal static class ConfigMenu
         menu.AddBoolOption(manifest, () => get().Enabled, v => get().Enabled = v, T("config.enabled"));
         menu.AddKeybindList(manifest, () => get().AlmanacKey, v => get().AlmanacKey = v, T("config.almanac-key"));
         menu.AddBoolOption(manifest, () => get().SkipScanGame, v => get().SkipScanGame = v, T("config.skip-scan"));
-        menu.AddNumberOption(manifest, () => get().WellspringCount, v => get().WellspringCount = v, T("config.wellsprings"), min: 4, max: 30);
+        menu.AddNumberOption(manifest, () => get().WellspringsInWorld, v => get().WellspringsInWorld = v, T("config.wellsprings"), min: 10, max: 120, interval: 5);
         menu.AddKeybindList(manifest, () => get().FocusKey, v => get().FocusKey = v, T("config.focus-key"));
         menu.AddBoolOption(manifest, () => get().MurkEnabled, v => get().MurkEnabled = v, T("config.murk"));
         menu.AddBoolOption(manifest, () => get().ChapterGates, v => get().ChapterGates = v, T("config.gates"));

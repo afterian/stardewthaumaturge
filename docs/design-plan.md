@@ -25,7 +25,7 @@ Check the golems, put something in the Distiller, then go looking: hold the Seer
 - A partly drained wellspring stays as it is, so finishing it is what brings the next one.
 - If your wand is already full of an essence, the extra turns into a little Insight, so you can always finish a wellspring.
 - **Spawns are spread evenly.** The world is split into areas (farm surroundings, town, forest, mountain, beach, desert, island, mines). A new wellspring goes to the area with the fewest, at least a set distance from the others, and not where the last one popped.
-- About 12 exist at once (more after unlocking new areas). One mine wellspring waits every 10 floors or so.
+- About 60 exist at once, at least 8 tiles apart (a setting changes the number).
 - Only the lens (later the Spectacles) shows them. A faint glimmer gives away nearby ones.
 
 **Sizes:** Small (about 20 essence), Medium (50), Large (100).

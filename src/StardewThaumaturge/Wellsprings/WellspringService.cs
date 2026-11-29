@@ -169,7 +169,7 @@ internal sealed class WellspringService
         farm.modData.TryGetValue(Ids.LastEmptied, out string? lastEmptied);
         var random = Utility.CreateRandom(Game1.uniqueIDForThisGame, today, list.Count);
         var spots = new Dictionary<string, List<SpawnSpot>>();
-        int target = Math.Clamp(config().WellspringCount, 1, 40);
+        int target = Math.Clamp(config().WellspringsInWorld, 1, 150);
 
         while (list.Count < target)
         {

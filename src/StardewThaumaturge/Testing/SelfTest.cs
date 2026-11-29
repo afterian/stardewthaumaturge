@@ -356,13 +356,14 @@ internal sealed class SelfTest
         s.Wellsprings.Write(new List<Wellspring>());
         s.Wellsprings.TopUp();
         var all = s.Wellsprings.All.ToList();
-        Check($"{s.Config().WellspringCount} wellsprings spawn", all.Count == s.Config().WellspringCount, all.Count.ToString());
+        Check($"{s.Config().WellspringsInWorld} wellsprings spawn", all.Count == s.Config().WellspringsInWorld, all.Count.ToString());
         var open = WellspringService.OpenAreas();
         var counts = open.Select(a => all.Count(w => w.Area == a.Id)).ToList();
         Check("they are spread evenly over the open areas", counts.Max() - counts.Min() <= 1, string.Join(", ", open.Select((a, i) => $"{a.Id}={counts[i]}")));
         Check("none crowd each other", all.All(w => SpawnDirector.FarEnough(new SpawnSpot(w.Location, w.X, w.Y), all.Where(o => o != w))));
         Check("each is on open ground in a real place", all.All(w => Game1.getLocationFromName(w.Location) is { } l && SpotFinder.IsGood(l, new Point(w.X, w.Y))));
 
+        report.AppendLine("       per place: " + string.Join(", ", all.GroupBy(w => w.Location).Select(g => g.Key + " " + g.Count())));
         var target = all.FirstOrDefault(w => w.Location == "Forest") ?? all[0];
         ClearPockets();
         Hold(Ids.QLens);
@@ -478,7 +479,7 @@ internal sealed class SelfTest
         Check("the emptied area is remembered", farm.modData.TryGetValue(Ids.LastEmptied, out var area) && area == "town", area ?? "none");
         s.Wellsprings.TopUp();
         var all = s.Wellsprings.All.ToList();
-        Check("new ones appear the next morning", all.Count == s.Config().WellspringCount, all.Count.ToString());
+        Check("new ones appear the next morning", all.Count == s.Config().WellspringsInWorld, all.Count.ToString());
         Check("new ones are full", all.All(w => w.MainAmount + w.SecondAmount == SpawnDirector.Total(w.Size)));
         yield return 1;
     }
