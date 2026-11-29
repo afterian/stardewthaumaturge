@@ -34,7 +34,7 @@ internal sealed class WandService
         this.config = config;
         helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         helper.Events.Display.RenderedHud += OnRenderedHud;
-        helper.Events.Display.RenderedWorld += (_, e) => DrawChannel(e.SpriteBatch);
+        helper.Events.Display.RenderedWorld += (_, e) => { DrawChannel(e.SpriteBatch); DrawAim(e.SpriteBatch); };
         helper.Events.World.ObjectListChanged += OnObjectListChanged;
         helper.Events.Player.InventoryChanged += OnInventoryChanged;
         helper.Events.GameLoop.DayStarted += (_, _) => SpawnLostPage();
@@ -133,6 +133,43 @@ internal sealed class WandService
         int amount = (int)pending;
         pending -= amount;
         Drain(who, spring, tier, amount);
+    }
+
+    /// <summary>
+    /// The right stick's direction while it is tilted (world axes, y down), for a precision shot; null when
+    /// it rests. Clicking the stick still opens the focus wheel.
+    /// </summary>
+    public static Vector2? Aim()
+    {
+        if (!Game1.game1.IsActive)
+            return null;
+        var pad = Microsoft.Xna.Framework.Input.GamePad.GetState(PlayerIndex.One);
+        if (!pad.IsConnected)
+            return null;
+        var stick = pad.ThumbSticks.Right;
+        if (stick.Length() < 0.45f)
+            return null;
+        return Vector2.Normalize(new Vector2(stick.X, -stick.Y));
+    }
+
+    /// <summary>The aiming line: dots out from the wand along the right stick.</summary>
+    private void DrawAim(SpriteBatch b)
+    {
+        if (draining != null || !Context.IsPlayerFree || TierOf(Game1.player.CurrentItem) == null || Aim() is not { } dir)
+            return;
+        var who = Game1.player;
+        var start = Hand(who);
+        double ms = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
+        for (int i = 1; i <= Foci.ZapRange; i++)
+        {
+            var at = start + dir * (i * 64 - (float)(ms / 20 % 64));
+            if (Vector2.Distance(at, start) < 40)
+                continue;
+            float fade = 1f - i / (float)(Foci.ZapRange + 1);
+            b.Draw(Textures.Get(ArtCatalog.ScanSparkle), Game1.GlobalToLocal(Game1.viewport, at), new Rectangle(0, 0, 16, 16),
+                Textures.EssenceColour * fade, 0f, new Vector2(8, 8), 2f, SpriteEffects.None, 1f);
+        }
+        who.faceDirection(Math.Abs(dir.X) > Math.Abs(dir.Y) ? (dir.X > 0 ? 1 : 3) : (dir.Y > 0 ? 2 : 0));
     }
 
     /// <summary>Where the held wand's tip is when it points at <paramref name="target"/> (world pixels).</summary>

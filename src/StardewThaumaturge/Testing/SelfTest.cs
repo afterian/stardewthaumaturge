@@ -771,6 +771,20 @@ internal sealed partial class SelfTest
         yield return 90;
         Check("one zap kills a green slime", !farm.characters.Contains(slime), slime.Health.ToString());
         farm.characters.Remove(slime);
+
+        // The right stick's precision shot: straight, no homing, hits what is in line.
+        var target = new StardewValley.Monsters.GreenSlime(Who.Position + new Vector2(5 * 64, 0));
+        var aside = new StardewValley.Monsters.GreenSlime(Who.Position + new Vector2(2 * 64, 3 * 64));
+        farm.characters.Add(target);
+        farm.characters.Add(aside);
+        yield return 32;
+        Check("a precision shot fires along the stick", s.Foci.PreciseZap(Who, new Vector2(1, 0)), $"bolts {s.Foci.BoltsText}; player {Who.Position}; slime {target.GetBoundingBox()}");
+        yield return 6;
+        report.AppendLine($"       bolt {s.Foci.BoltsText}, slime {target.GetBoundingBox()}");
+        yield return 54;
+        Check("it hits the monster in line, not the one beside", !farm.characters.Contains(target) && farm.characters.Contains(aside) && aside.Health == aside.MaxHealth, $"{target.Health} {aside.Health}");
+        farm.characters.Remove(target);
+        farm.characters.Remove(aside);
         PlayerData.SaveSet(Who, Ids.Prefix + "/Foci", learned);
         Who.modData[Ids.Prefix + "/Focus"] = chosen;
     }

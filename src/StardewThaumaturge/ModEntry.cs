@@ -227,6 +227,19 @@ public sealed class ModEntry : Mod
         }
         if (WandService.TierOf(item) is { } tier)
         {
+            // The right stick tilted: a precision shot (or the chosen focus) along it, no cursor needed.
+            if (toolPress && WandService.Aim() is { } aim)
+            {
+                var chosen = FocusService.Selected(who);
+                if (chosen == null)
+                {
+                    if (!s.Foci.PreciseZap(who, aim))
+                        s.Foci.NoEssence();
+                    return letSwing = true;
+                }
+                s.Foci.Cast(who, who.Tile + aim * Core.Foci.Reach(chosen, false));
+                return letSwing = true;
+            }
             // A monster close by: the bare wand zaps it (a combat focus takes over once chosen).
             bool wantsZap = s.Foci.WantsZap(who, tile);
             if (wantsZap && s.Foci.Zap(who, tile))

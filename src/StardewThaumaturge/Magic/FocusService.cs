@@ -41,13 +41,17 @@ internal sealed class FocusService
     private sealed class Zapped
     {
         public GameLocation Location = null!;
-        public Monster Target = null!;
-        public Vector2 At;
+        /// <summary>Null for a precision shot, which flies straight along <see cref="Velocity"/>.</summary>
+        public Monster? Target;
+        public Vector2 At, Velocity;
         public int Age;
     }
 
     private const float BoltSpeed = 14f;
     private readonly List<Zapped> bolts = new();
+
+    /// <summary>Where the bolts in flight are (the play-test follows them).</summary>
+    public string BoltsText => string.Join(" ", bolts.Select(b => $"{b.At.X:0},{b.At.Y:0}"));
 
     /// <summary>Monsters close enough to zap, nearest to the aimed tile first.</summary>
     private static IEnumerable<Monster> InRange(Farmer who, Vector2 aim)
@@ -93,6 +97,25 @@ internal sealed class FocusService
         return true;
     }
 
+    /// <summary>A precision shot along <paramref name="direction"/>: no homing, more damage. False without essence.</summary>
+    public bool PreciseZap(Farmer who, Vector2 direction)
+    {
+        var bag = PlayerData.Essence(who);
+        if (!bag.Has(Foci.ZapCost))
+            return false;
+        double now = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
+        if (now < cooldownUntil)
+            return true;
+        cooldownUntil = now + 450;
+        bag.TrySpend(Foci.ZapCost);
+        PlayerData.SaveEssence(who, bag);
+        PlayerData.Did(who, "zapped");
+        var start = WandService.Tip(who, who.getStandingPosition() + direction * 256);
+        bolts.Add(new Zapped { Location = who.currentLocation, At = start, Velocity = direction * BoltSpeed * 1.4f });
+        Game1.playSound("thunder_small");
+        return true;
+    }
+
     public void NoEssence() => Say("focus.no-essence");
 
     private void MoveBolts()
@@ -103,6 +126,18 @@ internal sealed class FocusService
         for (int i = bolts.Count - 1; i >= 0; i--)
         {
             var bolt = bolts[i];
+            if (bolt.Target == null)
+            {
+                // Precision: straight on until it meets a monster or runs out of range.
+                bolt.At += bolt.Velocity;
+                // The bolt flies at hand height; monsters are judged by where they stand.
+                var hit = bolt.Location.characters.OfType<Monster>().FirstOrDefault(m => m.Health > 0 && !m.IsInvisible && Vector2.Distance(m.GetBoundingBox().Center.ToVector2(), bolt.At + new Vector2(0, 40)) <= 44);
+                if (hit != null)
+                    bolt.Location.damageMonster(hit.GetBoundingBox(), Foci.PreciseDamage, Foci.PreciseDamage + 5, false, 0.5f, 100, 0.1f, 2f, false, who);
+                if (hit != null || bolt.Location != who.currentLocation || ++bolt.Age * bolt.Velocity.Length() > Foci.ZapRange * 64)
+                    bolts.RemoveAt(i);
+                continue;
+            }
             // The target may die first (another bolt, a sword): seek the next one.
             if (bolt.Target.Health <= 0 || !bolt.Location.characters.Contains(bolt.Target))
             {
@@ -120,10 +155,11 @@ internal sealed class FocusService
                 bolts.RemoveAt(i);
                 continue;
             }
-            var to = bolt.Target.GetBoundingBox().Center.ToVector2() - bolt.At;
+            var target = bolt.Target;
+            var to = target.GetBoundingBox().Center.ToVector2() - bolt.At;
             if (to.Length() <= BoltSpeed + 8)
             {
-                bolt.Location.damageMonster(bolt.Target.GetBoundingBox(), Foci.ZapDamage, Foci.ZapDamage + 4, false, 0f, 100, 0f, 1f, false, who);
+                bolt.Location.damageMonster(target.GetBoundingBox(), Foci.ZapDamage, Foci.ZapDamage + 4, false, 0f, 100, 0f, 1f, false, who);
                 bolts.RemoveAt(i);
                 continue;
             }

@@ -201,4 +201,6 @@ public static class Foci
     public const int ZapDamage = 30;
     public const int ZapCost = 3;
     public const int ZapRange = 8;
+    /// <summary>A precision shot (aimed with the right stick) flies straight and hits harder.</summary>
+    public const int PreciseDamage = 45;
 }
