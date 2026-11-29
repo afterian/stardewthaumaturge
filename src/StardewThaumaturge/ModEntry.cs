@@ -32,6 +32,7 @@ internal sealed class Services
     public ScanTargets Targets { get; init; } = null!;
     public WandService Wand { get; init; } = null!;
     public FocusService Foci { get; init; } = null!;
+    public WandHold Hold { get; init; } = null!;
     public StationService Stations { get; init; } = null!;
     public RitualService Rituals { get; init; } = null!;
     public GolemService Golems { get; init; } = null!;
@@ -64,12 +65,15 @@ public sealed class ModEntry : Mod
         var targets = new ScanTargets(helper.Translation, wellsprings);
         var rituals = new RitualService(helper, effects);
         var golems = new GolemService(helper, Monitor, settings);
+        var wand = new WandService(helper, wellsprings, effects, settings);
+        var foci = new FocusService(helper, effects);
         s = new Services
         {
             Helper = helper, Monitor = Monitor, Manifest = ModManifest, Config = settings,
             Content = content, Effects = effects, Wellsprings = wellsprings, Renderer = renderer, Targets = targets,
-            Wand = new WandService(helper, wellsprings, effects, settings),
-            Foci = new FocusService(helper, effects),
+            Wand = wand,
+            Foci = foci,
+            Hold = new WandHold(helper, wand, foci),
             Rituals = rituals,
             Stations = new StationService(helper, rituals, settings),
             Golems = golems,
@@ -182,6 +186,7 @@ public sealed class ModEntry : Mod
             return;
 
         toolPress = e.Button.IsUseToolButton();
+        pressed = e.Button;
         letSwing = false;
         if (Use(e.Cursor.GrabTile) && !letSwing)
             Helper.Input.Suppress(e.Button);
@@ -191,7 +196,7 @@ public sealed class ModEntry : Mod
     private bool toolPress;
     /// <summary>Set when the press cast something: the wand's own swing then plays with it.</summary>
     private bool letSwing;
-    private double hintAfter;
+    private SButton pressed;
 
     /// <summary>Everything the use button can do with this mod, at a target tile. True if it did.</summary>
     private bool Use(Vector2 tile)
@@ -227,47 +232,23 @@ public sealed class ModEntry : Mod
         }
         if (WandService.TierOf(item) is { } tier)
         {
-            // The right stick tilted: a precision shot (or the chosen focus) along it, no cursor needed.
-            if (toolPress && WandService.Aim() is { } aim)
+            // A tap swings: a monster close by gets the zap, or the chosen focus goes with the swing (a
+            // rock for Delve, say). Held a moment, WandHold takes over: drawing or a charged shot.
+            if (s.Foci.WantsZap(who, tile))
+                s.Foci.Zap(who, tile);
+            else if (FocusService.Selected(who) != null && toolPress && (s.Wand.Target(who, tier) == null || location.objects.ContainsKey(tile)))
+                s.Foci.Cast(who, tile);
+            if (toolPress)
             {
-                var chosen = FocusService.Selected(who);
-                if (chosen == null)
-                {
-                    if (!s.Foci.PreciseZap(who, aim))
-                        s.Foci.NoEssence();
-                    return letSwing = true;
-                }
-                s.Foci.Cast(who, who.Tile + aim * Core.Foci.Reach(chosen, false));
+                s.Hold.Press(pressed);
                 return letSwing = true;
             }
-            // A monster close by: the bare wand zaps it (a combat focus takes over once chosen).
-            bool wantsZap = s.Foci.WantsZap(who, tile);
-            if (wantsZap && s.Foci.Zap(who, tile))
-                return letSwing = toolPress;
-            if (wantsZap && FocusService.Selected(who) == null && s.Wand.Target(who, tier) == null)
+            // The action button only ever draws.
+            if (s.Wand.Target(who, tier) != null)
             {
-                s.Foci.NoEssence();
+                s.Hold.StartDrain(pressed);
                 return true;
             }
-            // Near a wellspring the held button drains it; otherwise the chosen focus is cast. The drain
-            // range is wide, so aiming at a rock or weed, or having a monster close, still casts.
-            bool busy = location.objects.ContainsKey(tile)
-                || location.characters.Any(c => c is StardewValley.Monsters.Monster && Vector2.Distance(c.Tile, who.Tile) <= 5);
-            if (s.Wand.Target(who, tier) != null && (!busy || FocusService.Selected(who) == null))
-                return true;
-            if (FocusService.Selected(who) == null && toolPress)
-            {
-                // Nothing in reach: a plain swing, and now and then a word on why nothing happened.
-                double now = Game1.currentGameTime.TotalGameTime.TotalSeconds;
-                if (now >= hintAfter)
-                {
-                    hintAfter = now + 20;
-                    Game1.addHUDMessage(new HUDMessage(Helper.Translation.Get("wand.none-near", new { reach = Core.Wands.Spec(tier).Reach }), HUDMessage.error_type));
-                }
-                return letSwing = true;
-            }
-            if (s.Foci.Cast(who, tile))
-                return letSwing = toolPress;
             return false;
         }
         if (name == "TrottingTrunk")

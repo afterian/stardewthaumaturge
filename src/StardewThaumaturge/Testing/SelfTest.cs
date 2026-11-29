@@ -785,6 +785,35 @@ internal sealed partial class SelfTest
         Check("it hits the monster in line, not the one beside", !farm.characters.Contains(target) && farm.characters.Contains(aside) && aside.Health == aside.MaxHealth, $"{target.Health} {aside.Health}");
         farm.characters.Remove(target);
         farm.characters.Remove(aside);
+
+        // Held, like the slingshot: draws by a wellspring, else charges a shot aimed with the left stick.
+        s.Wellsprings.Write(new List<Wellspring> { new() { Area = "town", Location = "Farm", X = (int)Who.Tile.X + 2, Y = (int)Who.Tile.Y, Amount = 50 } });
+        s.Hold.Begin(Who, WandTier.Moonwood, null);
+        Check("held by a wellspring with the stick at rest, it draws", s.Hold.Mode == HoldMode.Drain && !Who.CanMove);
+        s.Hold.Stop();
+        s.Hold.Begin(Who, WandTier.Moonwood, new Vector2(1, 0));
+        Check("with the stick pushed, it charges a shot instead", s.Hold.Mode == HoldMode.Charge);
+        s.Hold.Stop();
+        Check("letting go frees the farmer", Who.CanMove);
+        s.Wellsprings.Write(new List<Wellspring>());
+        var charged = new StardewValley.Monsters.GreenSlime(Who.Position + new Vector2(0, 4 * 64));
+        farm.characters.Add(charged);
+        yield return 20;
+        int essence = PlayerData.Essence(Who).Total;
+        s.Wand.ForceUse = true;   // stands in for the held button
+        s.Hold.AimOverride = () => charged.GetBoundingBox().Center.ToVector2();
+        s.Hold.Begin(Who, WandTier.Moonwood, new Vector2(0, 1));
+        Check("charging aims at the nearest monster", Vector2.Distance(s.Hold.Reticle, charged.GetBoundingBox().Center.ToVector2()) < 8, s.Hold.Reticle.ToString());
+        for (int i = 0; i < 70; i++) yield return 1;
+        Check("a full charge builds over a second", s.Hold.Mode == HoldMode.Charge && s.Hold.Charge >= 1 && !Who.CanMove, $"{s.Hold.Mode} {s.Hold.Charge:0.00}");
+        pendingShot = "charged-shot";
+        yield return 2;
+        s.Wand.ForceUse = false;   // let go: the next tick fires
+        yield return 1;
+        s.Hold.AimOverride = null;
+        yield return 60;
+        Check("released, the charged bolt hits", !farm.characters.Contains(charged) && PlayerData.Essence(Who).Total == essence - Foci.ZapCost, $"{charged.Health}, essence {essence} -> {PlayerData.Essence(Who).Total}");
+        farm.characters.Remove(charged);
         PlayerData.SaveSet(Who, Ids.Prefix + "/Foci", learned);
         Who.modData[Ids.Prefix + "/Focus"] = chosen;
     }

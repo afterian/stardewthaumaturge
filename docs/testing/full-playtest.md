@@ -1,6 +1,6 @@
 # Full feature play-test
 
-Version 0.11.0: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
+Version 0.12.0: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
 
 ## Automatic
 
@@ -39,7 +39,7 @@ Set `"TestMode": true` and `"ChapterGates": false` in `Mods/StardewThaumaturge/c
 
 **Swung wand (0.10.0):** wands are weapons. Tap use to swing: it zaps or casts at the same time. Hold use near a wellspring: you stop, face it and hold the wand out while drawing. Old wands in your bag are swapped on load.
 
-**Aiming (0.11.0):** tap Square to swing; a monster nearby (the one ahead first) gets a homing zap. Tilt the right stick to see an aiming line, then tap Square for a precision shot: straight, 45 damage, hits what is in line. Clicking the right stick still opens the focus wheel.
+**Wand controls (0.12.0):** tap Square to swing; a nearby monster gets the homing zap, or your focus goes with the swing. Hold Square and you plant your feet: by a wellspring with the left stick at rest you draw from it; otherwise you charge a shot, aim the scanner-style marker with the left stick (the mouse on PC) and let go to fire (30 to 60 damage with charge, 3 essence). Push the stick while drawing to switch to aiming. Clicking the right stick opens the focus wheel.
 
 Keys: **K** opens the Almanac, **R** (right stick click) chooses a focus while holding a wand.
 

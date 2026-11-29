@@ -34,7 +34,7 @@ internal sealed class WandService
         this.config = config;
         helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         helper.Events.Display.RenderedHud += OnRenderedHud;
-        helper.Events.Display.RenderedWorld += (_, e) => { DrawChannel(e.SpriteBatch); DrawAim(e.SpriteBatch); };
+        helper.Events.Display.RenderedWorld += (_, e) => DrawChannel(e.SpriteBatch);
         helper.Events.World.ObjectListChanged += OnObjectListChanged;
         helper.Events.Player.InventoryChanged += OnInventoryChanged;
         helper.Events.GameLoop.DayStarted += (_, _) => SpawnLostPage();
@@ -83,6 +83,11 @@ internal sealed class WandService
     /// The game's button lists hold only keys and the mouse: the controller's X and A are checked here,
     /// and the pad itself is read as well, so a Steam Deck's Square and Cross always work.
     /// </summary>
+    public bool Held() => UseHeld();
+
+    /// <summary>Set while the wand is held to draw (see <see cref="WandHold"/>).</summary>
+    public bool DrainHeld { get; set; }
+
     private bool UseHeld()
     {
         if (ForceUse)
@@ -108,7 +113,7 @@ internal sealed class WandService
         PlayerData.Did(who, "held-wand");
         if (tier >= WandTier.Elderwood)
             PlayerData.Did(who, "held-elderwood-wand");
-        if (!UseHeld() || Target(who, tier) is not { } spring)
+        if (!(ForceUse || DrainHeld && UseHeld()) || Target(who, tier) is not { } spring)
             return;
 
         draining = spring;
@@ -135,43 +140,6 @@ internal sealed class WandService
         Drain(who, spring, tier, amount);
     }
 
-    /// <summary>
-    /// The right stick's direction while it is tilted (world axes, y down), for a precision shot; null when
-    /// it rests. Clicking the stick still opens the focus wheel.
-    /// </summary>
-    public static Vector2? Aim()
-    {
-        if (!Game1.game1.IsActive)
-            return null;
-        var pad = Microsoft.Xna.Framework.Input.GamePad.GetState(PlayerIndex.One);
-        if (!pad.IsConnected)
-            return null;
-        var stick = pad.ThumbSticks.Right;
-        if (stick.Length() < 0.45f)
-            return null;
-        return Vector2.Normalize(new Vector2(stick.X, -stick.Y));
-    }
-
-    /// <summary>The aiming line: dots out from the wand along the right stick.</summary>
-    private void DrawAim(SpriteBatch b)
-    {
-        if (draining != null || !Context.IsPlayerFree || TierOf(Game1.player.CurrentItem) == null || Aim() is not { } dir)
-            return;
-        var who = Game1.player;
-        var start = Hand(who);
-        double ms = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
-        for (int i = 1; i <= Foci.ZapRange; i++)
-        {
-            var at = start + dir * (i * 64 - (float)(ms / 20 % 64));
-            if (Vector2.Distance(at, start) < 40)
-                continue;
-            float fade = 1f - i / (float)(Foci.ZapRange + 1);
-            b.Draw(Textures.Get(ArtCatalog.ScanSparkle), Game1.GlobalToLocal(Game1.viewport, at), new Rectangle(0, 0, 16, 16),
-                Textures.EssenceColour * fade, 0f, new Vector2(8, 8), 2f, SpriteEffects.None, 1f);
-        }
-        who.faceDirection(Math.Abs(dir.X) > Math.Abs(dir.Y) ? (dir.X > 0 ? 1 : 3) : (dir.Y > 0 ? 2 : 0));
-    }
-
     /// <summary>Where the held wand's tip is when it points at <paramref name="target"/> (world pixels).</summary>
     public static Vector2 Tip(Farmer who, Vector2 target)
     {
@@ -193,21 +161,31 @@ internal sealed class WandService
     {
         if (draining is not { } spring || !Context.IsWorldReady || TierOf(Game1.player.CurrentItem) is not { } tier)
             return;
-        var who = Game1.player;
-        var target = WellspringRenderer.WorldCentre(spring);
+        DrawHeld(b, Game1.player, tier, WellspringRenderer.WorldCentre(spring), Textures.Tint(spring.Main), 3f, 0);
+    }
+
+    /// <summary>
+    /// The wand held out towards <paramref name="target"/> with a glow at its tip; <paramref name="pull"/>
+    /// draws it back towards the body (0 to 1) while a shot charges.
+    /// </summary>
+    public static void DrawHeld(SpriteBatch b, Farmer who, WandTier tier, Vector2 target, Color glowColour, float glowScale, float pull)
+    {
         var hand = Hand(who);
         var tip = Tip(who, target);
+        var back = (hand - tip) * 0.35f * pull;
+        hand += back;
+        tip += back;
         var mid = (hand + tip) / 2;
-        // The art points up and to the right (45 degrees); turn it to point at the wellspring.
+        // The art points up and to the right (45 degrees); turn it to point at the target.
         float angle = (float)Math.Atan2(tip.Y - hand.Y, tip.X - hand.X) + MathHelper.PiOver4;
         double ms = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
-        float bob = (float)Math.Sin(ms / 140) * 2;
+        float bob = (float)Math.Sin(ms / 140) * 2 * (1 - pull) + (float)Math.Sin(ms / 30) * pull * 1.5f;
         float depth = Math.Max(0f, who.getStandingPosition().Y / 10000f + (who.FacingDirection == 0 ? -0.0001f : 0.0001f));
         b.Draw(Textures.Get(ArtCatalog.Wands), Game1.GlobalToLocal(Game1.viewport, mid + new Vector2(0, bob)), new Rectangle((int)tier * 16, 0, 16, 16),
             Color.White, angle, new Vector2(8, 8), 4f, SpriteEffects.None, depth);
         int glow = (int)(ms / 90) % 6;
         b.Draw(Textures.Get(ArtCatalog.ScanSparkle), Game1.GlobalToLocal(Game1.viewport, tip + new Vector2(0, bob)), new Rectangle(glow * 16, 0, 16, 16),
-            Textures.Tint(spring.Main), 0f, new Vector2(8, 8), 3f, SpriteEffects.None, depth + 0.00001f);
+            glowColour, 0f, new Vector2(8, 8), glowScale, SpriteEffects.None, depth + 0.00001f);
     }
 
     /// <summary>Takes up to <paramref name="amount"/> essence from the wellspring into the player's wand.</summary>

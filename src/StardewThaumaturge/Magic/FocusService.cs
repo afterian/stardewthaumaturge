@@ -44,7 +44,7 @@ internal sealed class FocusService
         /// <summary>Null for a precision shot, which flies straight along <see cref="Velocity"/>.</summary>
         public Monster? Target;
         public Vector2 At, Velocity;
-        public int Age;
+        public int Age, Damage;
     }
 
     private const float BoltSpeed = 14f;
@@ -98,20 +98,20 @@ internal sealed class FocusService
     }
 
     /// <summary>A precision shot along <paramref name="direction"/>: no homing, more damage. False without essence.</summary>
-    public bool PreciseZap(Farmer who, Vector2 direction)
+    public bool PreciseZap(Farmer who, Vector2 direction, int damage = Foci.PreciseDamage, bool ignoreCooldown = false)
     {
         var bag = PlayerData.Essence(who);
         if (!bag.Has(Foci.ZapCost))
             return false;
         double now = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
-        if (now < cooldownUntil)
+        if (now < cooldownUntil && !ignoreCooldown)
             return true;
         cooldownUntil = now + 450;
         bag.TrySpend(Foci.ZapCost);
         PlayerData.SaveEssence(who, bag);
         PlayerData.Did(who, "zapped");
         var start = WandService.Tip(who, who.getStandingPosition() + direction * 256);
-        bolts.Add(new Zapped { Location = who.currentLocation, At = start, Velocity = direction * BoltSpeed * 1.4f });
+        bolts.Add(new Zapped { Location = who.currentLocation, At = start, Velocity = direction * BoltSpeed * 1.4f, Damage = damage });
         Game1.playSound("thunder_small");
         return true;
     }
@@ -133,7 +133,7 @@ internal sealed class FocusService
                 // The bolt flies at hand height; monsters are judged by where they stand.
                 var hit = bolt.Location.characters.OfType<Monster>().FirstOrDefault(m => m.Health > 0 && !m.IsInvisible && Vector2.Distance(m.GetBoundingBox().Center.ToVector2(), bolt.At + new Vector2(0, 40)) <= 44);
                 if (hit != null)
-                    bolt.Location.damageMonster(hit.GetBoundingBox(), Foci.PreciseDamage, Foci.PreciseDamage + 5, false, 0.5f, 100, 0.1f, 2f, false, who);
+                    bolt.Location.damageMonster(hit.GetBoundingBox(), bolt.Damage, bolt.Damage + 5, false, 0.5f, 100, 0.1f, 2f, false, who);
                 if (hit != null || bolt.Location != who.currentLocation || ++bolt.Age * bolt.Velocity.Length() > Foci.ZapRange * 64)
                     bolts.RemoveAt(i);
                 continue;
