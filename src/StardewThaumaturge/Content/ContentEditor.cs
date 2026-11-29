@@ -26,7 +26,8 @@ internal sealed class ContentEditor
         helper.Events.Content.AssetRequested += OnAssetRequested;
         helper.Events.GameLoop.DayStarted += (_, _) => { CheckLetter(Game1.player); CheckChapterGifts(Game1.player); LearnRecipes(Game1.player); };
         helper.Events.GameLoop.SaveLoaded += (_, _) => LearnRecipes(Game1.player);
-        helper.Events.GameLoop.DayEnding += (_, _) => CheckBrewLetter(Game1.player);
+        // Checked as the day ends too, so a letter earned today is in the mailbox tomorrow morning.
+        helper.Events.GameLoop.DayEnding += (_, _) => { CheckLetter(Game1.player); CheckBrewLetter(Game1.player); CheckChapterGifts(Game1.player); };
     }
 
     private string T(string key) => helper.Translation.Get(key);

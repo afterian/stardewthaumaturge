@@ -26,7 +26,7 @@ namespace StardewThaumaturge.Testing;
 /// most recent save, runs every scenario through the real game, writes a report and screenshots,
 /// and quits WITHOUT saving. It never runs in a normal game. THAUM_SELFTEST_ONLY=a,b runs only those.
 /// </summary>
-internal sealed class SelfTest
+internal sealed partial class SelfTest
 {
     /// <summary>The cleared patch of farm the station and golem scenarios build on (dry, diggable ground).</summary>
     private static Point Yard = new(64, 20);
@@ -138,6 +138,9 @@ internal sealed class SelfTest
         foreach (var (id, run) in Scenarios())
             if (only.Length == 0 || only.Contains(id))
                 queue.Enqueue((id, run));
+        // The journey saves the game (into a folder of its own), so it runs only when named.
+        if (only.Contains("journey"))
+            queue.Enqueue(("journey", Journey));
     }
 
     private IEnumerable<(string, Func<IEnumerable<int>>)> Scenarios() => new (string, Func<IEnumerable<int>>)[]
@@ -174,6 +177,7 @@ internal sealed class SelfTest
     private void Finish()
     {
         s.Helper.Events.GameLoop.UpdateTicked -= OnUpdateTicked;
+        DeleteTempSave();
         string result = failed == 0 && passed > 0 ? "PASS" : "FAIL";
         report.Insert(0, $"THAUM-SELFTEST RESULT: {result} ({passed} passed, {failed} failed, version {s.Manifest.Version})\n");
         Directory.CreateDirectory(folder);

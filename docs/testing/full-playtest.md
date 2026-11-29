@@ -1,10 +1,22 @@
 # Full feature play-test
 
-Version 0.7.0: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
+Version 0.7.6: everything in the design except The Beyond (chapter 8), whose art is not drawn yet.
 
 ## Automatic
 
 `deploy\selftest.bat` builds the mod, starts Stardew with only this mod, loads your latest save (never saved), plays 129 checks across every feature and writes a report and screenshots to `%LOCALAPPDATA%\StardewThaumaturge\selftest\results`. Close the game first.
+
+## Scripted playthrough of the checklist
+
+`powershell -ExecutionPolicy Bypass -File deploy\selftest.ps1 -Only journey` plays the checklist below through the game's own paths: button presses on the mod, the crafting menu, placing and picking up, the mines, sleeping, saving and reloading. Because it sleeps, the loaded farm is first given a new id so it saves into a folder of its own, which is deleted afterwards. Your saves are not written.
+
+Last run 2026-11-29: 59 of 59 checks, after fixing what it found (below). Not covered by it: the K and R keys, online co-op, and how anything feels to play.
+
+Found and fixed on 2026-11-29:
+
+- Nothing spent essence after the first wand (chapter 3 was locked behind Mines 40). It now opens with the first essence, and the Almanac shows a next step.
+- The Wizard's first letter took two nights to arrive.
+- Taking up an essence jar, wellspring jar, twin mirror or pedestal lost what was in it.
 
 ## By hand
 

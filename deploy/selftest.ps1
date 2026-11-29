@@ -6,7 +6,8 @@
 #   deploy\selftest.bat                 (or)  deploy\selftest.ps1 -GamePath "D:\...\Stardew Valley"
 param(
   [string]$GamePath = "",
-  [int]$TimeoutMinutes = 6
+  [int]$TimeoutMinutes = 10,
+  [string]$Only = ""          # comma-separated scenarios; "journey" plays the hand checklist (sleeps, saves a temporary farm, reloads, deletes it)
 )
 $ErrorActionPreference = "Continue"
 $root = Split-Path $PSScriptRoot -Parent
@@ -47,13 +48,14 @@ Expand-Archive -Path $zip.FullName -DestinationPath $mods -Force
 
 $env:THAUM_SELFTEST = "1"
 $env:THAUM_SELFTEST_DIR = $out
+if ($Only) { $env:THAUM_SELFTEST_ONLY = $Only }
 Write-Host "Starting Stardew Valley for the play-test. It loads your latest save (never saved) and closes by itself."
 $proc = Start-Process -FilePath $smapi -ArgumentList @("--mods-path", "`"$mods`"") -WorkingDirectory $GamePath -PassThru
 if (-not $proc.WaitForExit($TimeoutMinutes * 60 * 1000)) {
   Write-Host "Timed out after $TimeoutMinutes minutes; closing the game."
   Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
 }
-Remove-Item Env:THAUM_SELFTEST, Env:THAUM_SELFTEST_DIR -ErrorAction SilentlyContinue
+Remove-Item Env:THAUM_SELFTEST, Env:THAUM_SELFTEST_DIR, Env:THAUM_SELFTEST_ONLY -ErrorAction SilentlyContinue
 
 $log = Join-Path $env:APPDATA "StardewValley\ErrorLogs\SMAPI-latest.txt"
 if (Test-Path $log) {

@@ -42,6 +42,8 @@ internal sealed class Services
     public CompanionService Companions { get; init; } = null!;
     public GardenService Garden { get; init; } = null!;
     public Func<Vector2, bool> Use { get; set; } = _ => false;
+    /// <summary>The mod itself, so the play-test can press buttons on it.</summary>
+    public object Mod { get; set; } = null!;
 }
 
 /// <summary>Mod entry point: builds the services and routes the use button.</summary>
@@ -79,9 +81,11 @@ public sealed class ModEntry : Mod
             Garden = new GardenService(helper, wellsprings, settings),
         };
         s.Use = Use;
+        s.Mod = this;
 
         var harmony = new Harmony(ModManifest.UniqueID);
         StationDraw.Apply(harmony, Monitor);
+        StationKeep.Apply(harmony, Monitor);
 
         helper.Events.GameLoop.GameLaunched += OnGameLaunched;
         helper.Events.Input.ButtonPressed += OnButtonPressed;
