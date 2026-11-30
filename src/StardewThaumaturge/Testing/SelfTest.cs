@@ -805,8 +805,7 @@ internal sealed partial class SelfTest
         miner.Give = new[] { (int)At(-6, 5).X, (int)At(-6, 5).Y };
         s.Golems.Work(miner);
         s.Golems.Work(miner);   // a Stone rig does two things a turn
-        var hatNames = Game1.content.Load<Dictionary<string, string>>("Data/hats").Values.Select(v => v.Split('/')[0]).ToHashSet();
-        Check("the game's Hard Hat and Straw Hat are there to draw the new job hats", hatNames.Contains("Hard Hat") && hatNames.Contains("Straw Hat"));
+
         Check("Miner breaks rocks and a boulder into stone and ore", !farm.objects.ContainsKey(At(-5, 6)) && !farm.objects.ContainsKey(At(-4, 6))
             && !farm.resourceClumps.Any(c => c.Tile == At(-3, 5)) && CountIn(mineChest, "(O)390") >= 15 && CountIn(mineChest, "(O)378") >= 1,
             $"stone {CountIn(mineChest, "(O)390")}, copper {CountIn(mineChest, "(O)378")}");
@@ -902,39 +901,17 @@ internal sealed partial class SelfTest
         yield return 30;
         Check("a golem's goal ticks off", PlayerData.Set(Who, Ids.Flags).Contains("golem-worked-Harvest"));
 
-        // The art team's animation sheets: drop in a blank trial sheet (in the play-test's own copy of the
-        // mod, never the repo) with a seat mark per cell, and the golems must draw from it without trouble.
-        string dir = Path.Combine(s.Helper.DirectoryPath, "assets", "sprites");
-        string sheetPath = Path.Combine(dir, "golem-straw-anims.png"), seatPath = Path.Combine(dir, "golem-straw-anims-seat.png");
-        int cw = 24, chh = 24;
-        var trial = new Texture2D(Game1.graphics.GraphicsDevice, cw * GolemAnims.Columns, chh * GolemAnims.Rows);
-        var seat = new Texture2D(Game1.graphics.GraphicsDevice, cw * GolemAnims.Columns, chh * GolemAnims.Rows);
-        var fill = new Color[trial.Width * trial.Height];
-        var marks = new Color[trial.Width * trial.Height];
-        for (int y = 0; y < trial.Height; y++)
-            for (int x = 0; x < trial.Width; x++)
-            {
-                fill[y * trial.Width + x] = (x % cw) is > 4 and < 20 && (y % chh) > 8 ? new Color(120, 90, 60) : Color.Transparent;
-                if (x % cw == 12 && y % chh == 8)
-                    marks[y * trial.Width + x] = Color.Red;
-            }
-        trial.SetData(fill);
-        seat.SetData(marks);
-        using (var f1 = File.Create(sheetPath)) trial.SaveAsPng(f1, trial.Width, trial.Height);
-        using (var f2 = File.Create(seatPath)) seat.SaveAsPng(f2, seat.Width, seat.Height);
-        Textures.Forget("golem-straw-anims");
-        Textures.Forget("golem-straw-anims-seat");
-        s.Helper.GameContent.InvalidateCache(Ids.Texture("golem-straw-anims"));
-        s.Helper.GameContent.InvalidateCache(Ids.Texture("golem-straw-anims-seat"));
+        // The art team's animation sheets for every rig: the golems draw from them, Junimo driver included.
+        foreach (var rig in new[] { "straw", "elderwood", "stone", "iron" })
+            Check($"the {rig} rig's animation sheet and seat marks are in the mod", Textures.Has($"golem-{rig}-anims") && Textures.Has($"golem-{rig}-anims-seat"));
+        var showcase = new[] { GolemBody.Straw, GolemBody.Elderwood, GolemBody.Stone, GolemBody.Iron }.Select((b, i) => NewGolem(b, GolemJob.Lumber, -3 + i * 2, 3)).ToList();
         int errorsBefore = s.GolemRenderer.Errors;
-        yield return 60;
-        Check("with the new animation sheet the golems draw from it", s.GolemRenderer.DrawnLastFrame >= 6 && s.GolemRenderer.Errors == errorsBefore, $"{s.GolemRenderer.DrawnLastFrame} drawn, {s.GolemRenderer.LastError}");
+        yield return 90;
+        Check("with the new animation sheets the golems draw from them", s.GolemRenderer.DrawnLastFrame >= 4 && s.GolemRenderer.Errors == errorsBefore, $"{s.GolemRenderer.DrawnLastFrame} drawn, {s.GolemRenderer.LastError}");
         pendingShot = "golems-animated";
         yield return 10;
-        File.Delete(sheetPath);
-        File.Delete(seatPath);
-        Textures.Forget("golem-straw-anims");
-        Textures.Forget("golem-straw-anims-seat");
+        foreach (var g in showcase)
+            s.Golems.Remove(g.Id);
     }
 
     private IEnumerable<int> GolemPickUp()

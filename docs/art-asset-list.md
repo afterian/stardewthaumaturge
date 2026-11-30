@@ -189,13 +189,13 @@ Wands are now swung like weapons. The game draws the wand's 16x16 icon (`wands.p
 | 83 | `focus-heartstring.png` | 16x16 | 1 | The Heartstring focus for the focus wheel: a little heart-shaped charm on a red thread |
 | 84 | `heartstring-marker.png` | 16x16 | 4, looping | A beating heart over the chosen villager and at the screen edge pointing to them |
 
-### New golem job hats (asked for 2026-11-30; until then the game's own Hard Hat and Straw Hat stand in)
+### New golem job hats (asked for 2026-11-30; delivered, in game from 0.18.1)
 
 | # | File | Size | Frames | What it is |
 | --- | --- | --- | --- | --- |
 | 85 | `job-hats-more.png` | 16x16 | 2: miner, grass cutter | Two more job hats in the style of `job-hats.png`: a miner's helmet with a lamp, a wide sun hat with a sprig of grass |
 
-### Golem animation sets (asked for 2026-11-30, for the new loader-mech golems)
+### Golem animation sets (asked for 2026-11-30, for the new loader-mech golems; delivered 2026-11-30, 48x48 cells, in game from 0.18.1)
 
 Each rig gets one animation sheet. The game uses it as soon as it is in `artwork/exports/`; until then today's walk and work strips are used. File names and layout are fixed; the cell size is yours.
 

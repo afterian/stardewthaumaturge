@@ -52,6 +52,15 @@ public static class ArtCatalog
     public static readonly ArtSheet GolemItems = new("golem-items", 64, 16);
     public static readonly ArtSheet JobHats = new("job-hats", 112, 16);
     public static readonly ArtSheet JobHatsLate = new("job-hats-late", 32, 16);
+    public static readonly ArtSheet JobHatsMore = new("job-hats-more", 32, 16);   // miner, grass cutter
+    public static readonly ArtSheet GolemStrawAnims = new("golem-straw-anims", 288, 2592);
+    public static readonly ArtSheet GolemElderwoodAnims = new("golem-elderwood-anims", 288, 2592);
+    public static readonly ArtSheet GolemStoneAnims = new("golem-stone-anims", 288, 2592);
+    public static readonly ArtSheet GolemIronAnims = new("golem-iron-anims", 288, 2592);
+    public static readonly ArtSheet GolemStrawSeats = new("golem-straw-anims-seat", 288, 2592);
+    public static readonly ArtSheet GolemElderwoodSeats = new("golem-elderwood-anims-seat", 288, 2592);
+    public static readonly ArtSheet GolemStoneSeats = new("golem-stone-anims-seat", 288, 2592);
+    public static readonly ArtSheet GolemIronSeats = new("golem-iron-anims-seat", 288, 2592);
     public static readonly ArtSheet GolemBell = new("golem-bell", 16, 16);
     public static readonly ArtSheet GolemMarkers = new("golem-markers", 63, 9);
     public static readonly ArtSheet GolemSocket = new("golem-socket", 3, 3);
@@ -99,6 +108,8 @@ public static class ArtCatalog
         WovenCloth, MagicPlants, BeanCrop, BeanCropPods, Saplings, Woods,
         HungryChest, GolemStraw, GolemElderwood, GolemStone, GolemIron, GolemWorkStraw,
         GolemWorkElderwood, GolemWorkStone, GolemWorkIron, GolemItems, JobHats, JobHatsLate,
+        JobHatsMore, GolemStrawAnims, GolemElderwoodAnims, GolemStoneAnims, GolemIronAnims,
+        GolemStrawSeats, GolemElderwoodSeats, GolemStoneSeats, GolemIronSeats,
         GolemBell, GolemMarkers, GolemSocket, GolemUpgrades, GolemCosmeticHats, ArcaneWorkbench,
         SeersSpectacles, WayfarerBoots, EssenceLocket, ChargingPedestal, Paving, ArcaneLamp,
         ImbuingAltar, ImbuingPedestal, RitualEffects, RitualMishaps, StabilityGauge, WellspringJar,

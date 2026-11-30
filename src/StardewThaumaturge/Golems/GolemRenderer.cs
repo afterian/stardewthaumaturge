@@ -279,8 +279,8 @@ internal sealed class GolemRenderer
         int hat = (int)job;
         var (hats, index) = job switch
         {
-            GolemJob.Miner => ("icon-hat-miner", 0),
-            GolemJob.GrassCutter => ("icon-hat-grass", 0),
+            GolemJob.Miner => ("job-hats-more", 0),
+            GolemJob.GrassCutter => ("job-hats-more", 1),
             _ => hat < 7 ? ("job-hats", hat) : ("job-hats-late", hat - 7),
         };
         b.Draw(Textures.Get(hats), at, new Rectangle(index * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, depth);
@@ -343,8 +343,8 @@ internal sealed class GolemRenderer
             int hat = (int)job;
             var (hats, index) = job switch
             {
-                GolemJob.Miner => ("icon-hat-miner", 0),
-                GolemJob.GrassCutter => ("icon-hat-grass", 0),
+                GolemJob.Miner => ("job-hats-more", 0),
+                GolemJob.GrassCutter => ("job-hats-more", 1),
                 _ => hat < 7 ? ("job-hats", hat) : ("job-hats-late", hat - 7),
             };
             b.Draw(Textures.Get(hats), at + new Vector2((head.X - 6) * 4, (head.Y - 9) * 4), new Rectangle(index * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, depth + 0.000002f);
