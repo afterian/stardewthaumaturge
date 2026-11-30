@@ -265,7 +265,7 @@
   "almanac.entry.job-gather.name": "Gather Hat",
   "almanac.entry.job-gather.text": "A golem picks up forage and loose items into a chest.",
   "almanac.entry.job-harvest.name": "Harvest Hat",
-  "almanac.entry.job-harvest.text": "A golem picks ripe crops, and with nothing ripe hoes the bare ground in its area.",
+  "almanac.entry.job-harvest.text": "A golem picks ripe crops, and with nothing ripe hoes the bare ground in its area (grass and rocks are left to the other hats).",
   "almanac.entry.job-porter.name": "Porter Hat",
   "almanac.entry.job-porter.text": "A golem moves items from its take chest to its give chest.",
   "almanac.entry.job-water.name": "Water Hat",

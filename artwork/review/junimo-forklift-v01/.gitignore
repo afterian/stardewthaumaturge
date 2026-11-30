@@ -1,0 +1,5 @@
+# Contains extracted vanilla game pixels. Local review only.
+*
+!.gitignore
+!README.md
+!make_design_sheet.py

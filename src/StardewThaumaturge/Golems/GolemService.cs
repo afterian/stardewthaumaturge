@@ -305,19 +305,9 @@ internal sealed class GolemService
                 yield return (x, y);
     }
 
-    /// <summary>Grass, weeds, twigs and small stones a harvester clears before it hoes.</summary>
-    private static bool Clearable(GameLocation location, Vector2 v)
-    {
-        if (location.terrainFeatures.TryGetValue(v, out var f))
-            return f is Grass;
-        if (location.objects.TryGetValue(v, out var o))
-            return o.IsWeeds() || o.IsTwig() || o.IsBreakableStone() && o.ItemId is "343" or "450";
-        return true;
-    }
-
     /// <summary>
-    /// A harvester with nothing ripe keeps its area hoed: the nearest diggable tile that is bare, or only has
-    /// grass, a weed, a twig or a small stone on it (cleared first).
+    /// A harvester with nothing ripe keeps its area hoed: the nearest diggable tile with nothing on it. Grass
+    /// is the Grass Cutter's job and rocks the Miner's, so a harvester leaves them be.
     /// </summary>
     private bool Till(Golem g, GameLocation location, int radius)
     {
@@ -326,7 +316,7 @@ internal sealed class GolemService
         {
             var v = new Vector2(t.X, t.Y);
             return location.doesTileHaveProperty(t.X, t.Y, "Diggable", "Back") != null && !location.isWaterTile(t.X, t.Y)
-                && Clearable(location, v) && !(location.terrainFeatures.TryGetValue(v, out var f) && f is HoeDirt)
+                && !location.terrainFeatures.ContainsKey(v) && !location.objects.ContainsKey(v)
                 && !location.resourceClumps.Any(c => c.occupiesTile(t.X, t.Y)) && location.getBuildingAt(v) == null
                 && !location.largeTerrainFeatures.Any(l => l.getBoundingBox().Intersects(new Rectangle(t.X * 64, t.Y * 64, 64, 64)))
                 && !(new Vector2(g.HomeX, g.HomeY) == v);
@@ -334,18 +324,6 @@ internal sealed class GolemService
         if (spot is not { } s)
             return false;
         var at = new Vector2(s.X, s.Y);
-        if (location.terrainFeatures.ContainsKey(at))
-            location.terrainFeatures.Remove(at);
-        if (location.objects.TryGetValue(at, out var o))
-        {
-            if (o.IsWeeds() && Game1.random.NextDouble() < 0.5)
-                Carry(g, location, ItemRegistry.Create("(O)771"));
-            else if (o.IsTwig())
-                Carry(g, location, ItemRegistry.Create("(O)388"));
-            else if (o.IsBreakableStone())
-                Carry(g, location, ItemRegistry.Create("(O)390"));
-            location.objects.Remove(at);
-        }
         Move(g, s, 'h');
         return location.makeHoeDirt(at, ignoreChecks: true);
     }

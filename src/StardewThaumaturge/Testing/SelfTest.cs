@@ -785,9 +785,9 @@ internal sealed partial class SelfTest
             var hoer = s.Golems.Place(farm, grassAt + new Vector2(0, 1), GolemBody.Straw);
             hoer.Job = GolemJob.Harvest;
             s.Golems.Save(hoer);
-            for (int turn = 0; turn < 12 && !(farm.terrainFeatures.GetValueOrDefault(grassAt) is HoeDirt && farm.terrainFeatures.GetValueOrDefault(twigAt) is HoeDirt); turn++)
+            for (int turn = 0; turn < 4; turn++)
                 s.Golems.Work(hoer);
-            Check("it clears grass and twigs to hoe", farm.terrainFeatures.GetValueOrDefault(grassAt) is HoeDirt && farm.terrainFeatures.GetValueOrDefault(twigAt) is HoeDirt && !farm.objects.ContainsKey(twigAt),
+            Check("it hoes bare ground but leaves grass and twigs to the other hats", farm.terrainFeatures.GetValueOrDefault(grassAt) is Grass && farm.objects.ContainsKey(twigAt) && farm.terrainFeatures.Values.Any(f => f is HoeDirt { crop: null }),
                 $"{farm.terrainFeatures.GetValueOrDefault(grassAt)?.GetType().Name} {farm.terrainFeatures.GetValueOrDefault(twigAt)?.GetType().Name} grass at {grassAt} home {hoer.HomeX},{hoer.HomeY} route {string.Join(" ", hoer.Route)} worked {hoer.Worked}");
             s.Golems.Remove(hoer.Id);
         }
