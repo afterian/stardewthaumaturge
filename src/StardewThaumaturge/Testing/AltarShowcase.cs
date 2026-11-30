@@ -36,6 +36,7 @@ internal sealed partial class SelfTest
 
         // Everything learned, a Moonwood Wand full of essence.
         Learn();
+        s.Config().ChapterGates = false;   // every chapter open, whatever this farm's progress (not saved to config)
         s.Content.LearnRecipes(Who);
         Who.addItemByMenuIfNecessary(ItemRegistry.Create(Ids.QItem("MoonwoodWand")));
         if (!Who.Items.Any(i => i?.QualifiedItemId == Ids.QAlmanac))
