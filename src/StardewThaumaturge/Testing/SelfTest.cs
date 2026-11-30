@@ -672,8 +672,9 @@ internal sealed partial class SelfTest
         var distiller = Place("Distiller", At(0, 5));
         var jar = Place("EssenceJar", At(1, 5));
         Hold("(O)82", 2);   // Fire Quartz
-        s.Stations.UseDistiller(Who, Game1.currentLocation, At(0, 5), distiller);
-        Check("the distiller takes the item", H.Text(distiller, "Input") != null && Who.Items[0]?.Stack == 1);
+        Who.Position = (At(0, 5) + new Vector2(1, 1)) * 64;
+        Who.faceDirection(2);
+        Check("the distiller takes the item from beside it, wherever the button aims", s.Use(Who.Tile + new Vector2(0, 1)) && H.Text(distiller, "Input") != null && Who.Items[0]?.Stack == 1);
         yield return 20;
         pendingShot = "distilling";
         yield return 5;

@@ -199,16 +199,22 @@ internal sealed class StationService
 
     /// <summary>A cauldron or workbench touching the player whose work is ready to collect.</summary>
     public static Vector2? ReadyMachineBeside(Farmer who)
-        => MachineBeside(who, o => H.Kind(o) is "Cauldron" or "ArcaneWorkbench" && H.Text(o, "Brewing") != null && IsReady(o));
+        => MachineBeside(who, o => H.Kind(o) is "Cauldron" or "ArcaneWorkbench" && H.Text(o, "Brewing") != null && IsReady(o)
+            || H.Kind(o) == "Distiller" && H.Text(o, "Pending") != null);
 
     /// <summary>A station of this kind touching the player that the held item goes into.</summary>
     public static Vector2? MachineFor(Farmer who, Item item)
-    {
-        foreach (var station in new[] { Station.Cauldron, Station.Workbench })
-            if (IsIngredient(item, station) && MachineBeside(who, o => H.Kind(o) == KindOf(station)) is { } tile)
-                return tile;
-        return null;
-    }
+        => MachineBeside(who, o => H.Kind(o) switch
+        {
+            "Cauldron" => IsIngredient(item, Station.Cauldron),
+            "ArcaneWorkbench" => IsIngredient(item, Station.Workbench),
+            "Distiller" => Meltable(item),
+            _ => false,
+        });
+
+    /// <summary>Whether the Distiller can melt this item down.</summary>
+    public static bool Meltable(Item item)
+        => item is SObject o && !o.bigCraftable.Value && Distilling.Melt(Ids.NameOf(o) is { } name ? "M:" + name : o.ItemId, o.Category) > 0;
 
     /// <summary>A placed thing on a tile touching the player (the one in front first).</summary>
     public static Vector2? MachineBeside(Farmer who, Func<SObject, bool> which)
