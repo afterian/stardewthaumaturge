@@ -85,6 +85,7 @@ public static class ArtCatalog
     public static readonly ArtSheet EssenceLocket = new("essence-locket", 16, 16);
     public static readonly ArtSheet ChargingPedestal = new("charging-pedestal", 48, 32);
     public static readonly ArtSheet Paving = new("paving", 32, 16);
+    public static readonly ArtSheet RitualPaving = new("ritual-paving", 64, 16);   // 4 variants
     public static readonly ArtSheet ArcaneLamp = new("arcane-lamp", 32, 32);
     public static readonly ArtSheet ImbuingAltar = new("imbuing-altar", 160, 32);
     public static readonly ArtSheet ImbuingPedestal = new("imbuing-pedestal", 48, 32);
@@ -127,7 +128,7 @@ public static class ArtCatalog
         GolemStrawFishingTip, GolemElderwoodFishingTip, GolemStoneFishingTip, GolemIronFishingTip,
         GolemStrawFishingSeat, GolemElderwoodFishingSeat, GolemStoneFishingSeat, GolemIronFishingSeat,
         GolemBell, GolemMarkers, GolemSocket, GolemUpgrades, GolemCosmeticHats, ArcaneWorkbench,
-        SeersSpectacles, WayfarerBoots, EssenceLocket, ChargingPedestal, Paving, ArcaneLamp,
+        SeersSpectacles, WayfarerBoots, EssenceLocket, ChargingPedestal, Paving, RitualPaving, ArcaneLamp,
         ImbuingAltar, ImbuingPedestal, RitualEffects, RitualMishaps, StabilityGauge, WellspringJar,
         WellspringJarSwirls, EmpowerMarks, WardRing, GardenLamps, TrottingTrunk, TwinMirrors,
         SelfStirringCauldron, Murk, Hoarder, HoarderPortrait, TreeElderwoodSpring, TreeElderwoodSummer,

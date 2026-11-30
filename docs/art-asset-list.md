@@ -264,7 +264,7 @@ While an Imbuing ritual runs, a storm of essence cloud rolls in from off screen,
 | 95 | `ritual-storm-cloud.png` | 64x64 frames, one strip | 8, loops | One billow of dark storm cloud with essence light inside it, churning. The game places 16 of these in a ring around the altar, turning slowly, plus 12 smaller ones inside. Soft edges, so neighbours blend into one wall of cloud |
 | 96 | `ritual-storm-eye.png` | 128x128 frames, one strip | 8, loops | The swirl seen from above over the centre, like a huge faint wellspring; drawn very see-through over the whole ritual so the altar stays visible |
 | 97 | `ritual-storm-bolt.png` | 32x96 frames, one strip | 4, once | A lightning bolt striking down from the cloud ring, in essence colours; the game plays one with each thunder clap |
-| 98 | `ritual-paving.png` | 16x16 tiles, one strip | 1 to 4 variants | Ritual Stone floor tiles, unique to the mod: dark rune-cut paver stones with a faint essence glow in the carving. Laid in a floor round the altar, so they should tile edge to edge; the game picks a variant per tile so a floor is not all alike. The inventory icon is the first tile. Until it lands the game shows the Warding stone tinted violet |
+| 98 | `ritual-paving.png` | 16x16 tiles, one strip | 1 to 4 variants | Ritual Stone floor tiles, unique to the mod: dark rune-cut paver stones with a faint essence glow in the carving. Laid in a floor round the altar, so they should tile edge to edge; the game picks a variant per tile so a floor is not all alike. The inventory icon is the first tile. Delivered 2026-11-30 (4 variants), in game from 0.21.0 |
 
 ### Promotion
 
