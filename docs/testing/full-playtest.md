@@ -43,6 +43,8 @@ Set `"TestMode": true` and `"ChapterGates": false` in `Mods/StardewThaumaturge/c
 
 **Wand controls (0.12.0):** tap Square to swing; a nearby monster gets the homing zap, or your focus goes with the swing. Hold Square and you plant your feet: by a wellspring with the left stick at rest you draw from it; otherwise you charge a shot, aim the scanner-style marker with the left stick (the mouse on PC) and let go to fire (30 to 60 damage with charge, 3 essence). Push the stick while drawing to switch to aiming. Clicking the right stick opens the focus wheel.
 
+**Arcane Workbench (0.16.0):** works like the Cauldron. Every recipe there is one kind of item plus essence (2 Fire Quartz for Ember, 10 Elderwood for the Elderwood Wand); anything needing several items is an Imbuing Altar ritual. Hold the item and use it on the table; it takes the essence from your wand, works for half an hour, then shows a ready bubble. Collect from any tile beside it. If something is missing it says what. With anything else (or a wand, unless the upgrade's parts are all there) it opens the recipe list; picking there decides what a shared part makes.
+
 **More to study (0.15.0):** furnishings painted into the maps (beds, shelves, stoves, benches, lamps, signs) can be scanned, in houses and outdoors. Each different piece counts once.
 
 **Heartstring focus (0.15.3):** buy it in Almanac chapter 5 (5 Insight), make it at the Arcane Workbench (10 fiber, 10 essence; its first recipe) and use it to learn it. Choose it on the focus wheel and cast at a villager within 8 tiles: 50 essence, once a day. +30 friendship now and +30 the first time you talk to them that day; until bed a heart floats over them, a heart at the screen edge points to them, and a box shows where they are.

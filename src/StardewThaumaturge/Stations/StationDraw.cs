@@ -64,14 +64,7 @@ internal static class StationDraw
                     bool ready = StationService.Clock >= H.Int(o, "ReadyAt");
                     Layer("cauldron", Frame(1 + (int)(ms / (ready ? 700 : 300)) % 2));
                     if (ready && Catalog.Magic.FirstOrDefault(r => r.Id == brewing) is { } recipe)
-                    {
-                        // The game's "ready" bubble with what it made, like any machine.
-                        float lift = (float)Math.Sin(ms / 400) * 4;
-                        var bubble = position + new Vector2(-8, -52 + lift);
-                        b.Draw(Game1.mouseCursors, bubble, new Rectangle(141, 465, 20, 24), Color.White * 0.75f * alpha, 0f, Vector2.Zero, 4f, SpriteEffects.None, depth + 0.00005f);
-                        Output(recipe.Output).drawInMenu(b, bubble + new Vector2(8, 4), 0.75f, alpha, depth + 0.00006f, StackDrawType.Hide);
-                        Drawn++;
-                    }
+                        ReadyBubble(b, position, recipe.Output, ms, alpha, depth);
                 }
                 break;
             case "Distiller":
@@ -85,7 +78,15 @@ internal static class StationDraw
                     Layer("self-stirring-cauldron", Frame((int)(ms / 250) % 4));
                 break;
             case "ArcaneWorkbench":
-                if (Near(o, x, y))
+                if (H.Text(o, "Brewing") is { } making)
+                {
+                    bool done = StationService.Clock >= H.Int(o, "ReadyAt");
+                    if (!done && (int)(ms / 250) % 2 == 0)
+                        Layer("arcane-workbench", Frame(1));
+                    if (done && Catalog.Magic.FirstOrDefault(r => r.Id == making) is { } made)
+                        ReadyBubble(b, position, made.Output, ms, alpha, depth);
+                }
+                else if (Near(o, x, y))
                     Layer("arcane-workbench", Frame(1));
                 break;
             case "ChargingPedestal":
@@ -138,6 +139,16 @@ internal static class StationDraw
                     Layer("imbuing-pedestal", Frame(1));
                 break;
         }
+    }
+
+    /// <summary>The game's "ready" bubble with what was made, like any machine.</summary>
+    private static void ReadyBubble(SpriteBatch b, Vector2 position, string output, double ms, float alpha, float depth)
+    {
+        float lift = (float)Math.Sin(ms / 400) * 4;
+        var bubble = position + new Vector2(-8, -52 + lift);
+        b.Draw(Game1.mouseCursors, bubble, new Rectangle(141, 465, 20, 24), Color.White * 0.75f * alpha, 0f, Vector2.Zero, 4f, SpriteEffects.None, depth + 0.00005f);
+        Output(output).drawInMenu(b, bubble + new Vector2(8, 4), 0.75f, alpha, depth + 0.00006f, StackDrawType.Hide);
+        Drawn++;
     }
 
     private static readonly Dictionary<string, Item> outputs = new();

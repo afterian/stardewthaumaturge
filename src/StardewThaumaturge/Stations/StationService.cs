@@ -45,10 +45,9 @@ internal sealed class StationService
         switch (kind)
         {
             case "Cauldron":
-                return UseCauldron(who, location, tile, o);
+                return UseMachine(who, location, tile, o, Station.Cauldron);
             case "ArcaneWorkbench":
-                Game1.activeClickableMenu = new RecipeMenu(helper.Translation, Station.Workbench);
-                return true;
+                return UseMachine(who, location, tile, o, Station.Workbench);
             case "Distiller":
                 UseDistiller(who, location, tile, o);
                 return true;
@@ -178,27 +177,62 @@ internal sealed class StationService
         return matches.FirstOrDefault(r => r.Id == H.Text(cauldron, "Recipe")) ?? matches.FirstOrDefault();
     }
 
-    /// <summary>Whether any Cauldron recipe, learned or not, starts from this item.</summary>
-    public static bool IsCauldronIngredient(Item item)
-        => Catalog.Magic.Any(r => r.Station == Station.Cauldron && Ids.Q(r.Inputs[0].Item) == item.QualifiedItemId);
+    /// <summary>The machine kind each station is placed as.</summary>
+    public static string KindOf(Station station) => station == Station.Cauldron ? "Cauldron" : "ArcaneWorkbench";
 
-    /// <summary>A cauldron touching the player whose brew is ready to collect.</summary>
-    public static Vector2? ReadyCauldronBeside(Farmer who)
-        => CauldronBeside(who, o => H.Text(o, "Brewing") != null && Clock >= H.Int(o, "ReadyAt"));
+    /// <summary>Whether this item goes into any recipe (learned or not) at that station.</summary>
+    public static bool IsIngredient(Item item, Station station)
+        => Catalog.Magic.Any(r => r.Station == station && (station == Station.Cauldron
+            ? Ids.Q(r.Inputs[0].Item) == item.QualifiedItemId
+            : r.Inputs.Any(i => Ids.Q(i.Item) == item.QualifiedItemId)));
 
-    /// <summary>A cauldron on a tile touching the player (the one in front first).</summary>
-    public static Vector2? CauldronBeside(Farmer who, Func<SObject, bool>? which = null)
+    /// <summary>A cauldron or workbench touching the player whose work is ready to collect.</summary>
+    public static Vector2? ReadyMachineBeside(Farmer who)
+        => MachineBeside(who, o => H.Kind(o) is "Cauldron" or "ArcaneWorkbench" && H.Text(o, "Brewing") != null && Clock >= H.Int(o, "ReadyAt"));
+
+    /// <summary>A station of this kind touching the player that the held item goes into.</summary>
+    public static Vector2? MachineFor(Farmer who, Item item)
+    {
+        foreach (var station in new[] { Station.Cauldron, Station.Workbench })
+            if (IsIngredient(item, station) && MachineBeside(who, o => H.Kind(o) == KindOf(station)) is { } tile)
+                return tile;
+        return null;
+    }
+
+    /// <summary>A placed thing on a tile touching the player (the one in front first).</summary>
+    public static Vector2? MachineBeside(Farmer who, Func<SObject, bool> which)
     {
         var at = who.Tile;
         var ahead = at + Utility.DirectionsTileVectors[who.FacingDirection];
         var tiles = new[] { ahead, at }.Concat(Enumerable.Range(0, 9).Select(i => at + new Vector2(i % 3 - 1, i / 3 - 1)));
         foreach (var tile in tiles)
-            if (who.currentLocation.objects.TryGetValue(tile, out var o) && H.Kind(o) == "Cauldron" && (which == null || which(o)))
+            if (who.currentLocation.objects.TryGetValue(tile, out var o) && which(o))
                 return tile;
         return null;
     }
 
-    private bool UseCauldron(Farmer who, GameLocation location, Vector2 tile, SObject cauldron)
+    private static int Have(Farmer who, string reference) => who.Items.CountId(Ids.Q(reference));
+
+    /// <summary>Whether the bag holds every item the recipe needs (0 means "needed, not used up").</summary>
+    public static bool HasItems(Farmer who, MagicRecipe recipe) => recipe.Inputs.All(i => Have(who, i.Item) >= Math.Max(1, i.N));
+
+    /// <summary>
+    /// The learned Workbench recipe the held item starts: the one chosen in the list if it uses that item,
+    /// else one the bag has everything for (the held item as its main part first), else the first that uses it.
+    /// </summary>
+    public static MagicRecipe? WorkbenchRecipe(Farmer who, SObject bench, Item? held)
+    {
+        if (held == null)
+            return null;
+        var uses = RecipeMenu.Available(who, Station.Workbench).Where(r => r.Inputs.Any(i => Ids.Q(i.Item) == held.QualifiedItemId)).ToList();
+        if (uses.Count == 0)
+            return null;
+        return uses.FirstOrDefault(r => r.Id == H.Text(bench, "Recipe"))
+            ?? uses.Where(r => HasItems(who, r)).OrderBy(r => Ids.Q(r.Inputs[0].Item) == held.QualifiedItemId ? 0 : 1).FirstOrDefault()
+            ?? uses[0];
+    }
+
+    private bool UseMachine(Farmer who, GameLocation location, Vector2 tile, SObject cauldron, Station station)
     {
         if (H.Text(cauldron, "Brewing") is { } brewing)
         {
@@ -218,24 +252,37 @@ internal sealed class StationService
             return true;
         }
 
-        if (CauldronRecipe(who, cauldron, who.CurrentItem) is { } make)
+        var make = station == Station.Cauldron ? CauldronRecipe(who, cauldron, who.CurrentItem) : WorkbenchRecipe(who, cauldron, who.CurrentItem);
+        // A wand in hand at the Workbench is the upgrade only when everything else is there; otherwise the list.
+        if (make != null && station == Station.Workbench && WandService.TierOf(who.CurrentItem) != null && !HasItems(who, make))
+            make = null;
+        if (make != null)
         {
             int count = Math.Max(1, make.Inputs[0].N);
             var bag = PlayerData.Essence(who);
+            var missing = station == Station.Workbench
+                ? make.Inputs.Where(i => Have(who, i.Item) < Math.Max(1, i.N)).Select(i => $"{Math.Max(1, i.N)} {ItemRegistry.GetDataOrErrorItem(Ids.Q(i.Item)).DisplayName}").ToList()
+                : new List<string>();
             if (who.CurrentItem!.Stack < count)
                 Say(helper.Translation.Get("cauldron.needs", new { count, name = who.CurrentItem.DisplayName }));
+            else if (missing.Count > 0)
+                Say(helper.Translation.Get("workbench.missing", new { name = RecipeMenu.OutputName(make.Output), items = string.Join(", ", missing) }));
             else if (WandService.Best(who) == null && make.Essence > 0)
                 Say(T("recipe.need-wand"));
             else if (!bag.Has(make.Essence))
                 Say(helper.Translation.Get("cauldron.no-essence", new { amount = make.Essence, have = bag.Total }));
             else
             {
-                who.Items.ReduceId(who.CurrentItem.QualifiedItemId, count);
+                if (station == Station.Cauldron)
+                    who.Items.ReduceId(who.CurrentItem!.QualifiedItemId, count);
+                else
+                    foreach (var input in make.Inputs.Where(i => i.N > 0))
+                        who.Items.ReduceId(Ids.Q(input.Item), input.N);
                 bag.TrySpend(make.Essence);
                 PlayerData.SaveEssence(who, bag);
                 H.Set(cauldron, "Brewing", make.Id);
                 H.Set(cauldron, "ReadyAt", Clock + Catalog.BrewMinutes);
-                PlayerData.Did(who, "cauldron");
+                PlayerData.Did(who, station == Station.Cauldron ? "cauldron" : "workbench");
                 // The essence pours out of the wand into the pot.
                 var to = tile * 64 + new Vector2(32, -16);
                 // Essence pours out of the wand at two a second: a thick stream of big swirling motes, and a
@@ -263,7 +310,8 @@ internal sealed class StationService
         }
 
         // An ingredient whose recipe isn't learned yet: say where to learn it, rather than open the list.
-        if (who.CurrentItem is { } item && Catalog.Magic.FirstOrDefault(r => r.Station == Station.Cauldron && Ids.Q(r.Inputs[0].Item) == item.QualifiedItemId) is { } unknown)
+        if (who.CurrentItem is { } item && WandService.TierOf(item) == null && IsIngredient(item, station)
+            && Catalog.Magic.FirstOrDefault(r => r.Station == station && r.Inputs.Any(i => Ids.Q(i.Item) == item.QualifiedItemId)) is { } unknown)
         {
             Say(helper.Translation.Get("cauldron.learn-first", new { item = item.DisplayName, name = RecipeMenu.OutputName(unknown.Output),
                 entry = helper.Translation.Get($"almanac.entry.{unknown.Entry}.name").ToString() }));
@@ -271,7 +319,7 @@ internal sealed class StationService
         }
 
         // Anything else: the recipe list. Choosing one decides what an item used by several recipes makes.
-        Game1.activeClickableMenu = new RecipeMenu(helper.Translation, Station.Cauldron, recipe =>
+        Game1.activeClickableMenu = new RecipeMenu(helper.Translation, station, recipe =>
         {
             H.Set(cauldron, "Recipe", recipe.Id);
             var input = ItemRegistry.Create(Ids.Q(recipe.Inputs[0].Item));

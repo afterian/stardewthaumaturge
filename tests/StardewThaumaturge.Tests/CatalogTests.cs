@@ -48,9 +48,15 @@ public class CatalogTests
     }
 
     [Fact]
-    public void CauldronRecipesAreOneItemPlusEssence()
+    public void CauldronAndWorkbenchRecipesAreOneItemPlusEssence()
     {
-        Assert.All(Catalog.Magic.Where(r => r.Station == Station.Cauldron), r => Assert.True(r.Inputs.Length == 1 && r.Essence > 0, r.Id));
+        Assert.All(Catalog.Magic, r => Assert.True(r.Inputs.Length == 1 && r.Essence > 0, r.Id));
+        // One item can only start one thing at each station, so nothing has to be chosen first.
+        foreach (var station in new[] { Station.Workbench })
+        {
+            var parts = Catalog.Magic.Where(r => r.Station == station).Select(r => r.Inputs[0].Item).ToList();
+            Assert.Equal(parts.Count, parts.Distinct().Count());
+        }
     }
 
     [Fact]

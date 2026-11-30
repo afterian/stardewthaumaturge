@@ -208,13 +208,13 @@ public sealed class ModEntry : Mod
 
         if (s.GolemControls.Press(who, location, tile))
             return true;
-        // Holding an ingredient next to a cauldron uses it, whichever tile the button aimed at.
-        if (!location.objects.ContainsKey(tile) && item != null && StationService.IsCauldronIngredient(item)
-            && StationService.CauldronBeside(who) is { } pot)
-            tile = pot;
-        // And a finished brew is collected from any tile beside it, like grabbing from a machine.
-        else if (!(location.objects.TryGetValue(tile, out var aimed) && StationHelpers.Kind(aimed) != null) && StationService.ReadyCauldronBeside(who) is { } ready)
+        // Holding an ingredient beside a cauldron or workbench uses it, whichever tile the button aimed at,
+        // and finished work is collected from any tile beside it, like grabbing from a machine.
+        bool aimedAtStation = location.objects.TryGetValue(tile, out var aimed) && StationHelpers.Kind(aimed) != null;
+        if (!aimedAtStation && StationService.ReadyMachineBeside(who) is { } ready)
             tile = ready;
+        else if (!location.objects.ContainsKey(tile) && item != null && StationService.MachineFor(who, item) is { } machine)
+            tile = machine;
         if (location.objects.TryGetValue(tile, out var obj) && StationHelpers.Kind(obj) != null && (item is not StardewValley.Tools.Pickaxe and not StardewValley.Tools.Axe))
         {
             if (s.Stations.Interact(who, location, tile))

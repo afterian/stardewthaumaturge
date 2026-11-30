@@ -613,6 +613,32 @@ internal sealed partial class SelfTest
         Who.faceDirection(3);
         Check("a finished brew is collected from beside it, wherever the button aims", s.Use(Who.Tile + new Vector2(-1, 0)) && H.Text(pot, "Brewing") == null && Who.Items.Any(i => Ids.NameOf(i) == "WovenCloth"));
         H.Clear(pot, "Brewing");
+        // The Workbench is loaded the same way: hold a part, the rest comes from the bag.
+        var bench = Place("ArcaneWorkbench", At(3, 5));
+        var unmade = new List<string>();
+        foreach (var recipe in Catalog.Magic.Where(r => r.Station == Station.Workbench))
+        {
+            ClearPockets();
+            int slot = 0;
+            foreach (var (item, n) in recipe.Inputs)
+                Who.Items[slot++] = ItemRegistry.Create(Ids.Q(item), Math.Max(1, n));
+            if (!recipe.Inputs.Any(i => WandService.TierOf(ItemRegistry.Create(Ids.Q(i.Item))) != null))
+                Who.Items[11] = ItemRegistry.Create(Ids.QItem("MoonwoodWand"));
+            Who.CurrentToolIndex = 0;
+            FillWand();
+            H.Clear(bench, "Recipe");
+            s.Stations.Interact(Who, Game1.currentLocation, At(3, 5));
+            bool loaded = H.Text(bench, "Brewing") == recipe.Id && recipe.Inputs.Where(i => i.N > 0).All(i => Who.Items.CountId(Ids.Q(i.Item)) == 0);
+            H.Set(bench, "ReadyAt", 0);
+            s.Stations.Interact(Who, Game1.currentLocation, At(3, 5));
+            if (!(loaded && H.Text(bench, "Brewing") == null && Who.Items.Any(x => x?.QualifiedItemId == Ids.Q(recipe.Output))))
+                unmade.Add(recipe.Id);
+        }
+        Check("every Workbench recipe starts from a held part and is collected", unmade.Count == 0, string.Join(", ", unmade));
+        ClearPockets();
+        Hold("(O)82", 1);
+        s.Stations.Interact(Who, Game1.currentLocation, At(3, 5));
+        Check("too few of the part is refused", H.Text(bench, "Brewing") == null && Who.Items[0]?.Stack == 1);
         foreach (var station in new[] { Station.Workbench })
         {
             var failedRecipes = new List<string>();
