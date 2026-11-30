@@ -20,7 +20,9 @@ internal sealed class Effects
         public Vector2 From, To;
         public float Scale;
         public Color Colour;
-        public float Swirl;
+        public float Swirl, Arc;
+        /// <summary>When set, where the effect starts each frame (it follows something that moves).</summary>
+        public Func<Vector2>? FromNow;
         public double Phase;
     }
 
@@ -49,13 +51,13 @@ internal sealed class Effects
     /// travelling to <paramref name="to"/>.
     /// </summary>
     public void Add(GameLocation location, string sheet, Rectangle first, int frames, Vector2 from, Vector2? to = null,
-        Color? colour = null, float scale = 4f, double frameSeconds = 0.09, double delay = 0, float swirl = 0, double phase = 0)
+        Color? colour = null, float scale = 4f, double frameSeconds = 0.09, double delay = 0, float swirl = 0, double phase = 0, float arc = 0, Func<Vector2>? fromNow = null)
     {
         Total++;
         live.Add(new Effect
         {
             Location = location.NameOrUniqueName, Sheet = sheet, First = first, Frames = frames, From = from, To = to ?? from,
-            Colour = colour ?? Color.White, Scale = scale, FrameSeconds = frameSeconds, Delay = delay, Swirl = swirl, Phase = phase,
+            Colour = colour ?? Color.White, Scale = scale, FrameSeconds = frameSeconds, Delay = delay, Swirl = swirl, Phase = phase, Arc = arc, FromNow = fromNow,
         });
     }
 
@@ -72,11 +74,23 @@ internal sealed class Effects
             var source = fx.First;
             source.X += frame * source.Width;
             float t = (float)(age / (fx.Frames * fx.FrameSeconds));
-            var at = Vector2.Lerp(fx.From, fx.To, t);
-            if (fx.Swirl > 0 && fx.To != fx.From)
+            var from = fx.FromNow?.Invoke() ?? fx.From;
+            var at = Vector2.Lerp(from, fx.To, t);
+            // A lob bowing out to one side of the path (upwards when it runs sideways), so a short hop
+            // still shows as a curve joining the two ends.
+            if (fx.Arc > 0 && fx.To != from)
+            {
+                var dir = Vector2.Normalize(fx.To - from);
+                var side = new Vector2(-dir.Y, dir.X);
+                if (side.Y > 0 || (Math.Abs(side.Y) < 0.01f && side.X < 0))
+                    side = -side;
+                float bow = Math.Min(fx.Arc, Vector2.Distance(from, fx.To) * 0.6f + 28);
+                at += side * (float)Math.Sin(t * Math.PI) * bow;
+            }
+            if (fx.Swirl > 0 && fx.To != from)
             {
                 // Corkscrew round the straight path, widest in the middle and tight at both ends.
-                var along = Vector2.Normalize(fx.To - fx.From);
+                var along = Vector2.Normalize(fx.To - from);
                 var across = new Vector2(-along.Y, along.X);
                 at += across * (float)(Math.Sin(t * Math.PI) * Math.Sin(fx.Phase + t * Math.PI * 4)) * fx.Swirl;
             }

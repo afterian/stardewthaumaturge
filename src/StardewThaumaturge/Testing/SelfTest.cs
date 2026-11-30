@@ -585,6 +585,9 @@ internal sealed partial class SelfTest
         FillWand();
         s.Stations.Interact(Who, Game1.currentLocation, At(0, 5));
         Check("fiber brews Woven Cloth unless the list says otherwise", H.Text(pot, "Brewing") == "woven-cloth");
+        yield return 40;
+        pendingShot = "cauldron-pour";
+        yield return 5;
         H.Clear(pot, "Brewing");
         Hold("(O)771", 10);
         Who.Position = (At(0, 5) + new Vector2(1, 0)) * 64;

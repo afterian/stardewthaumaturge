@@ -29,6 +29,7 @@ internal sealed class StationService
         this.rituals = rituals;
         this.config = config;
         helper.Events.GameLoop.DayStarted += (_, _) => Overnight();
+        helper.Events.Display.RenderedWorld += (_, e) => DrawPour(e.SpriteBatch);
         helper.Events.GameLoop.TimeChanged += (_, _) => Gather();
     }
 
@@ -145,6 +146,23 @@ internal sealed class StationService
 
     // ---- Cauldron: loaded and emptied like the game's machines
 
+    private (GameLocation Location, Vector2 Pot, double Until)? pouring;
+
+    /// <summary>While the essence pours, the wand is held out to the cauldron, glowing.</summary>
+    private void DrawPour(Microsoft.Xna.Framework.Graphics.SpriteBatch b)
+    {
+        if (pouring is not { } p || !Context.IsWorldReady)
+            return;
+        var who = Game1.player;
+        if (Game1.currentGameTime.TotalGameTime.TotalSeconds > p.Until || who.currentLocation != p.Location || WandService.Best(who) is not { } tier)
+        {
+            if (Game1.currentGameTime.TotalGameTime.TotalSeconds > p.Until)
+                pouring = null;
+            return;
+        }
+        WandService.DrawHeld(b, who, tier, p.Pot, Textures.EssenceColour, 3f, 0);
+    }
+
     /// <summary>How fast the essence visibly pours from the wand into a cauldron.</summary>
     public const double PourPerSecond = 2;
 
@@ -222,12 +240,16 @@ internal sealed class StationService
                 var to = tile * 64 + new Vector2(32, -16);
                 // Essence pours out of the wand at two a second: a thick stream of big swirling motes, and a
                 // flash and chime in the pot for each one.
+                // The motes leave the wand tip (following you if you step about) and arc over into the pot,
+                // close together so they read as one trail joining you to the cauldron.
                 var from = WandService.Tip(who, to);
+                Vector2 Wand() => Game1.player.currentLocation == location ? WandService.Tip(Game1.player, to) : from;
                 double seconds = make.Essence / PourPerSecond;
-                for (int i = 0; i < seconds * 15; i++)
+                for (int i = 0; i < seconds * 12; i++)
                     effects.Add(location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, from, to,
-                        Color.Lerp(Textures.EssenceColour, Color.White, 0.3f), 4f + 1.5f * (float)Game1.random.NextDouble(), 0.2, i / 15.0,
-                        swirl: 22 + Game1.random.Next(22), phase: Game1.random.NextDouble() * Math.PI * 2);
+                        Color.Lerp(Textures.EssenceColour, Color.White, 0.3f), 2.2f + 0.8f * (float)Game1.random.NextDouble(), 0.18, i / 12.0,
+                        swirl: 3 + Game1.random.Next(5), phase: Game1.random.NextDouble() * Math.PI * 2, arc: 96 + Game1.random.Next(20), fromNow: Wand);
+                pouring = (location, to, Game1.currentGameTime.TotalGameTime.TotalSeconds + seconds);
                 for (int i = 1; i <= make.Essence; i++)
                 {
                     double at = i / PourPerSecond;
