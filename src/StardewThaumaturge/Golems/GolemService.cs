@@ -33,7 +33,9 @@ internal sealed class Golem
     public int Worked { get; set; }             // actions done (for animation and goals)
     public int Face { get; set; } = -1;
     /// <summary>A smaller work area than the gems give (the showcase's bays sit side by side).</summary>
-    public int? Radius { get; set; }         // which way it faces while working (rows: down, right, up, left)
+    public int? Radius { get; set; }
+    /// <summary>How many old stops have been dropped from the front of <see cref="Route"/> (the renderer counts from here).</summary>
+    public int RouteDropped { get; set; }         // which way it faces while working (rows: down, right, up, left)
     /// <summary>
     /// This turn's stops, in order, for the renderer to walk: "x,y,kind[,item]" with kind w (work), h (hoe),
     /// d (drop into a chest). Cleared each turn; <see cref="RouteTurn"/> counts the turns.
@@ -63,7 +65,7 @@ internal sealed class GolemService
         this.monitor = monitor;
         this.config = config;
         helper.Events.GameLoop.TimeChanged += (_, _) => WorkAll();
-        helper.Events.GameLoop.UpdateTicked += (_, _) => Chopping();
+        helper.Events.GameLoop.UpdateTicked += (_, _) => { Chopping(); Paced(); };
         helper.Events.GameLoop.DayEnding += (_, _) => chops.Clear();
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => { cachedText = null; cached = new(); };
         helper.Events.Multiplayer.ModMessageReceived += (_, e) =>
@@ -173,7 +175,14 @@ internal sealed class GolemService
         {
             if (golem.Paused || golem.Job == null)
                 continue;
-            try { Work(golem); }
+            try
+            {
+                // Someone is on its map: it works one thing at a time through the ten minutes (see Paced),
+                // walking to each. Nobody there: the whole turn at once, as nothing is seen.
+                var where = Game1.getLocationFromName(golem.Location);
+                if (where == null || !where.farmers.Any())
+                    Work(golem);
+            }
             catch (Exception ex) { monitor.Log($"A {golem.Job} golem stopped: {ex.Message}", LogLevel.Warn); golem.Paused = true; }
         }
         Write(list);
@@ -214,6 +223,81 @@ internal sealed class GolemService
             golem.Y = golem.HomeY;
         }
         return done;
+    }
+
+    // ---- One thing at a time, in view
+
+    private readonly Dictionary<string, double> nextAction = new();
+
+    /// <summary>How long the renderer takes to walk from one tile to another and work there (ms).</summary>
+    private static double Pace(Golem g, (int X, int Y) from, double workMs)
+    {
+        float speed = g.Body == GolemBody.Straw ? 3f : g.Body == GolemBody.Elderwood ? 2.4f : 1.8f;
+        double tiles = Math.Sqrt(Math.Pow(g.X - from.X, 2) + Math.Pow(g.Y - from.Y, 2));
+        return tiles * 64 / speed / 60 * 1000 + workMs;
+    }
+
+    /// <summary>
+    /// Each frame: a golem on a map someone is on works one thing at a time, back to back: walk to it, do it,
+    /// straight on to the next while there is work. With nothing to do it takes its load to the chest, goes
+    /// home and looks again shortly.
+    /// </summary>
+    private void Paced()
+    {
+        if (!Context.IsWorldReady || !Context.IsMainPlayer || !config().Enabled)
+            return;
+        double now = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
+        List<Golem>? changed = null;
+        foreach (var golem in All)
+        {
+            if (golem.Paused || golem.Job is not { } job || IsChopping(golem.Id)
+                || nextAction.TryGetValue(golem.Id, out double at) && now < at)
+                continue;
+            var location = Game1.getLocationFromName(golem.Location);
+            if (location == null || !location.farmers.Any())
+                continue;
+            var from = (golem.X, golem.Y);
+            int radius = golem.Radius ?? GolemRules.Radius(golem.Upgrades);
+            double wait;
+            if (golem.Carried.Count >= GolemRules.Carry(golem.Body, golem.Upgrades))
+            {
+                Deliver(golem, location);
+                wait = Pace(golem, from, 700);
+            }
+            else if (Step(golem, location, job, radius, golem.Upgrades.Contains(GolemUpgrade.Clever)))
+            {
+                golem.Worked++;
+                PlayerData.Did(Game1.player, "golem-worked-" + job);
+                wait = Pace(golem, from, 1300);
+            }
+            else if (golem.Carried.Count > 0)
+            {
+                Deliver(golem, location);
+                wait = Pace(golem, from, 700);
+            }
+            else
+            {
+                // Nothing to do: home, and look again in a few seconds.
+                if (golem.X != golem.HomeX || golem.Y != golem.HomeY)
+                {
+                    golem.X = golem.HomeX;
+                    golem.Y = golem.HomeY;
+                    golem.Route.Add($"{golem.X},{golem.Y},r");
+                }
+                wait = Pace(golem, from, 3000);
+            }
+            // Keep the route short: drop stops the renderer has long since walked.
+            if (golem.Route.Count > 40)
+            {
+                golem.Route.RemoveRange(0, 20);
+                golem.RouteDropped += 20;
+            }
+            nextAction[golem.Id] = now + wait;
+            (changed ??= new()).Add(golem);
+        }
+        if (changed != null)
+            foreach (var golem in changed)
+                Save(golem);
     }
 
     private static IEnumerable<(int X, int Y)> Tiles<T>(IEnumerable<KeyValuePair<Vector2, T>> pairs, Golem g, int radius, Func<T, bool> wanted)

@@ -904,6 +904,25 @@ internal sealed partial class SelfTest
         yield return 30;
         Check("a golem's goal ticks off", PlayerData.Set(Who, Ids.Flags).Contains("golem-worked-Harvest"));
 
+        // Watched, a golem does one thing at a time: the forage goes piece by piece, not all at once.
+        foreach (var g in s.Golems.All.ToList())
+            s.Golems.Remove(g.Id);
+        var paced = new List<Vector2> { At(-6, 6), At(-4, 6), At(-2, 6), At(0, 6) };
+        foreach (var t in paced)
+        {
+            var leaf = ItemRegistry.Create<SObject>("(O)20");
+            leaf.IsSpawnedObject = true;
+            farm.objects[t] = leaf;
+        }
+        var picker = NewGolem(GolemBody.Straw, GolemJob.Gather, -3, 4);
+        s.Golems.WorkAll();
+        yield return 20;
+        int afterOne = paced.Count(t => farm.objects.ContainsKey(t));
+        for (int i = 0; i < 60 * 12 && paced.Any(t => farm.objects.ContainsKey(t)); i++) yield return 1;
+        int afterAll = paced.Count(t => farm.objects.ContainsKey(t));
+        Check("watched, a golem picks one thing at a time, walking to each", afterOne == 3 && afterAll == 0, $"{afterOne} left after the first, {afterAll} at the end");
+        s.Golems.Remove(picker.Id);
+
         // The art team's animation sheets for every rig: the golems draw from them, Junimo driver included.
         foreach (var rig in new[] { "straw", "elderwood", "stone", "iron" })
             Check($"the {rig} rig's animation sheet and seat marks are in the mod", Textures.Has($"golem-{rig}-anims") && Textures.Has($"golem-{rig}-anims-seat"));

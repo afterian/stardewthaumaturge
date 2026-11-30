@@ -69,9 +69,11 @@ internal sealed class GolemRenderer
                 w.Queued = 0;
                 w.Stops.Clear();
             }
-            for (; w.Queued < golem.Route.Count; w.Queued++)
+            if (w.Queued < golem.RouteDropped)
+                w.Queued = golem.RouteDropped;
+            for (; w.Queued - golem.RouteDropped < golem.Route.Count; w.Queued++)
             {
-                var p = golem.Route[w.Queued].Split(',');
+                var p = golem.Route[w.Queued - golem.RouteDropped].Split(',');
                 if (p.Length >= 3 && int.TryParse(p[0], out int sx) && int.TryParse(p[1], out int sy))
                     w.Stops.Enqueue((new Vector2(sx, sy) * 64, p[2][0], p.Length > 3 ? p[3] : null));
             }
@@ -96,7 +98,7 @@ internal sealed class GolemRenderer
                 w.StopKind = stop.Kind;
                 w.Idle = null;
                 w.Wander = null;
-                w.PauseUntil = ms + (stop.Kind == 'd' ? 600 : 1100);
+                w.PauseUntil = ms + (stop.Kind == 'd' ? 600 : stop.Kind == 'r' ? 0 : 1100);
                 w.WorkUntil = w.PauseUntil;
                 if (stop.Kind == 'd')
                 {
@@ -126,6 +128,8 @@ internal sealed class GolemRenderer
                 Idle(golem, w, ms);
             else if (working)
                 w.Idle = null;
+            if (!moving && w.StopKind == 'r')
+                working = false;
             if (moving && w.Wander is { } there && Vector2.Distance(w.Position, there) < 4)
                 w.Wander = null;
 

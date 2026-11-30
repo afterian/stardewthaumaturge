@@ -232,6 +232,26 @@ Each rig gets one animation sheet. The game uses it as soon as it is in `artwork
 
 Loops: idle, walk, carry, nap and all the job animations loop; deposit, hop, wave and look play once. The job animations play for about a second at each spot the golem works, then it walks on.
 
+### Fisher golem fishing (asked for 2026-11-30)
+
+The Fisher gets a proper fishing sequence instead of the one-row `fish` loop. Same rules as the sheets above: same cell size as that rig's animation sheet, **6 cells across, three rows per phase (facing down, right, up; left mirrors right)**, feet on the bottom centre of the cell. Draw the rod in the chassis frames; the game draws the line from the rod tip to the bobber.
+
+| # | File | What it is |
+| --- | --- | --- |
+| 91 | `golem-<rig>-fishing.png`, one per rig (straw, elderwood, stone, iron) | The phases below, in this order, 15 rows |
+| 92 | `golem-<rig>-fishing-tip.png`, one per rig | Optional. Same layout, transparent except ONE opaque pixel per cell at the rod tip, so the line starts in the right place. Without it the line starts at the top of the cell's front edge. |
+| 93 | `fishing-bobber.png` | 16x16 frames in one strip: bobber floating (4, gentle bob), bite (2, pulled under), splash ring (4). Shared by every rig |
+
+| Rows | Phase | Frames | What it shows |
+| --- | --- | --- | --- |
+| 1-3 | cast | 6, once | Wind back and fling the line out |
+| 4-6 | wait | 4, loops | Holding the rod, the driver patient, maybe a little yawn |
+| 7-9 | bite | 4, once | The rod tip dips; the driver jolts upright, surprised |
+| 10-12 | reel | 6, loops | Leaning back and reeling in hard |
+| 13-15 | catch | 6, once | Lifting the fish up proudly; the game draws the caught fish over the claw on the last two frames |
+
+The game plays them in a cycle: cast, wait for a few seconds, bite, reel for about a second, then catch (or a shrug back into wait when nothing bites).
+
 
 
 ### Promotion
