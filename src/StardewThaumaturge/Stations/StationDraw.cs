@@ -61,7 +61,7 @@ internal static class StationDraw
             case "Cauldron":
                 if (H.Text(o, "Brewing") is { } brewing)
                 {
-                    bool ready = StationService.Clock >= H.Int(o, "ReadyAt");
+                    bool ready = StationService.IsReady(o);
                     Layer("cauldron", Frame(1 + (int)(ms / (ready ? 700 : 300)) % 2));
                     if (ready && Catalog.Magic.FirstOrDefault(r => r.Id == brewing) is { } recipe)
                         ReadyBubble(b, position, recipe.Output, ms, alpha, depth);
@@ -80,7 +80,7 @@ internal static class StationDraw
             case "ArcaneWorkbench":
                 if (H.Text(o, "Brewing") is { } making)
                 {
-                    bool done = StationService.Clock >= H.Int(o, "ReadyAt");
+                    bool done = StationService.IsReady(o);
                     if (!done && (int)(ms / 250) % 2 == 0)
                         Layer("arcane-workbench", Frame(1));
                     if (done && Catalog.Magic.FirstOrDefault(r => r.Id == making) is { } made)

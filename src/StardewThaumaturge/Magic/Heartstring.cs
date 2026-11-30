@@ -29,7 +29,7 @@ internal sealed class Heartstring
         helper.Events.Display.RenderedHud += (_, e) => DrawHud(e.SpriteBatch);
     }
 
-    private static int Today => (int)Game1.stats.DaysPlayed;
+    private static int Today => Game1.Date.TotalDays;   // the world's date, not this player's days played
 
     /// <summary>Today's sweetheart, or null.</summary>
     public static string? Target(Farmer who)

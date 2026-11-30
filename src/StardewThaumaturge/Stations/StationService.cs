@@ -166,7 +166,18 @@ internal sealed class StationService
     public const double PourPerSecond = 2;
 
     /// <summary>The time in game minutes since the farm began, for brewing.</summary>
-    public static int Clock => (int)Game1.stats.DaysPlayed * 1440 + Game1.timeOfDay / 100 * 60 + Game1.timeOfDay % 100;
+    /// <remarks>
+    /// The world's date, the same for everyone. (Each player's own days-played count differs, so a brew
+    /// started by the host never finished for a farmhand.)
+    /// </remarks>
+    public static int Clock => Game1.Date.TotalDays * 1440 + Game1.timeOfDay / 100 * 60 + Game1.timeOfDay % 100;
+
+    /// <summary>Whether a cauldron or workbench has finished. A time further off than a brew takes is from an older clock.</summary>
+    public static bool IsReady(SObject machine)
+    {
+        int left = H.Int(machine, "ReadyAt") - Clock;
+        return left <= 0 || left > Catalog.BrewMinutes;
+    }
 
     /// <summary>The learned recipe this held item brews: the one chosen in the cauldron's list if several use it.</summary>
     public static MagicRecipe? CauldronRecipe(Farmer who, SObject cauldron, Item? held)
@@ -188,7 +199,7 @@ internal sealed class StationService
 
     /// <summary>A cauldron or workbench touching the player whose work is ready to collect.</summary>
     public static Vector2? ReadyMachineBeside(Farmer who)
-        => MachineBeside(who, o => H.Kind(o) is "Cauldron" or "ArcaneWorkbench" && H.Text(o, "Brewing") != null && Clock >= H.Int(o, "ReadyAt"));
+        => MachineBeside(who, o => H.Kind(o) is "Cauldron" or "ArcaneWorkbench" && H.Text(o, "Brewing") != null && IsReady(o));
 
     /// <summary>A station of this kind touching the player that the held item goes into.</summary>
     public static Vector2? MachineFor(Farmer who, Item item)
@@ -237,7 +248,7 @@ internal sealed class StationService
         if (H.Text(cauldron, "Brewing") is { } brewing)
         {
             var recipe = Catalog.Magic.FirstOrDefault(r => r.Id == brewing);
-            if (recipe != null && Clock < H.Int(cauldron, "ReadyAt"))
+            if (recipe != null && !IsReady(cauldron))
             {
                 Say(helper.Translation.Get("cauldron.brewing", new { name = RecipeMenu.OutputName(recipe.Output) }));
                 return true;
