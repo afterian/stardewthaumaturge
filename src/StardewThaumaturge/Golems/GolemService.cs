@@ -201,6 +201,73 @@ internal sealed class GolemService
     private static IEnumerable<(int X, int Y)> Tiles<T>(IEnumerable<KeyValuePair<Vector2, T>> pairs, Golem g, int radius, Func<T, bool> wanted)
         => pairs.Where(p => wanted(p.Value)).Select(p => ((int)p.Key.X, (int)p.Key.Y)).Where(t => GolemRules.InArea(t, (g.AreaX, g.AreaY), radius));
 
+    /// <summary>Every tile of a golem's work area.</summary>
+    private static IEnumerable<(int X, int Y)> Area(Golem g, int radius)
+    {
+        for (int x = g.AreaX - radius; x <= g.AreaX + radius; x++)
+            for (int y = g.AreaY - radius; y <= g.AreaY + radius; y++)
+                yield return (x, y);
+    }
+
+    /// <summary>A harvester with nothing ripe keeps its area hoed: the nearest bare, diggable tile.</summary>
+    private static bool Till(Golem g, GameLocation location, int radius)
+    {
+        var bare = GolemRules.Nearest((g.X, g.Y), Area(g, radius).Where(t =>
+        {
+            var v = new Vector2(t.X, t.Y);
+            return location.doesTileHaveProperty(t.X, t.Y, "Diggable", "Back") != null && !location.isWaterTile(t.X, t.Y)
+                && !location.terrainFeatures.ContainsKey(v) && !location.objects.ContainsKey(v) && location.CanItemBePlacedHere(v)
+                && !location.resourceClumps.Any(c => c.occupiesTile(t.X, t.Y)) && location.getBuildingAt(v) == null;
+        }));
+        if (!Move(g, bare))
+            return false;
+        return location.makeHoeDirt(new Vector2(g.X, g.Y));
+    }
+
+    /// <summary>What a mined rock gives, by the rock: ore rocks their ore, gem rocks their gem, any rock stone.</summary>
+    private static IEnumerable<Item> RockDrops(string rock)
+    {
+        string? ore = rock switch
+        {
+            "751" or "849" => "378", "290" or "850" => "380", "764" => "384", "765" => "386",
+            "2" => "72", "4" => "64", "6" => "70", "8" => "66", "10" => "68", "12" => "60", "14" => "62",
+            _ => null,
+        };
+        if (ore != null)
+            yield return ItemRegistry.Create("(O)" + ore, ore.Length == 3 && ore.StartsWith('3') ? Game1.random.Next(1, 4) : 1);
+        yield return ItemRegistry.Create("(O)390", Game1.random.Next(1, 3));
+        if (Game1.random.NextDouble() < 0.05)
+            yield return ItemRegistry.Create("(O)382");
+        if (Game1.random.NextDouble() < 0.03)
+            yield return ItemRegistry.Create("(O)535");
+    }
+
+    /// <summary>A miner breaks the nearest rock, or else a boulder, and carries what it gives.</summary>
+    private bool Mine(Golem g, GameLocation location, int radius)
+    {
+        var rock = GolemRules.Nearest((g.X, g.Y), Tiles(location.objects.Pairs, g, radius, (SObject o) => o.IsBreakableStone()));
+        if (Move(g, rock))
+        {
+            var at = new Vector2(g.X, g.Y);
+            string id = location.objects[at].ItemId;
+            location.objects.Remove(at);
+            foreach (var item in RockDrops(id))
+                Carry(g, location, item);
+            location.playSound("hammer");
+            return true;
+        }
+        // Boulders and the big mine rocks (not stumps or logs, and not meteorites).
+        var boulder = location.resourceClumps.FirstOrDefault(c => c.parentSheetIndex.Value is 672 or 752 or 754 or 756 or 758
+            && GolemRules.InArea(((int)c.Tile.X, (int)c.Tile.Y), (g.AreaX, g.AreaY), radius));
+        if (boulder == null)
+            return false;
+        Move(g, ((int)boulder.Tile.X, (int)boulder.Tile.Y));
+        location.resourceClumps.Remove(boulder);
+        Carry(g, location, ItemRegistry.Create("(O)390", boulder.parentSheetIndex.Value == 672 ? 15 : 10));
+        location.playSound("boulderBreak");
+        return true;
+    }
+
     private static bool Move(Golem golem, (int X, int Y)? tile)
     {
         if (tile is not { } t)
@@ -281,8 +348,9 @@ internal sealed class GolemService
             case GolemJob.Harvest:
             {
                 var ripe = GolemRules.Nearest(from, Tiles(location.terrainFeatures.Pairs, g, radius, (TerrainFeature f) => f is HoeDirt { crop: not null } d && d.readyForHarvest() && !d.crop.dead.Value));
-                if (!Move(g, ripe))
-                    return false;
+                if (ripe == null)
+                    return Till(g, location, radius);
+                Move(g, ripe);
                 var dirt = (HoeDirt)location.terrainFeatures[new Vector2(g.X, g.Y)];
                 var crop = dirt.crop;
                 var data = crop.GetData();
@@ -403,6 +471,19 @@ internal sealed class GolemService
                 Move(g, ((int)monster.Tile.X, (int)monster.Tile.Y));
                 int damage = g.Upgrades.Contains(GolemUpgrade.Fierce) ? 40 : 20;
                 location.damageMonster(monster.GetBoundingBox(), damage, damage + 5, false, 0f, 100, 0f, 1f, false, Game1.MasterPlayer);
+                return true;
+            }
+            case GolemJob.Miner:
+                return Mine(g, location, radius);
+            case GolemJob.GrassCutter:
+            {
+                var grass = GolemRules.Nearest(from, Tiles(location.terrainFeatures.Pairs, g, radius, (TerrainFeature f) => f is Grass));
+                if (!Move(g, grass))
+                    return false;
+                location.terrainFeatures.Remove(new Vector2(g.X, g.Y));
+                // As with a scythe: half the tufts give hay, which goes to the silos; any that won't fit is carried.
+                if (Game1.random.NextDouble() < 0.5 && GameLocation.StoreHayInAnySilo(1, Game1.getFarm()) > 0)
+                    Carry(g, location, ItemRegistry.Create("(O)178"));
                 return true;
             }
             case GolemJob.Fisher:

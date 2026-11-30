@@ -54,6 +54,24 @@ internal sealed class Composer
 
     private sealed record Source(int Width, int Height, Color[] Pixels);
 
+    /// <summary>
+    /// A job hat drawn with one of the game's own hats (its front view), found by its name in the hat
+    /// data, until the art team draws ours.
+    /// </summary>
+    private static Texture2D VanillaHat(string name)
+    {
+        var data = Game1.content.Load<Dictionary<string, string>>("Data\\hats");
+        var fields = data.Values.Select(v => v.Split('/')).FirstOrDefault(f => f[0] == name);
+        int index = fields != null && fields.Length > 6 && int.TryParse(fields[6], out int i) ? i : 0;
+        string texture = fields != null && fields.Length > 7 && fields[7].Length > 0 ? fields[7] : "Characters\\Farmer\\hats";
+        var hats = Game1.content.Load<Texture2D>(texture);
+        var pixels = new Color[16 * 16];
+        hats.GetData(0, new Rectangle(index % 12 * 20 + 2, index / 12 * 80 + 2, 16, 16), pixels, 0, pixels.Length);
+        var c = new Canvas(16, 16);
+        pixels.CopyTo(c.Pixels, 0);
+        return c.ToTexture();
+    }
+
     private Source Load(string sheet)
     {
         var texture = helper.ModContent.Load<Texture2D>($"assets/sprites/{sheet}.png");
@@ -99,6 +117,10 @@ internal sealed class Composer
                         c.Pixels[(y + 16) * 16 + x] = altar.Pixels[(y * 2 + 1) * altar.Width + x * 2];
                 return c.ToTexture();
             }
+            case "icon-hat-miner":
+                return VanillaHat("Hard Hat");
+            case "icon-hat-grass":
+                return VanillaHat("Straw Hat");
             case "icon-heartstring":
             {
                 // The focus is the game's own friendship heart, doubled up to item size.

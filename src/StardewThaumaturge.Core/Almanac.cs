@@ -55,7 +55,7 @@ public static class Almanac
         A("golem-bell", 4, 10, "GolemBell", "StrawGolem"), A("job-gather", 4, 5, "GatherHat"), A("job-harvest", 4, 10, "HarvestHat"),
         A("job-porter", 4, 10, "PorterHat"), A("job-water", 4, 10, "WaterHat"), A("rig-elderwood", 4, 15, "ElderwoodGolem"),
         A("job-lumber", 4, 10, "LumberHat"), A("job-rancher", 4, 15, "RancherHat"), A("job-tender", 4, 15, "TenderHat"),
-        A("rig-stone", 4, 20, "StoneGolem"), A("golem-hats", 4, 5, "TopHat", "RedCap", "BowTie", "TinySpectacles"),
+        A("rig-stone", 4, 20, "StoneGolem"), A("job-miner", 4, 10, "MinerHat"), A("job-grass", 4, 5, "GrassCutterHat"), A("golem-hats", 4, 5, "TopHat", "RedCap", "BowTie", "TinySpectacles"),
 
         A("workbench", 5, 15, "ArcaneWorkbench"), A("elderwood-wand", 5, 20), A("focus-ember", 5, 10), A("focus-rime", 5, 10),
         A("focus-delve", 5, 10), A("focus-spark", 5, 10), A("focus-lantern", 5, 10), A("focus-bloom", 5, 10), A("focus-upgrades", 5, 20), A("focus-heartstring", 5, 5),

@@ -69,6 +69,8 @@ public static class Catalog
             list.Add(new(jobs[i] + "Hat", "job-hats", i, 100));
         list.Add(new("GuardHat", "job-hats-late", 0, 200));
         list.Add(new("FisherHat", "job-hats-late", 1, 200));
+        list.Add(new("MinerHat", "icon-hat-miner", 0, 200));
+        list.Add(new("GrassCutterHat", "icon-hat-grass", 0, 150));
         var gems = new[] { "SwiftGem", "FarsightedGem", "FierceGem", "BackpackGem", "CleverGem", "SturdyGem" };
         for (int i = 0; i < 6; i++)
             list.Add(new(gems[i], "golem-upgrades", i, 200));
@@ -112,6 +114,8 @@ public static class Catalog
         new CraftDef("WaterHat", 1, ("771", 10), ("334", 1)),
         new CraftDef("LumberHat", 1, ("771", 10), ("335", 1)),
         new CraftDef("RancherHat", 1, ("771", 10), ("178", 10)),
+        new CraftDef("MinerHat", 1, ("771", 10), ("334", 2)),
+        new CraftDef("GrassCutterHat", 1, ("771", 25)),
         new CraftDef("TenderHat", 1, ("771", 10), ("338", 1)),
         new CraftDef("GuardHat", 1, ("335", 3), ("M:ArcaneAlloy", 1)),
         new CraftDef("FisherHat", 1, ("771", 20), ("335", 1)),

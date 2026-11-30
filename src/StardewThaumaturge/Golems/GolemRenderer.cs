@@ -99,7 +99,12 @@ internal sealed class GolemRenderer
         if (golem.Job is { } job && !replaces)
         {
             int hat = (int)job;
-            var (hats, index) = hat < 7 ? ("job-hats", hat) : ("job-hats-late", hat - 7);
+            var (hats, index) = job switch
+            {
+                GolemJob.Miner => ("icon-hat-miner", 0),
+                GolemJob.GrassCutter => ("icon-hat-grass", 0),
+                _ => hat < 7 ? ("job-hats", hat) : ("job-hats-late", hat - 7),
+            };
             b.Draw(Textures.Get(hats), at + new Vector2((head.X - 6) * 4, (head.Y - 9) * 4), new Rectangle(index * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, depth + 0.000002f);
         }
         if (cosmetic >= 0 && (replaces || w.Facing != 2))

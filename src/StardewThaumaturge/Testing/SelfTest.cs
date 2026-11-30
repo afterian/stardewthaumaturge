@@ -764,6 +764,41 @@ internal sealed partial class SelfTest
         s.Golems.Save(harvester);
         Check("Harvest picks the crop into a chest", CountIn(chest, "(O)24") >= 1 && dirt.crop == null, CountIn(chest, "(O)24").ToString());
 
+        bool tilled = false;
+        for (int x = -6; x <= 6 && !tilled; x++)
+            for (int y = -6; y <= 6 && !tilled; y++)
+                if (farm.terrainFeatures.TryGetValue(At(x, y), out var f) && f is HoeDirt { crop: null } && At(x, y) != At(-3, 0))
+                    tilled = true;
+        Check("with nothing ripe, Harvest keeps its area hoed", tilled);
+        foreach (var hoed in farm.terrainFeatures.Pairs.Where(p => p.Value is HoeDirt { crop: null }).Select(p => p.Key).ToList())
+            farm.terrainFeatures.Remove(hoed);
+
+        // Miner: rocks, an ore rock and a boulder become stone and ore in the chest.
+        var mineChest = PlaceChest(At(-6, 5));
+        farm.objects[At(-5, 6)] = ItemRegistry.Create<SObject>("(O)450");
+        farm.objects[At(-4, 6)] = ItemRegistry.Create<SObject>("(O)751");
+        farm.resourceClumps.Add(new ResourceClump(672, 2, 2, At(-3, 5)));
+        var miner = NewGolem(GolemBody.Stone, GolemJob.Miner, -4, 4);
+        miner.Give = new[] { (int)At(-6, 5).X, (int)At(-6, 5).Y };
+        s.Golems.Work(miner);
+        s.Golems.Work(miner);   // a Stone rig does two things a turn
+        var hatNames = Game1.content.Load<Dictionary<string, string>>("Data/hats").Values.Select(v => v.Split('/')[0]).ToHashSet();
+        Check("the game's Hard Hat and Straw Hat are there to draw the new job hats", hatNames.Contains("Hard Hat") && hatNames.Contains("Straw Hat"));
+        Check("Miner breaks rocks and a boulder into stone and ore", !farm.objects.ContainsKey(At(-5, 6)) && !farm.objects.ContainsKey(At(-4, 6))
+            && !farm.resourceClumps.Any(c => c.Tile == At(-3, 5)) && CountIn(mineChest, "(O)390") >= 15 && CountIn(mineChest, "(O)378") >= 1,
+            $"stone {CountIn(mineChest, "(O)390")}, copper {CountIn(mineChest, "(O)378")}");
+        s.Golems.Remove(miner.Id);
+
+        // Grass Cutter: grass is cut and hay goes to a silo (or into its hands).
+        for (int i = 0; i < 6; i++)
+            farm.terrainFeatures[At(2 + i % 3, 5 + i / 3)] = new Grass(1, 4);
+        var cutter = NewGolem(GolemBody.Straw, GolemJob.GrassCutter, 3, 4);
+        s.Golems.Work(cutter);
+        s.Golems.Work(cutter);
+        int left = Enumerable.Range(0, 6).Count(i => farm.terrainFeatures.TryGetValue(At(2 + i % 3, 5 + i / 3), out var f) && f is Grass);
+        Check("Grass Cutter cuts the grass in its area", left == 0, $"{left} tufts left");
+        s.Golems.Remove(cutter.Id);
+
         var dry = new HoeDirt(0);
         farm.terrainFeatures[At(3, 0)] = dry;
         dry.crop = new Crop("472", (int)At(3, 0).X, (int)At(3, 0).Y, farm);

@@ -129,7 +129,7 @@ public static class MurkRules
 }
 
 public enum GolemBody { Straw, Elderwood, Stone, Iron }
-public enum GolemJob { Gather, Harvest, Water, Porter, Lumber, Rancher, Tender, Guard, Fisher }
+public enum GolemJob { Gather, Harvest, Water, Porter, Lumber, Rancher, Tender, Guard, Fisher, Miner, GrassCutter }   // new jobs go on the end: saved golems store the number
 public enum GolemUpgrade { Swift, Farsighted, Fierce, Backpack, Clever, Sturdy }   // golem-upgrades.png order
 
 public sealed record GolemSpec(GolemBody Body, int ActionsPerTenMinutes, int CarryStacks, int UpgradeSlots);

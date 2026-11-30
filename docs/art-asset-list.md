@@ -189,6 +189,12 @@ Wands are now swung like weapons. The game draws the wand's 16x16 icon (`wands.p
 | 83 | `focus-heartstring.png` | 16x16 | 1 | The Heartstring focus for the focus wheel: a little heart-shaped charm on a red thread |
 | 84 | `heartstring-marker.png` | 16x16 | 4, looping | A beating heart over the chosen villager and at the screen edge pointing to them |
 
+### New golem job hats (asked for 2026-11-30; until then the game's own Hard Hat and Straw Hat stand in)
+
+| # | File | Size | Frames | What it is |
+| --- | --- | --- | --- | --- |
+| 85 | `job-hats-more.png` | 16x16 | 2: miner, grass cutter | Two more job hats in the style of `job-hats.png`: a miner's helmet with a lamp, a wide sun hat with a sprig of grass |
+
 
 ### Promotion
 
