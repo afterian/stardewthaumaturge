@@ -8,7 +8,8 @@ param(
   [string]$GamePath = "",
   [int]$TimeoutMinutes = 10,
   [string]$Only = "",         # comma-separated scenarios; "journey" plays the hand checklist (sleeps, saves a temporary farm, reloads, deletes it)
-  [switch]$Showcase           # build the golem showcase bays and leave the game open to look around
+  [switch]$Showcase,          # build the golem showcase bays and leave the game open to look around
+  [switch]$AltarShowcase      # set up an Imbuing Altar ritual room and leave the game open to play rituals
 )
 $ErrorActionPreference = "Continue"
 $root = Split-Path $PSScriptRoot -Parent
@@ -50,6 +51,7 @@ Expand-Archive -Path $zip.FullName -DestinationPath $mods -Force
 $env:THAUM_SELFTEST = "1"
 $env:THAUM_SELFTEST_DIR = $out
 if ($Showcase) { $Only = "showcase" }
+if ($AltarShowcase) { $Only = "altar-showcase"; $Showcase = $true }
 if ($Only) { $env:THAUM_SELFTEST_ONLY = $Only }
 Write-Host "Starting Stardew Valley for the play-test. It loads your latest save (never saved) and closes by itself."
 $proc = Start-Process -FilePath $smapi -ArgumentList @("--mods-path", "`"$mods`"") -WorkingDirectory $GamePath -PassThru

@@ -65,6 +65,14 @@ internal sealed partial class SelfTest
         Check("every job has a bay", bays.Count == Enum.GetValues<GolemJob>().Length, string.Join(", ", bays.Select(b => b.Job)));
         s.Helper.Events.Display.RenderedWorld += (_, e) => DrawLabels(e.SpriteBatch);
         s.Helper.Events.GameLoop.TimeChanged += (_, _) => KeepGoing(farm);
+        // A look at the Fisher at the pond first, for the record.
+        if (bays.FirstOrDefault(b => b.Job == GolemJob.Fisher) is { } fisher)
+        {
+            Game1.warpFarmer("Farm", fisher.Golem.HomeX, fisher.Golem.HomeY + 2, 0);
+            yield return 60 * 6;
+            pendingShot = "showcase-fisher";
+            yield return 10;
+        }
         Game1.warpFarmer("Farm", bays[0].Area.X + BayW / 2, bays[0].Area.Bottom, 0);
         yield return 120;
         pendingShot = "showcase";

@@ -133,6 +133,20 @@ internal sealed class GolemRenderer
             if (moving && w.Wander is { } there && Vector2.Distance(w.Position, there) < 4)
                 w.Wander = null;
 
+            if (golem.Job == GolemJob.Fisher && !moving && w.Stops.Count == 0 && !paused)
+            {
+                for (int dir = 0; dir < 4; dir++)
+                    if (Cast(golem, dir) != null)
+                    {
+                        w.Facing = dir;
+                        working = true;
+                        w.StopKind = 'w';
+                        w.Idle = null;
+                        w.Wander = null;
+                        break;
+                    }
+            }
+
             string anim = moving ? (w.Holding != null ? "carry" : "walk")
                 : chopping ? "chop"
                 : working ? w.StopKind switch { 'h' => "hoe", 'd' => "deposit", _ => GolemAnims.ForJob(golem.Job) }
@@ -224,9 +238,11 @@ internal sealed class GolemRenderer
     /// The driver's seat in each cell, read from <c>golem-&lt;rig&gt;-anims-seat.png</c> (one opaque pixel per
     /// cell). Without that sheet the Junimo is part of the drawing.
     /// </summary>
-    private static Point[]? Seats(string rig, int cellW, int cellH)
+    private static Point[]? Seats(string rig, int cellW, int cellH) => Marks($"golem-{rig}-anims-seat", cellW, cellH);
+
+    /// <summary>One opaque pixel per cell marks a point (a seat, a rod tip); read once per sheet.</summary>
+    private static Point[]? Marks(string sheet, int cellW, int cellH)
     {
-        string sheet = $"golem-{rig}-anims-seat";
         if (seats.TryGetValue(sheet, out var known))
             return known.Length == 0 ? null : known;
         if (!Textures.Has(sheet))
@@ -237,7 +253,7 @@ internal sealed class GolemRenderer
         var texture = Textures.Get(sheet);
         var pixels = new Color[texture.Width * texture.Height];
         texture.GetData(pixels);
-        var found = new Point[GolemAnims.Columns * GolemAnims.Rows];
+        var found = new Point[GolemAnims.Columns * (texture.Height / cellH)];
         for (int y = 0; y < texture.Height; y++)
             for (int x = 0; x < texture.Width; x++)
                 if (pixels[y * texture.Width + x].A > 0)
@@ -252,23 +268,39 @@ internal sealed class GolemRenderer
     private static void DrawAnimated(SpriteBatch b, Golem golem, Walker w, double ms)
     {
         string rig = golem.Body.ToString().ToLowerInvariant();
-        var sheet = Textures.Get($"golem-{rig}-anims");
-        int cellW = sheet.Width / GolemAnims.Columns, cellH = sheet.Height / GolemAnims.Rows;
-        var anim = GolemAnims.Get(w.Anim);
-        int step = (int)((ms - w.AnimStart) / anim.FrameMs);
-        int frame = anim.Loop ? step % anim.Frames : Math.Min(anim.Frames - 1, step);
-        // Facings on the sheet: down, right, up; left is right mirrored.
+        // Facings on the sheets: down, right, up; left is right mirrored.
         int facing = w.Facing switch { 0 => 0, 1 => 1, 2 => 2, _ => 1 };
         var flip = w.Facing == 3 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-        int row = anim.Row + facing;
+        bool fishing = w.Anim == "fish" && Textures.Has($"golem-{rig}-fishing");
+        string sheetName = fishing ? $"golem-{rig}-fishing" : $"golem-{rig}-anims";
+        var sheet = Textures.Get(sheetName);
+        int cellW = sheet.Width / GolemAnims.Columns, cellH = fishing ? cellW : sheet.Height / GolemAnims.Rows;
+        int row, frame;
+        string phase = "";
+        double phaseT = 0;
+        if (fishing)
+        {
+            (phase, int startRow, frame, phaseT) = FishingPhase(ms - w.AnimStart);
+            row = startRow + facing;
+        }
+        else
+        {
+            var anim = GolemAnims.Get(w.Anim);
+            int step = (int)((ms - w.AnimStart) / anim.FrameMs);
+            frame = anim.Loop ? step % anim.Frames : Math.Min(anim.Frames - 1, step);
+            row = anim.Row + facing;
+        }
         // Bottom centre of the cell stands on the bottom centre of the tile.
         var world = w.Position + new Vector2(32 - cellW * 2, 64 - cellH * 4);
         var at = Game1.GlobalToLocal(Game1.viewport, world);
         float depth = (w.Position.Y + 48) / 10000f;
         b.Draw(sheet, at, new Rectangle(frame * cellW, row * cellH, cellW, cellH), Color.White, 0f, Vector2.Zero, 4f, flip, depth);
 
+        if (fishing)
+            DrawLine(b, golem, w, rig, cellW, cellH, row, frame, flip, at, phase, phaseT, depth);
+
         // The Junimo driver, from the game's own sprite, in the seat the art marks.
-        if (Seats(rig, cellW, cellH) is { } seat)
+        if ((fishing ? Marks($"golem-{rig}-fishing-seat", cellW, cellH) : Seats(rig, cellW, cellH)) is { } seat)
         {
             var p = seat[row * GolemAnims.Columns + frame];
             int seatX = flip == SpriteEffects.FlipHorizontally ? cellW - 1 - p.X : p.X;
@@ -307,6 +339,89 @@ internal sealed class GolemRenderer
                     facing == 2 ? depth - 0.000001f : depth + 0.000004f);
             }
         }
+    }
+
+    // ---- Fishing: cast, wait, bite, reel, catch, round again
+
+    private static readonly (string Name, int Row, int Frames, int FrameMs, bool Loop, double Length)[] Phases =
+    {
+        ("cast", 0, 6, 100, false, 600), ("wait", 3, 4, 250, true, 3500), ("bite", 6, 4, 120, false, 480),
+        ("reel", 9, 6, 90, true, 1260), ("catch", 12, 6, 130, false, 1100),
+    };
+
+    /// <summary>Where in the fishing cycle it is: the phase, its first row, the frame and the time into the phase.</summary>
+    private static (string Phase, int Row, int Frame, double T) FishingPhase(double t)
+    {
+        double cycle = Phases.Sum(p => p.Length);
+        t %= cycle;
+        foreach (var p in Phases)
+        {
+            if (t < p.Length)
+            {
+                int step = (int)(t / p.FrameMs);
+                return (p.Name, p.Row, p.Loop ? step % p.Frames : Math.Min(p.Frames - 1, step), t);
+            }
+            t -= p.Length;
+        }
+        return ("wait", 3, 0, 0);
+    }
+
+    /// <summary>The water tile the line goes to: the first water within three tiles ahead.</summary>
+    private static Vector2? Cast(Golem golem, int facing)
+    {
+        var step = Utility.DirectionsTileVectors[facing];
+        for (int i = 1; i <= 3; i++)
+        {
+            var t = new Vector2(golem.X, golem.Y) + step * i;
+            if (Game1.currentLocation.isWaterTile((int)t.X, (int)t.Y))
+                return t;
+        }
+        return null;
+    }
+
+    /// <summary>The line from the rod tip to the bobber, the bobber itself, and the fish held up at the catch.</summary>
+    private static void DrawLine(SpriteBatch b, Golem golem, Walker w, string rig, int cellW, int cellH, int row, int frame,
+        SpriteEffects flip, Vector2 at, string phase, double t, float depth)
+    {
+        var tips = Marks($"golem-{rig}-fishing-tip", cellW, cellH);
+        var p = tips?[row * GolemAnims.Columns + frame] ?? new Point(cellW - 6, cellH / 3);
+        int tipX = flip == SpriteEffects.FlipHorizontally ? cellW - 1 - p.X : p.X;
+        var tip = at + new Vector2(tipX * 4 + 2, p.Y * 4 + 2);
+        if (phase == "catch")
+        {
+            // Frames 5 and 6: the catch held up in the free claw, on the other side from the rod.
+            if (frame >= 4)
+            {
+                string fish = golem.Carried.LastOrDefault()?.Split('|')[0] is { } id && id.StartsWith("(O)1") ? id : "(O)145";
+                if (!held.TryGetValue(fish, out var item))
+                    held[fish] = item = ItemRegistry.Create(fish);
+                var claw = at + new Vector2(cellW * 2 + (tipX < cellW / 2 ? 28 : -60), cellH * 4 - 150);
+                item.drawInMenu(b, claw, 0.8f, 1f, depth + 0.00001f, StackDrawType.Hide);
+            }
+            return;
+        }
+        if (Cast(golem, w.Facing) is not { } water)
+            return;
+        var target = Game1.GlobalToLocal(Game1.viewport, water * 64 + new Vector2(32, 36));
+        var bobber = phase switch
+        {
+            "cast" => Vector2.Lerp(tip, target, (float)(t / 600)) - new Vector2(0, (float)Math.Sin(t / 600 * Math.PI) * 60),
+            "reel" => Vector2.Lerp(target, tip, (float)Math.Min(1, t / 1260)),
+            _ => target,
+        };
+        // The line: a thin pale stroke from the tip to the bobber.
+        var span = bobber - tip;
+        b.Draw(Game1.staminaRect, tip, null, Color.WhiteSmoke * 0.85f, (float)Math.Atan2(span.Y, span.X), Vector2.Zero,
+            new Vector2(span.Length(), 2), SpriteEffects.None, depth + 0.000005f);
+        var sheet = Textures.Get("fishing-bobber");
+        int cel = phase switch
+        {
+            "bite" => 4 + (int)(t / 120) % 2,
+            _ => (int)(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / 200) % 4,
+        };
+        b.Draw(sheet, bobber, new Rectangle(cel * 16, 0, 16, 16), Color.White, 0f, new Vector2(8, 8), 4f, SpriteEffects.None, depth + 0.000006f);
+        if (phase == "bite")
+            b.Draw(sheet, target, new Rectangle((6 + Math.Min(3, (int)(t / 120))) * 16, 0, 16, 16), Color.White, 0f, new Vector2(8, 8), 4f, SpriteEffects.None, depth + 0.000006f);
     }
 
     private static void DrawHat(SpriteBatch b, GolemJob job, Vector2 at, float depth)

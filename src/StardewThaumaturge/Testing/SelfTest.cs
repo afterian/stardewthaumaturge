@@ -144,6 +144,8 @@ internal sealed partial class SelfTest
         // The golem showcase stays open to look around, so it too runs only when named.
         if (only.Contains("showcase"))
             queue.Enqueue(("showcase", Showcase));
+        if (only.Contains("altar-showcase"))
+            queue.Enqueue(("altar-showcase", AltarShowcase));
     }
 
     private IEnumerable<(string, Func<IEnumerable<int>>)> Scenarios() => new (string, Func<IEnumerable<int>>)[]

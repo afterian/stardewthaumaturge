@@ -232,7 +232,7 @@ Each rig gets one animation sheet. The game uses it as soon as it is in `artwork
 
 Loops: idle, walk, carry, nap and all the job animations loop; deposit, hop, wave and look play once. The job animations play for about a second at each spot the golem works, then it walks on.
 
-### Fisher golem fishing (asked for 2026-11-30)
+### Fisher golem fishing (asked for 2026-11-30; delivered and in game from 0.19.0, with seat marks)
 
 The Fisher gets a proper fishing sequence instead of the one-row `fish` loop. Same rules as the sheets above: same cell size as that rig's animation sheet, **6 cells across, three rows per phase (facing down, right, up; left mirrors right)**, feet on the bottom centre of the cell. Draw the rod in the chassis frames; the game draws the line from the rod tip to the bobber.
 

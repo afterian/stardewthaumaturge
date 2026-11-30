@@ -61,6 +61,19 @@ public static class ArtCatalog
     public static readonly ArtSheet GolemElderwoodSeats = new("golem-elderwood-anims-seat", 288, 2592);
     public static readonly ArtSheet GolemStoneSeats = new("golem-stone-anims-seat", 288, 2592);
     public static readonly ArtSheet GolemIronSeats = new("golem-iron-anims-seat", 288, 2592);
+    public static readonly ArtSheet FishingBobber = new("fishing-bobber", 160, 16);
+    public static readonly ArtSheet GolemStrawFishing = new("golem-straw-fishing", 288, 720);
+    public static readonly ArtSheet GolemElderwoodFishing = new("golem-elderwood-fishing", 288, 720);
+    public static readonly ArtSheet GolemStoneFishing = new("golem-stone-fishing", 288, 720);
+    public static readonly ArtSheet GolemIronFishing = new("golem-iron-fishing", 288, 720);
+    public static readonly ArtSheet GolemStrawFishingTip = new("golem-straw-fishing-tip", 288, 720);
+    public static readonly ArtSheet GolemElderwoodFishingTip = new("golem-elderwood-fishing-tip", 288, 720);
+    public static readonly ArtSheet GolemStoneFishingTip = new("golem-stone-fishing-tip", 288, 720);
+    public static readonly ArtSheet GolemIronFishingTip = new("golem-iron-fishing-tip", 288, 720);
+    public static readonly ArtSheet GolemStrawFishingSeat = new("golem-straw-fishing-seat", 288, 720);
+    public static readonly ArtSheet GolemElderwoodFishingSeat = new("golem-elderwood-fishing-seat", 288, 720);
+    public static readonly ArtSheet GolemStoneFishingSeat = new("golem-stone-fishing-seat", 288, 720);
+    public static readonly ArtSheet GolemIronFishingSeat = new("golem-iron-fishing-seat", 288, 720);
     public static readonly ArtSheet GolemBell = new("golem-bell", 16, 16);
     public static readonly ArtSheet GolemMarkers = new("golem-markers", 63, 9);
     public static readonly ArtSheet GolemSocket = new("golem-socket", 3, 3);
@@ -110,6 +123,9 @@ public static class ArtCatalog
         GolemWorkElderwood, GolemWorkStone, GolemWorkIron, GolemItems, JobHats, JobHatsLate,
         JobHatsMore, GolemStrawAnims, GolemElderwoodAnims, GolemStoneAnims, GolemIronAnims,
         GolemStrawSeats, GolemElderwoodSeats, GolemStoneSeats, GolemIronSeats,
+        FishingBobber, GolemStrawFishing, GolemElderwoodFishing, GolemStoneFishing, GolemIronFishing,
+        GolemStrawFishingTip, GolemElderwoodFishingTip, GolemStoneFishingTip, GolemIronFishingTip,
+        GolemStrawFishingSeat, GolemElderwoodFishingSeat, GolemStoneFishingSeat, GolemIronFishingSeat,
         GolemBell, GolemMarkers, GolemSocket, GolemUpgrades, GolemCosmeticHats, ArcaneWorkbench,
         SeersSpectacles, WayfarerBoots, EssenceLocket, ChargingPedestal, Paving, ArcaneLamp,
         ImbuingAltar, ImbuingPedestal, RitualEffects, RitualMishaps, StabilityGauge, WellspringJar,
