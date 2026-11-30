@@ -268,9 +268,16 @@ internal sealed class AlmanacMenu : IClickableMenu
     /// <summary>Draws what the entry takes; returns the y below it (unchanged if there is nothing to draw).</summary>
     private int Diagram(SpriteBatch b, AlmanacEntry entry, int y)
     {
-        var ritual = Catalog.Rituals.FirstOrDefault(r => r.Entry == entry.Id);
-        if (ritual != null || entry.Id == "altar")
-            return Altar(b, ritual, y);
+        var rituals = Catalog.Rituals.Where(r => r.Entry == entry.Id).ToList();
+        if (rituals.Count > 0 || entry.Id == "altar")
+        {
+            // Several rituals under one entry take turns, three seconds each.
+            int turn = rituals.Count > 1 ? (int)(Game1.currentGameTime.TotalGameTime.TotalSeconds / 3) % rituals.Count : 0;
+            int end = Altar(b, rituals.Count > 0 ? rituals[turn] : null, y);
+            if (rituals.Count > 1)
+                Write(b, $"{turn + 1}/{rituals.Count}", RightX + 262, end - 40, Game1.smallFont, Game1.textColor * 0.6f);
+            return end;
+        }
         var recipes = Catalog.Magic.Where(r => r.Entry == entry.Id).Take(4).ToList();
         var crafts = entry.Recipes.Select(name => Catalog.Crafts.FirstOrDefault(c => c.Output == name)).Where(c => c != null).Take(4 - recipes.Count).ToList();
         if (recipes.Count == 0 && crafts.Count == 0)
