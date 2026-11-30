@@ -240,6 +240,7 @@ The Fisher gets a proper fishing sequence instead of the one-row `fish` loop. Sa
 | --- | --- | --- |
 | 91 | `golem-<rig>-fishing.png`, one per rig (straw, elderwood, stone, iron) | The phases below, in this order, 15 rows |
 | 92 | `golem-<rig>-fishing-tip.png`, one per rig | Optional. Same layout, transparent except ONE opaque pixel per cell at the rod tip, so the line starts in the right place. Without it the line starts at the top of the cell's front edge. |
+| 94 | `golem-core.png` | 16x16 item: the infused heart of a golem rig, a little glowing core in a wooden or brass cage. Until it is drawn the game shows the essence crystal in gold |
 | 93 | `fishing-bobber.png` | 16x16 frames in one strip: bobber floating (4, gentle bob), bite (2, pulled under), splash ring (4). Shared by every rig |
 
 | Rows | Phase | Frames | What it shows |

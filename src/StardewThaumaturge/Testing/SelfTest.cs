@@ -747,6 +747,7 @@ internal sealed partial class SelfTest
     {
         var golem = s.Golems.Place(Game1.currentLocation, At(x, y), body);
         golem.Job = job;
+        golem.Radius = 6;   // the play-test's yard is laid out for a wide area, whatever the rig
         s.Golems.Save(golem);
         return golem;
     }
@@ -920,7 +921,7 @@ internal sealed partial class SelfTest
         int afterOne = paced.Count(t => farm.objects.ContainsKey(t));
         for (int i = 0; i < 60 * 12 && paced.Any(t => farm.objects.ContainsKey(t)); i++) yield return 1;
         int afterAll = paced.Count(t => farm.objects.ContainsKey(t));
-        Check("watched, a golem picks one thing at a time, walking to each", afterOne == 3 && afterAll == 0, $"{afterOne} left after the first, {afterAll} at the end");
+        Check("watched, a golem walks over before anything goes, then picks one thing at a time", afterOne == 4 && afterAll == 0, $"{afterOne} left a moment after it set off, {afterAll} at the end");
         s.Golems.Remove(picker.Id);
 
         // The art team's animation sheets for every rig: the golems draw from them, Junimo driver included.

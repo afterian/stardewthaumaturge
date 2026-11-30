@@ -159,6 +159,11 @@ internal sealed class GolemRenderer
             }
             if (!drawn)
                 Draw(e.SpriteBatch, golem, w, moving, working, ms);
+            // It holds up what is in its hands until it reaches the chest.
+            if (golem.Carried.Count > 0 && w.StopKind != 'd')
+                w.Holding = golem.Carried[^1].Split('|')[0];
+            else if (golem.Carried.Count == 0)
+                w.Holding = null;
             if (w.Holding != null)
                 Holding(e.SpriteBatch, w);
             DrawnLastFrame++;
@@ -302,8 +307,6 @@ internal sealed class GolemRenderer
                     facing == 2 ? depth - 0.000001f : depth + 0.000004f);
             }
         }
-        if (w.Holding != null)
-            Holding(b, w);
     }
 
     private static void DrawHat(SpriteBatch b, GolemJob job, Vector2 at, float depth)

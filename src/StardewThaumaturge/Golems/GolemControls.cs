@@ -164,7 +164,7 @@ internal sealed class GolemControls
 
         foreach (var g in golems.All.Where(g => g.Location == Game1.currentLocation.NameOrUniqueName))
         {
-            int radius = g.Radius ?? GolemRules.Radius(g.Upgrades);
+            int radius = g.Radius ?? GolemRules.Radius(g.Body, g.Upgrades);
             var corner = Game1.GlobalToLocal(Game1.viewport, new Vector2((g.AreaX - radius) * 64, (g.AreaY - radius) * 64));
             int size = (radius * 2 + 1) * 64;
             e.SpriteBatch.Draw(Game1.staminaRect, new Rectangle((int)corner.X, (int)corner.Y, size, size), Color.Gold * 0.07f);

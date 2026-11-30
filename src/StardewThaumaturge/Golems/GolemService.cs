@@ -200,7 +200,7 @@ internal sealed class GolemService
         golem.Route.Clear();
         golem.RouteTurn++;
         int actions = GolemRules.Actions(golem.Body, golem.Upgrades);
-        int radius = golem.Radius ?? GolemRules.Radius(golem.Upgrades);
+        int radius = golem.Radius ?? GolemRules.Radius(golem.Body, golem.Upgrades);
         bool clever = golem.Upgrades.Contains(GolemUpgrade.Clever);
         int done = 0;
         for (int i = 0; i < actions; i++)
@@ -242,6 +242,9 @@ internal sealed class GolemService
     /// straight on to the next while there is work. With nothing to do it takes its load to the chest, goes
     /// home and looks again shortly.
     /// </summary>
+    /// <summary>What a watched golem walked off to do, done when it gets there (w: work, d: deliver).</summary>
+    private readonly Dictionary<string, char> arriving = new();
+
     private void Paced()
     {
         if (!Context.IsWorldReady || !Context.IsMainPlayer || !config().Enabled)
@@ -257,34 +260,46 @@ internal sealed class GolemService
             if (location == null || !location.farmers.Any())
                 continue;
             var from = (golem.X, golem.Y);
-            int radius = golem.Radius ?? GolemRules.Radius(golem.Upgrades);
+            int radius = golem.Radius ?? GolemRules.Radius(golem.Body, golem.Upgrades);
+            bool clever = golem.Upgrades.Contains(GolemUpgrade.Clever);
             double wait;
-            if (golem.Carried.Count >= GolemRules.Carry(golem.Body, golem.Upgrades))
+            if (arriving.Remove(golem.Id, out char what))
             {
-                Deliver(golem, location);
-                wait = Pace(golem, from, 700);
-            }
-            else if (Step(golem, location, job, radius, golem.Upgrades.Contains(GolemUpgrade.Clever)))
-            {
-                golem.Worked++;
-                PlayerData.Did(Game1.player, "golem-worked-" + job);
-                wait = Pace(golem, from, 1300);
-            }
-            else if (golem.Carried.Count > 0)
-            {
-                Deliver(golem, location);
-                wait = Pace(golem, from, 700);
+                // It has walked there and played its move: now the crop, tree or item actually goes.
+                if (what == 'd')
+                    Deliver(golem, location);
+                else if (Step(golem, location, job, radius, clever))
+                {
+                    golem.Worked++;
+                    PlayerData.Did(Game1.player, "golem-worked-" + job);
+                }
+                wait = 50;
             }
             else
             {
-                // Nothing to do: home, and look again in a few seconds.
-                if (golem.X != golem.HomeX || golem.Y != golem.HomeY)
+                // Decide the next thing and walk to it; the work happens on arrival.
+                bool full = golem.Carried.Count >= GolemRules.Carry(golem.Body, golem.Upgrades);
+                char plan = full ? 'd' : Plan(golem, location, job, radius, clever) ? 'w' : golem.Carried.Count > 0 ? 'd' : 'n';
+                if (plan == 'd' && !PlanDeliver(golem, location))
                 {
-                    golem.X = golem.HomeX;
-                    golem.Y = golem.HomeY;
-                    golem.Route.Add($"{golem.X},{golem.Y},r");
+                    Deliver(golem, location);   // nowhere to walk to: set it down where it stands
+                    plan = 'n';
                 }
-                wait = Pace(golem, from, 3000);
+                if (plan == 'n')
+                {
+                    if (golem.X != golem.HomeX || golem.Y != golem.HomeY)
+                    {
+                        golem.X = golem.HomeX;
+                        golem.Y = golem.HomeY;
+                        golem.Route.Add($"{golem.X},{golem.Y},r");
+                    }
+                    wait = Pace(golem, from, 3000);
+                }
+                else
+                {
+                    arriving[golem.Id] = plan;
+                    wait = Pace(golem, from, plan == 'd' ? 600 : 1100);
+                }
             }
             // Keep the route short: drop stops the renderer has long since walked.
             if (golem.Route.Count > 40)
@@ -298,6 +313,24 @@ internal sealed class GolemService
         if (changed != null)
             foreach (var golem in changed)
                 Save(golem);
+    }
+
+    /// <summary>Runs a step only as far as its walk. True if there is something to walk to.</summary>
+    private bool Plan(Golem golem, GameLocation location, GolemJob job, int radius, bool clever)
+    {
+        planning = true;
+        try { return Step(golem, location, job, radius, clever); }
+        catch (Planned) { return true; }
+        finally { planning = false; }
+    }
+
+    /// <summary>Walks a load towards its chest without dropping it in yet. False if there is no chest.</summary>
+    private bool PlanDeliver(Golem golem, GameLocation location)
+    {
+        planning = true;
+        try { Deliver(golem, location); return false; }
+        catch (Planned) { return true; }
+        finally { planning = false; }
     }
 
     private static IEnumerable<(int X, int Y)> Tiles<T>(IEnumerable<KeyValuePair<Vector2, T>> pairs, Golem g, int radius, Func<T, bool> wanted)
@@ -458,6 +491,12 @@ internal sealed class GolemService
         return true;
     }
 
+    /// <summary>Thrown by <see cref="Move"/> while only planning: the walk is decided, the work not yet done.</summary>
+    private sealed class Planned : Exception { }
+
+    /// <summary>While set, a step ends as soon as it has moved: the golem walks there first.</summary>
+    [ThreadStatic] private static bool planning;
+
     private static bool Move(Golem golem, (int X, int Y)? tile, char kind = 'w')
     {
         if (tile is not { } t)
@@ -465,12 +504,16 @@ internal sealed class GolemService
         golem.X = t.X;
         golem.Y = t.Y;
         Stop(golem, kind);
+        if (planning)
+            throw new Planned();
         return true;
     }
 
     /// <summary>Notes a stop on this turn's route (what it holds after a work stop, for the renderer).</summary>
     private static void Stop(Golem golem, char kind)
     {
+        if (golem.Route.Count > 0 && golem.Route[^1].StartsWith($"{golem.X},{golem.Y},", StringComparison.Ordinal))
+            return;   // already there: this is the work after the walk
         string held = kind == 'w' && golem.Carried.Count > 0 ? "," + golem.Carried[^1].Split('|')[0] : "";
         golem.Route.Add($"{golem.X},{golem.Y},{kind}{held}");
     }
@@ -498,7 +541,7 @@ internal sealed class GolemService
     {
         if (ChestAt(location, golem.Give) is { } give)
             return give;
-        int reach = (golem.Radius ?? GolemRules.Radius(golem.Upgrades)) * 2;
+        int reach = (golem.Radius ?? GolemRules.Radius(golem.Body, golem.Upgrades)) * 2;
         var take = golem.Job is GolemJob.Porter or GolemJob.Tender ? ChestAt(location, golem.Take) : null;
         return location.objects.Pairs
             .Where(p => p.Value is Chest c && c.playerChest.Value && c != take && GolemRules.InArea(((int)p.Key.X, (int)p.Key.Y), (golem.AreaX, golem.AreaY), reach))
@@ -518,6 +561,8 @@ internal sealed class GolemService
             golem.X = (int)chest.TileLocation.X;
             golem.Y = (int)chest.TileLocation.Y + 1;
             Stop(golem, 'd');
+            if (planning)
+                throw new Planned();
         }
         if (chest == null)
         {
@@ -667,6 +712,8 @@ internal sealed class GolemService
                 var animal = animals.FirstOrDefault(a => !a.wasPet.Value || Milkable(a));
                 if (animal == null)
                     return false;
+                if (animal.currentLocation == location)
+                    Move(g, ((int)animal.Tile.X, (int)animal.Tile.Y + 1));
                 if (!animal.wasPet.Value)
                 {
                     animal.wasPet.Value = true;
@@ -678,8 +725,6 @@ internal sealed class GolemService
                     animal.currentProduce.Value = null;
                     animal.ReloadTextureIfNeeded();
                 }
-                if (animal.currentLocation == location)
-                    Move(g, ((int)animal.Tile.X, (int)animal.Tile.Y + 1));
                 return true;
             }
             case GolemJob.Tender:
@@ -689,6 +734,9 @@ internal sealed class GolemService
                              .OrderBy(t => Math.Abs(t.X - from.Item1) + Math.Abs(t.Y - from.Item2)))
                 {
                     var machine = location.objects[new Vector2(tile.X, tile.Y)];
+                    if (!(machine.readyForHarvest.Value && machine.heldObject.Value != null || take != null && machine.heldObject.Value == null && take.Items.Any(i => i != null)))
+                        continue;
+                    Move(g, (tile.X, tile.Y + 1));
                     bool did = false;
                     if (machine.readyForHarvest.Value && machine.heldObject.Value is { } output)
                     {
@@ -701,10 +749,7 @@ internal sealed class GolemService
                     if (take != null && machine.heldObject.Value == null && machine.AttemptAutoLoad(take.Items, Game1.MasterPlayer))
                         did = true;
                     if (did)
-                    {
-                        Move(g, (tile.X, tile.Y + 1));
                         return true;
-                    }
                 }
                 return false;
             }

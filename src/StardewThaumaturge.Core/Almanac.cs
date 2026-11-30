@@ -52,7 +52,7 @@ public static class Almanac
         A("elderwood", 3, 10), A("cinder-flower", 3, 5), A("transmute", 3, 15), A("ore-doubling", 3, 20), A("copying", 3, 15),
         A("distiller", 3, 15, "Distiller"), A("essence-jar", 3, 10, "EssenceJar"), A("hungry-chest", 3, 10, "HungryChest"),
 
-        A("golem-bell", 4, 10, "GolemBell", "StrawGolem"), A("job-gather", 4, 5, "GatherHat"), A("job-harvest", 4, 10, "HarvestHat"),
+        A("golem-bell", 4, 10, "GolemBell", "StrawGolem"), A("golem-core", 4, 10), A("job-gather", 4, 5, "GatherHat"), A("job-harvest", 4, 10, "HarvestHat"),
         A("job-porter", 4, 10, "PorterHat"), A("job-water", 4, 10, "WaterHat"), A("rig-elderwood", 4, 15, "ElderwoodGolem"),
         A("job-lumber", 4, 10, "LumberHat"), A("job-rancher", 4, 15, "RancherHat"), A("job-tender", 4, 15, "TenderHat"),
         A("rig-stone", 4, 20, "StoneGolem"), A("job-miner", 4, 10, "MinerHat"), A("job-grass", 4, 5, "GrassCutterHat"), A("golem-hats", 4, 5, "TopHat", "RedCap", "BowTie", "TinySpectacles"),
@@ -113,7 +113,8 @@ public static class Almanac
         2 => s.Log.Count >= ScansForChapterTwo,
         // Opens as soon as the wand has held essence, so there is always something to spend it on.
         3 => ChapterOpen(2, s) && s.Did("drained"),
-        4 => ChapterOpen(2, s) && s.JunimosSeen,
+        // Golems change a farm a lot, so they come after the first Imbuing ritual (chapter 6).
+        4 => ChapterOpen(6, s) && s.Did("ritual"),
         5 => ChapterOpen(3, s) && s.MineLevel >= FociMineLevel,
         6 => ChapterOpen(5, s) && s.MineLevel >= ImbuingMineLevel,
         7 => ChapterOpen(6, s) && s.MineLevel >= DeepMineLevel,
@@ -134,9 +135,9 @@ public static class Almanac
         if (!s.Did("drained")) return "next.drain";
         if (!s.Did("cauldron")) return s.Knows("cauldron") ? "next.use-cauldron" : "next.learn-cauldron";
         if (!s.Did("distilled")) return "next.distil";
-        if (!s.Did("golem-placed") && s.JunimosSeen) return "next.golem";
         if (!s.Did("held-elderwood-wand")) return ChapterOpen(5, s) ? "next.upgrade-wand" : "next.artifice";
         if (!s.Did("ritual")) return ChapterOpen(6, s) ? "next.ritual" : "next.imbuing";
+        if (!s.Did("golem-placed")) return "next.golem";
         return ChapterOpen(7, s) ? "next.deep" : "next.deep-locked";
     }
 

@@ -193,7 +193,7 @@ A golem is a **tiny exo-suit that a Junimo climbs into and drives**.
 
 **Upgrades** (one per essence): Swift (Air), Strong backpack (Earth), Fierce (Fire), Far-sighted (Water), Clever (Light: filters, replanting), Sturdy (Shadow).
 
-**Getting them:** unlocked when the Junimos appear (one Community Center bundle; on the Joja route, once you join). Golems never trample crops or block doors.
+**Getting them:** chapter 4 opens after your first Imbuing ritual (2026-11-30: golems are too game-changing earlier), and every rig needs a Golem Core infused at the altar. Work areas by rig: Straw 3x3, Elderwood 5x5, Stone 7x7, Iron 9x9. Golems never trample crops or block doors.
 
 ## 9. Murk
 
@@ -208,7 +208,7 @@ The guidebook and the research tree in one, like the Tinkerer's Journal: chapter
 | **1. First Sight** (visit the Wizard) | Seer's Lens (free), Scanning (free), Wellsprings (free), Wellspring types (5), Lost Pages (5) |
 | **2. The Wand** (15 things scanned) | Twig Wand (5), Quick Draw: faster draining (10), Essence Crystals (5), Glimmer Sense: hints at nearby wellsprings (10) |
 | **3. Cauldron and Garden** (essence drawn with a wand) | Cauldron (10), Witchlight (5), Bright Coal (5), Arcane Alloy (10), Woven Cloth (10), Elderwood (10), Cinder Flower (5), Transmute bars (15), Ore doubling (20), Copy materials: clay, slime, fibre (15), Distiller (15), Essence Jar (10), Hungry Chest (10) |
-| **4. Junimo Helpers** (Junimos appear) | Golem Bell and Straw rig (10), Gather (5), Harvest (10), Porter (10), Water (10), Elderwood rig (15), Lumber (10), Rancher (15), Tender (15), Stone rig (20), Golem hats (5) |
+| **4. Junimo Helpers** (after the first Imbuing ritual) | Golem Core ritual (10), | Golem Bell and Straw rig (10), Gather (5), Harvest (10), Porter (10), Water (10), Elderwood rig (15), Lumber (10), Rancher (15), Tender (15), Stone rig (20), Golem hats (5) |
 | **5. Artifice** (Mines 10) | Arcane Workbench (15), Elderwood Wand (20), Ember, Rime, Delve, Spark, Lantern, Bloom foci (10 each), Focus upgrades (20), Seer's Spectacles (15), Wayfarer Boots (15), Essence Locket (15), Charging Pedestal (15), Swift and Warding paving (5 each), Arcane Lamp (10) |
 | **6. Imbuing** (Mines 40) | Imbuing Altar and pedestals (25), Moonwood (20), Wellspring Jar (30), Empowered axe, pickaxe, hoe, can, sword (15 each), Extra enchants (20), Ward Ring (20), Growth and Fertility Lamps (15 each), Iron rig (25), Golem upgrades (20), Guard and Fisher (20), Trotting Trunk (25) |
 | **7. Deep Magic** (Mines 80) | Moonwood Wand (30), Blink and Mason foci (15 each), Twin Mirrors (25), Self-Stirring Cauldron (25), Murk lore and Shimmer Leaf (10), Essence Beans (20), The Hoarder, a night trader (15) |

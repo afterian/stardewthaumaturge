@@ -60,6 +60,7 @@ public static class Catalog
             new("StoneGolem", "golem-items", 2, 500), new("IronGolem", "golem-items", 3, 1500),
             new("SeersSpectaclesIcon", "seers-lens", 0), new("SwiftPaving", "paving", 0, 10), new("WardingPaving", "paving", 1, 10),
             new("TrottingTrunk", "icon-trunk", 0, 1000),
+            new("GolemCore", "icon-golem-core", 0, 400),
             new("HeartstringFocus", "icon-heartstring", 0, 100),
         };
         list.Add(new(Crystal, "essence-crystal", 0, 40));
@@ -104,10 +105,10 @@ public static class Catalog
         new CraftDef("EssenceJar", 1, ("338", 1), ("390", 5), ("388", 5)),
         new CraftDef("HungryChest", 1, ("388", 50), ("771", 20), ("766", 10)),
         new CraftDef("GolemBell", 1, ("334", 2), ("80", 2)),
-        new CraftDef("StrawGolem", 1, ("771", 40), ("388", 20), ("66", 1)),
-        new CraftDef("ElderwoodGolem", 1, ("M:ElderwoodWood", 20), ("M:ArcaneAlloy", 1)),
-        new CraftDef("StoneGolem", 1, ("390", 100), ("M:ArcaneAlloy", 2)),
-        new CraftDef("IronGolem", 1, ("335", 10), ("M:ArcaneAlloy", 4), ("M:WovenCloth", 2)),
+        new CraftDef("StrawGolem", 1, ("771", 40), ("388", 20), ("M:GolemCore", 1)),
+        new CraftDef("ElderwoodGolem", 1, ("M:ElderwoodWood", 20), ("M:ArcaneAlloy", 1), ("M:GolemCore", 1)),
+        new CraftDef("StoneGolem", 1, ("390", 100), ("M:ArcaneAlloy", 2), ("M:GolemCore", 1)),
+        new CraftDef("IronGolem", 1, ("335", 10), ("M:ArcaneAlloy", 4), ("M:WovenCloth", 2), ("M:GolemCore", 1)),
         new CraftDef("GatherHat", 1, ("771", 20)),
         new CraftDef("HarvestHat", 1, ("771", 20), ("262", 5)),
         new CraftDef("PorterHat", 1, ("771", 10), ("388", 15)),
@@ -193,6 +194,8 @@ public static class Catalog
         new RitualDef("empower-can", "empower-can", "tool:WateringCan", new[] { "M:MoonwoodWood", "M:ArcaneAlloy", "M:EssenceCrystal", "M:EssenceCrystal" }, 40, "empower:can"),
         new RitualDef("empower-sword", "empower-sword", "tool:Weapon", new[] { "337", "M:ArcaneAlloy", "M:EssenceCrystal", "M:EssenceCrystal" }, 50, "empower:sword"),
         new RitualDef("keen-edge", "enchants", "tool:Weapon", new[] { "72", "M:EssenceCrystal", "M:EssenceCrystal", "M:EssenceCrystal" }, 60, "enchant:keen"),
+        // The heart of every golem rig: infused at the altar, so golems follow the first ritual.
+        new RitualDef("golem-core", "golem-core", "M:ArcaneAlloy", new[] { "M:WovenCloth", "M:EssenceCrystal", "M:EssenceCrystal", "766" }, 30, "(O)GolemCore"),
         new RitualDef("ward-ring", "ward-ring", "336", new[] { "M:ArcaneAlloy", "86", "M:EssenceCrystal", "M:EssenceCrystal" }, 50, "(O)WardRing"),
     };
 }

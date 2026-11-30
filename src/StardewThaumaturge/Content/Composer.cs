@@ -99,6 +99,13 @@ internal sealed class Composer
                         c.Pixels[(y + 16) * 16 + x] = altar.Pixels[(y * 2 + 1) * altar.Width + x * 2];
                 return c.ToTexture();
             }
+            case "icon-golem-core":
+            {
+                // Until its own icon is drawn: the essence crystal in warm gold, a heart of light.
+                var c = new Canvas(16, 16);
+                c.Blit(Load("essence-crystal"), new Rectangle(0, 0, 16, 16), 0, 0, new Color(255, 210, 120));
+                return c.ToTexture();
+            }
             case "icon-heartstring":
             {
                 // The focus is the game's own friendship heart, doubled up to item size.

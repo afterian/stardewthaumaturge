@@ -136,7 +136,11 @@ public sealed record GolemSpec(GolemBody Body, int ActionsPerTenMinutes, int Car
 
 public static class GolemRules
 {
-    public const int BaseRadius = 6;
+    /// <summary>
+    /// Tiles each way from the middle of a golem's work area, by rig: Straw 3x3, Elderwood 5x5, Stone 7x7,
+    /// Iron 9x9 (an iridium sprinkler waters 5x5). The Farsighted gem adds one ring.
+    /// </summary>
+    public static int BaseRadius(GolemBody body) => body switch { GolemBody.Straw => 1, GolemBody.Elderwood => 2, GolemBody.Stone => 3, _ => 4 };
 
     public static readonly IReadOnlyList<GolemSpec> Specs = new[]
     {
@@ -151,7 +155,7 @@ public static class GolemRules
     public static int Actions(GolemBody body, IReadOnlyCollection<GolemUpgrade> up)
         => Spec(body).ActionsPerTenMinutes + (up.Contains(GolemUpgrade.Swift) ? 2 : 0);
 
-    public static int Radius(IReadOnlyCollection<GolemUpgrade> up) => BaseRadius + (up.Contains(GolemUpgrade.Farsighted) ? 4 : 0);
+    public static int Radius(GolemBody body, IReadOnlyCollection<GolemUpgrade> up) => BaseRadius(body) + (up.Contains(GolemUpgrade.Farsighted) ? 1 : 0);
 
     public static int Carry(GolemBody body, IReadOnlyCollection<GolemUpgrade> up)
         => Spec(body).CarryStacks + (up.Contains(GolemUpgrade.Backpack) ? 6 : 0);
