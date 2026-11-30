@@ -82,7 +82,7 @@ internal sealed class ContentEditor
     private static readonly (string Item, int Price)[] HoarderStock =
     {
         ("M:EssenceCrystal", 500),
-        ("M:LostPage", 1500), ("M:ArcaneAlloy", 2500),
+        ("M:LostPage", 1500), ("M:ArcaneAlloy", 600),
         ("M:MoonwoodSeed", 5000), ("M:TopHat", 1000), ("72", 2000), ("74", 50000),
     };
 

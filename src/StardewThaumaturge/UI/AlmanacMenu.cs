@@ -235,12 +235,7 @@ internal sealed class AlmanacMenu : IClickableMenu
 
     private static Item Icon(string reference)
     {
-        string id = reference switch
-        {
-            "tool:Axe" => "(T)IridiumAxe", "tool:Pickaxe" => "(T)IridiumPickaxe", "tool:Hoe" => "(T)IridiumHoe",
-            "tool:WateringCan" => "(T)IridiumWateringCan", "tool:Weapon" => "(W)4",
-            _ => Ids.Q(reference),
-        };
+        string id = Ids.Sample(reference);
         if (!icons.TryGetValue(id, out var item))
             icons[id] = item = ItemRegistry.Create(id);
         return item;

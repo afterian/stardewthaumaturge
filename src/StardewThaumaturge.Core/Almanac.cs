@@ -58,8 +58,8 @@ public static class Almanac
         A("rig-stone", 4, 20, "StoneGolem"), A("job-miner", 4, 10, "MinerHat"), A("job-grass", 4, 5, "GrassCutterHat"), A("golem-hats", 4, 5, "TopHat", "RedCap", "BowTie", "TinySpectacles"),
 
         A("workbench", 5, 15, "ArcaneWorkbench"), A("elderwood-wand", 5, 20), A("focus-ember", 5, 10), A("focus-rime", 5, 10),
-        A("focus-delve", 5, 10), A("focus-spark", 5, 10), A("focus-lantern", 5, 10), A("focus-bloom", 5, 10), A("focus-upgrades", 5, 20), A("focus-heartstring", 5, 5),
-        A("spectacles", 5, 15), A("boots", 5, 15), A("locket", 5, 15), A("charging-pedestal", 5, 15, "ChargingPedestal"),
+        A("focus-delve", 5, 10), A("focus-spark", 5, 10), A("focus-lantern", 5, 10), A("focus-bloom", 5, 10), A("focus-heartstring", 5, 5),
+        A("charging-pedestal", 5, 15, "ChargingPedestal"),
         A("paving", 5, 5, "SwiftPaving", "WardingPaving"), A("arcane-lamp", 5, 10, "ArcaneLamp"),
 
         A("altar", 6, 25, "ImbuingAltar", "ImbuingPedestal"), A("ritual-paving", 6, 10, "RitualPaving"), A("moonwood", 6, 20), A("wellspring-jar", 6, 30),
@@ -67,6 +67,7 @@ public static class Almanac
         A("enchants", 6, 20), A("ward-ring", 6, 20), A("growth-lamp", 6, 15), A("fertility-lamp", 6, 15),
         A("rig-iron", 6, 25), A("golem-upgrades", 6, 20),
         A("job-guard", 6, 10), A("job-fisher", 6, 10), A("trunk", 6, 25),
+        A("focus-upgrades", 6, 20), A("spectacles", 6, 15), A("boots", 6, 15), A("locket", 6, 15), A("armor", 6, 25),
 
         A("moonwood-wand", 7, 30), A("focus-blink", 7, 15), A("focus-mason", 7, 15), A("twin-mirrors", 7, 25, "TwinMirror"),
         A("self-stirring", 7, 25, "SelfStirringCauldron"), A("murk", 7, 10), A("essence-beans", 7, 20), A("hoarder", 7, 15),

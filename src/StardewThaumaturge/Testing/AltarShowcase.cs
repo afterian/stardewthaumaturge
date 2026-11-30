@@ -65,11 +65,11 @@ internal sealed partial class SelfTest
 
         // Every ritual's ingredients, five times over, and something to improve.
         var chest = new Chest(true, At(-1, 6));
-        var items = Catalog.Rituals.SelectMany(r => r.Pedestals.Append(r.Center)).Where(p => !p.StartsWith("tool:"))
-            .GroupBy(p => p).Select(g => ItemRegistry.Create(Ids.Q(g.Key), g.Count() * 5));
+        var items = Catalog.Rituals.SelectMany(r => r.Pedestals.Append(r.Center)).Where(p => !p.Contains(':') || p.StartsWith("M:"))
+            .GroupBy(p => p).Select(g => ItemRegistry.Create(Ids.Q(g.Key), Math.Min(999, g.Count() * 5)));
         foreach (var item in items)
             chest.addItem(item);
-        foreach (string tool in new[] { "(T)IridiumAxe", "(T)IridiumPickaxe", "(T)IridiumHoe", "(T)IridiumWateringCan", "(W)4" })
+        foreach (string tool in new[] { "(T)IridiumAxe", "(T)IridiumPickaxe", "(T)IridiumHoe", "(T)IridiumWateringCan", "(W)4", "(W)4", "(B)504", "(B)504", "(B)504", "(O)529" })
             chest.addItem(ItemRegistry.Create(tool));
         farm.objects[chest.TileLocation] = chest;
         var spare = new Chest(true, At(1, 6));

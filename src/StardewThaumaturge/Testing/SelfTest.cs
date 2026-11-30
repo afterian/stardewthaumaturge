@@ -1218,15 +1218,7 @@ internal sealed partial class SelfTest
                 H.SetJar(Place("EssenceJar", At(-3 + i, -1)), 100);
             Place("ArcaneLamp", At(-3, 2));
             Place("Witchlight", At(3, 2));
-            Item center = ritual.Center switch
-            {
-                "tool:Axe" => ItemRegistry.Create("(T)IridiumAxe"),
-                "tool:Pickaxe" => ItemRegistry.Create("(T)IridiumPickaxe"),
-                "tool:Hoe" => ItemRegistry.Create("(T)IridiumHoe"),
-                "tool:WateringCan" => ItemRegistry.Create("(T)IridiumWateringCan"),
-                "tool:Weapon" => ItemRegistry.Create("(W)4"),
-                _ => ItemRegistry.Create(Ids.Q(ritual.Center)),
-            };
+            Item center = ItemRegistry.Create(Ids.Sample(ritual.Center));
             Who.Items[0] = center;
             Who.CurrentToolIndex = 0;
             s.Rituals.UseAltar(Who, farm, altarAt, altar);
@@ -1259,7 +1251,7 @@ internal sealed partial class SelfTest
             }
             bool done = ritual.Result.StartsWith("(")
                 ? RitualService.Held(altar)?.QualifiedItemId == Ids.Q(ritual.Result)
-                : Who.Items.Any(i => i == center) && (GearService.Empowered(center) != null || center.modData.ContainsKey(Ids.Prefix + "/Keen"));
+                : Who.Items.Any(i => i == center) && GearService.Improved(center);
             Check($"{ritual.Id}: it completes ({mishaps} mishaps fixed)", done, $"altar {RitualService.Held(altar)?.QualifiedItemId}; items {string.Join(" ", Who.Items.Where(i => i != null).Select(i => i.QualifiedItemId))}");
         }
         int steadiness = Stability.Score(RitualService.Decor(Game1.currentLocation, At(0, 2)));

@@ -91,6 +91,7 @@ public sealed class ModEntry : Mod
         var harmony = new Harmony(ModManifest.UniqueID);
         StationDraw.Apply(harmony, Monitor);
         StationKeep.Apply(harmony, Monitor);
+        GearService.ApplyEdges(harmony);
 
         helper.Events.GameLoop.GameLaunched += OnGameLaunched;
         helper.Events.Input.ButtonPressed += OnButtonPressed;

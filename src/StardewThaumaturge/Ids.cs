@@ -31,6 +31,15 @@ internal static class Ids
     public static string QBig(string name) => "(BC)" + Item(name);
 
     /// <summary>A catalogue reference ("388", "M:Name", "(H)Name", or a big craftable's name) as a qualified id.</summary>
+    /// <summary>A real item for a ritual reference: a tool or "any" centre becomes an example vanilla item.</summary>
+    public static string Sample(string reference) => reference switch
+    {
+        "tool:Axe" => "(T)IridiumAxe", "tool:Pickaxe" => "(T)IridiumPickaxe", "tool:Hoe" => "(T)IridiumHoe",
+        "tool:WateringCan" => "(T)IridiumWateringCan", "tool:Weapon" => "(W)4",
+        "boots:any" => "(B)504", "ring:any" => "(O)529",
+        _ => Q(reference),
+    };
+
     public static string Q(string reference)
     {
         if (reference.StartsWith("M:")) return QItem(reference[2..]);

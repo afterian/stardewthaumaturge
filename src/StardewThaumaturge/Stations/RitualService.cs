@@ -102,7 +102,7 @@ internal sealed class RitualService
     /// <summary>Tools keep their state (enchantments, water) better if the very item is kept while in play.</summary>
     private readonly Dictionary<string, Item> keptTools = new();
 
-    private static bool CanHold(Item item) => item is SObject { bigCraftable.Value: false } or Tool or Ring;
+    private static bool CanHold(Item item) => item is SObject { bigCraftable.Value: false } or Tool or Ring or Boots;
 
     private bool PlaceOrTake(Farmer who, SObject station, bool onAltar)
     {
@@ -181,6 +181,8 @@ internal sealed class RitualService
         "tool:Hoe" => item is Hoe,
         "tool:WateringCan" => item is WateringCan,
         "tool:Weapon" => item is MeleeWeapon,
+        "boots:any" => item is Boots,
+        "ring:any" => item is Ring and not CombinedRing,
         _ => item.QualifiedItemId == Ids.Q(center),
     };
 
@@ -247,6 +249,12 @@ internal sealed class RitualService
         if (H.Available(location, tile) < ritual.Essence)
         {
             Say(helper.Translation.Get("altar.need-essence", new { amount = ritual.Essence }));
+            return false;
+        }
+        // Gear takes one armor rite; a second would waste the ingredients.
+        if (ritual.Result.StartsWith("armor:") && Held(altar) is { } gear && GearService.Armor(gear) != null)
+        {
+            Say(T("altar.already-armored"));
             return false;
         }
         int stability = Stability.Score(Decor(location, tile));
@@ -409,7 +417,7 @@ internal sealed class RitualService
             Hold(pedestal!, null);
 
         string result = a.Ritual.Result;
-        if (result.StartsWith("empower:") || result.StartsWith("enchant:"))
+        if (!result.StartsWith("("))
         {
             GearService.Improve(center, result);
             Hold(a.Altar, null);

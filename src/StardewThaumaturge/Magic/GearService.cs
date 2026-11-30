@@ -1,3 +1,6 @@
+using StardewValley.Objects;
+using StardewValley.Monsters;
+using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -27,7 +30,8 @@ internal sealed class GearService
     {
         this.helper = helper;
         this.config = config;
-        helper.Events.GameLoop.OneSecondUpdateTicked += (_, _) => Wear();
+        helper.Events.GameLoop.OneSecondUpdateTicked += (_, _) => { Wear(); Burn(); };
+        helper.Events.GameLoop.UpdateTicked += (_, _) => Steady();
         helper.Events.World.TerrainFeatureListChanged += OnTerrainChanged;
         helper.Events.Input.ButtonReleased += OnReleased;
         helper.Events.Display.RenderedWorld += OnRendered;
@@ -60,6 +64,116 @@ internal sealed class GearService
             weapon.critChance.Value += 0.08f;
             weapon.speed.Value += 2;
         }
+        else if (result is "enchant:ember" or "enchant:frost" && item is MeleeWeapon)
+            item.modData[EdgeKey] = result["enchant:".Length..];   // one elemental edge at a time; a new one replaces it
+        else if (result.StartsWith("armor:") && Armor(item) == null)
+        {
+            string kind = result["armor:".Length..];
+            item.modData[ArmorKey] = kind;
+            if (item is Boots boots)
+            {
+                if (kind == "warded")
+                    boots.defenseBonus.Value += 3;
+                else if (kind == "golem-hide")
+                    boots.immunityBonus.Value += 2;
+            }
+        }
+    }
+
+    private const string EdgeKey = Ids.Prefix + "/Edge";     // ember | frost
+    private const string ArmorKey = Ids.Prefix + "/Armor";   // warded | golem-hide | wellspring
+
+    public static string? Edge(Item? weapon) => weapon != null && weapon.modData.TryGetValue(EdgeKey, out var v) ? v : null;
+    public static string? Armor(Item? gear) => gear != null && gear.modData.TryGetValue(ArmorKey, out var v) ? v : null;
+
+    /// <summary>Whether a ritual has changed this item in place (empowered, enchanted or armored).</summary>
+    public static bool Improved(Item item)
+        => Empowered(item) != null || Edge(item) != null || Armor(item) != null || item.modData.ContainsKey(Ids.Prefix + "/Keen");
+
+    private static bool WearingBand(Farmer who)
+        => Armor(who.leftRing.Value) == "wellspring" || Armor(who.rightRing.Value) == "wellspring";
+
+    private int bandSeconds;
+
+    /// <summary>Golem-hide boots: nothing knocks you back while they are on.</summary>
+    private void Steady()
+    {
+        if (!Context.IsWorldReady || !config().Enabled)
+            return;
+        var who = Game1.player;
+        if (Armor(who.boots.Value) == "golem-hide" && !who.isRidingHorse() && (who.xVelocity != 0 || who.yVelocity != 0))
+        {
+            who.xVelocity = 0;
+            who.yVelocity = 0;
+        }
+    }
+
+    // ---- Elemental edges: a sword hit with an ember edge sets the monster alight; a frost edge slows it
+
+    private static readonly Dictionary<Monster, (double Until, Farmer Who)> burning = new();
+    private static bool burningNow;
+
+    public static void ApplyEdges(Harmony harmony)
+    {
+        harmony.Patch(
+            AccessTools.Method(typeof(GameLocation), nameof(GameLocation.damageMonster), new[]
+            {
+                typeof(Rectangle), typeof(int), typeof(int), typeof(bool), typeof(float), typeof(int), typeof(float), typeof(float), typeof(bool), typeof(Farmer), typeof(bool),
+            }),
+            prefix: new HarmonyMethod(typeof(GearService), nameof(BeforeHit)),
+            postfix: new HarmonyMethod(typeof(GearService), nameof(AfterHit)));
+    }
+
+    private static void BeforeHit(GameLocation __instance, Rectangle areaOfEffect, bool isBomb, Farmer who, bool isProjectile, out List<(Monster, int)>? __state)
+    {
+        __state = null;
+        if (burningNow || isBomb || isProjectile || who?.CurrentTool is not MeleeWeapon weapon || Edge(weapon) == null)
+            return;
+        __state = __instance.characters.OfType<Monster>().Where(m => m.GetBoundingBox().Intersects(areaOfEffect)).Select(m => (m, m.Health)).ToList();
+    }
+
+    private static void AfterHit(GameLocation __instance, Farmer who, List<(Monster, int)>? __state)
+    {
+        if (__state == null || Edge(who.CurrentTool) is not { } edge)
+            return;
+        double now = Game1.currentGameTime.TotalGameTime.TotalSeconds;
+        foreach (var (monster, before) in __state)
+        {
+            if (monster.Health >= before)
+                continue;
+            if (edge == "ember")
+            {
+                burning[monster] = (now + 3.2, who);
+                Game1.playSound("fireball");
+            }
+            else
+            {
+                monster.addedSpeed = -2;
+                __instance.temporarySprites.Add(new TemporaryAnimatedSprite("TileSheets\\animations", new Rectangle(0, 320, 64, 64), 60f, 8, 0, monster.Position, false, false) { color = Color.LightBlue * 0.8f, scale = 0.8f });
+                Game1.playSound("crystal");
+            }
+        }
+    }
+
+    /// <summary>Burning monsters take a little damage each second for three seconds, in flames.</summary>
+    private void Burn()
+    {
+        if (burning.Count == 0 || !Context.IsWorldReady)
+            return;
+        double now = Game1.currentGameTime.TotalGameTime.TotalSeconds;
+        foreach (var (monster, (until, who)) in burning.ToList())
+        {
+            if (now > until || monster.Health <= 0 || monster.currentLocation == null)
+            {
+                burning.Remove(monster);
+                continue;
+            }
+            var location = monster.currentLocation;
+            burningNow = true;
+            try { location.damageMonster(monster.GetBoundingBox(), 3, 6, false, 0f, 100, 0f, 1f, false, who, true); }
+            finally { burningNow = false; }
+            location.temporarySprites.Add(new TemporaryAnimatedSprite("LooseSprites\\Cursors", new Rectangle(276, 1985, 12, 11), 80f, 7, 1, monster.Position + new Vector2(8, -24), false, false) { scale = 4f });
+        }
     }
 
     private void Wear()
@@ -76,6 +190,14 @@ internal sealed class GearService
             Buff("Ward", new BuffEffects { Defense = { 3 } });
         if (PavingAt(who.currentLocation, who.Tile) == 0)
             Buff("Paving", new BuffEffects { Speed = { 0.8f } });
+        // The Wellspring Band trickles essence into the wand: one every 10 seconds.
+        if (WearingBand(who) && WandService.Best(who) != null && ++bandSeconds >= 10)
+        {
+            bandSeconds = 0;
+            var bag = PlayerData.Essence(who);
+            if (bag.Add(1, WandService.Capacity(who)) > 0)
+                PlayerData.SaveEssence(who, bag);
+        }
     }
 
     // ---- Empowered tools
