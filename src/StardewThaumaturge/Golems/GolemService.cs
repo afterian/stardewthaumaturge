@@ -31,6 +31,13 @@ internal sealed class Golem
     public List<string> Carried { get; set; } = new();   // "id|count|quality"
     public bool Paused { get; set; }
     public int Worked { get; set; }             // actions done (for animation and goals)
+    public int Face { get; set; } = -1;         // which way it faces while working (rows: down, right, up, left)
+    /// <summary>
+    /// This turn's stops, in order, for the renderer to walk: "x,y,kind[,item]" with kind w (work), h (hoe),
+    /// d (drop into a chest). Cleared each turn; <see cref="RouteTurn"/> counts the turns.
+    /// </summary>
+    public List<string> Route { get; set; } = new();
+    public int RouteTurn { get; set; }
 }
 
 /// <summary>
@@ -54,6 +61,8 @@ internal sealed class GolemService
         this.monitor = monitor;
         this.config = config;
         helper.Events.GameLoop.TimeChanged += (_, _) => WorkAll();
+        helper.Events.GameLoop.UpdateTicked += (_, _) => Chopping();
+        helper.Events.GameLoop.DayEnding += (_, _) => chops.Clear();
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => { cachedText = null; cached = new(); };
         helper.Events.Multiplayer.ModMessageReceived += (_, e) =>
         {
@@ -174,6 +183,11 @@ internal sealed class GolemService
         var location = Game1.getLocationFromName(golem.Location);
         if (location == null || golem.Job is not { } job)
             return 0;
+        if (IsChopping(golem.Id))
+            return 0;   // still at the tree
+        golem.Face = -1;
+        golem.Route.Clear();
+        golem.RouteTurn++;
         int actions = GolemRules.Actions(golem.Body, golem.Upgrades);
         int radius = GolemRules.Radius(golem.Upgrades);
         bool clever = golem.Upgrades.Contains(GolemUpgrade.Clever);
@@ -186,6 +200,8 @@ internal sealed class GolemService
                 break;
             done++;
             golem.Worked++;
+            if (IsChopping(golem.Id))
+                break;   // one tree at a time while someone watches
         }
         Deliver(golem, location);
         if (done > 0)
@@ -201,6 +217,86 @@ internal sealed class GolemService
     private static IEnumerable<(int X, int Y)> Tiles<T>(IEnumerable<KeyValuePair<Vector2, T>> pairs, Golem g, int radius, Func<T, bool> wanted)
         => pairs.Where(p => wanted(p.Value)).Select(p => ((int)p.Key.X, (int)p.Key.Y)).Where(t => GolemRules.InArea(t, (g.AreaX, g.AreaY), radius));
 
+    // ---- Chopping a tree in view: swings, the fall, gathering the logs
+
+    private sealed class Chop
+    {
+        public string Golem = "";
+        public GameLocation Location = null!;
+        public Vector2 Tile;
+        public string Wood = "", Type = "";
+        public bool Clever, Fallen;
+        public int Hits, Timer;
+    }
+
+    private const int ChopHits = 5;
+    private readonly List<Chop> chops = new();
+
+    public bool IsChopping(string golem) => chops.Any(c => c.Golem == golem);
+
+    private void Chopping()
+    {
+        if (chops.Count == 0 || !Context.IsWorldReady || !Context.IsMainPlayer)
+            return;
+        for (int i = chops.Count - 1; i >= 0; i--)
+        {
+            var c = chops[i];
+            if (--c.Timer > 0)
+                continue;
+            var golem = All.FirstOrDefault(g => g.Id == c.Golem);
+            if (golem == null)
+            {
+                chops.RemoveAt(i);
+                continue;
+            }
+            if (!c.Fallen)
+            {
+                if (c.Location.terrainFeatures.GetValueOrDefault(c.Tile) is not Tree tree || tree.stump.Value)
+                {
+                    chops.RemoveAt(i);
+                    continue;
+                }
+                c.Hits++;
+                tree.shake(c.Tile, true);
+                c.Location.playSound("axchop", c.Tile);
+                Game1.createRadialDebris(c.Location, 12, (int)c.Tile.X, (int)c.Tile.Y, 4, false);
+                c.Timer = 26;
+                if (c.Hits < ChopHits)
+                    continue;
+                // The last swing: it comes down and the logs and sap spill out.
+                c.Fallen = true;
+                c.Location.terrainFeatures.Remove(c.Tile);
+                c.Location.playSound("treethud", c.Tile);
+                Game1.createRadialDebris(c.Location, 12, (int)c.Tile.X, (int)c.Tile.Y - 1, 14, false);
+                Game1.createMultipleObjectDebris(c.Wood, (int)c.Tile.X, (int)c.Tile.Y, Game1.random.Next(8, 13), c.Location);
+                Game1.createMultipleObjectDebris("(O)92", (int)c.Tile.X, (int)c.Tile.Y, Game1.random.Next(1, 3), c.Location);
+                if (c.Clever)
+                    c.Location.terrainFeatures.Add(c.Tile, new Tree(c.Type, 0));
+                c.Timer = 70;
+                continue;
+            }
+            // Gather up what fell nearby and take it to the chest.
+            for (int d = c.Location.debris.Count - 1; d >= 0; d--)
+            {
+                var drop = c.Location.debris[d];
+                if (drop.Chunks.Count == 0)
+                    continue;
+                var where = drop.Chunks[0].position.Value / 64f;
+                if (Vector2.Distance(where, c.Tile) > 3f)
+                    continue;
+                var item = drop.item ?? (drop.itemId.Value is { } id ? ItemRegistry.Create(id, Math.Max(1, drop.Chunks.Count)) : null);
+                if (item == null)
+                    continue;
+                Carry(golem, c.Location, item);
+                c.Location.debris.RemoveAt(d);
+            }
+            golem.Face = -1;
+            Deliver(golem, c.Location);
+            Save(golem);
+            chops.RemoveAt(i);
+        }
+    }
+
     /// <summary>Every tile of a golem's work area.</summary>
     private static IEnumerable<(int X, int Y)> Area(Golem g, int radius)
     {
@@ -209,19 +305,49 @@ internal sealed class GolemService
                 yield return (x, y);
     }
 
-    /// <summary>A harvester with nothing ripe keeps its area hoed: the nearest bare, diggable tile.</summary>
-    private static bool Till(Golem g, GameLocation location, int radius)
+    /// <summary>Grass, weeds, twigs and small stones a harvester clears before it hoes.</summary>
+    private static bool Clearable(GameLocation location, Vector2 v)
     {
-        var bare = GolemRules.Nearest((g.X, g.Y), Area(g, radius).Where(t =>
+        if (location.terrainFeatures.TryGetValue(v, out var f))
+            return f is Grass;
+        if (location.objects.TryGetValue(v, out var o))
+            return o.IsWeeds() || o.IsTwig() || o.IsBreakableStone() && o.ItemId is "343" or "450";
+        return true;
+    }
+
+    /// <summary>
+    /// A harvester with nothing ripe keeps its area hoed: the nearest diggable tile that is bare, or only has
+    /// grass, a weed, a twig or a small stone on it (cleared first).
+    /// </summary>
+    private bool Till(Golem g, GameLocation location, int radius)
+    {
+        // Nearest the middle of its area first, so the field grows outwards in a tidy patch.
+        var spot = GolemRules.Nearest((g.AreaX, g.AreaY), Area(g, radius).Where(t =>
         {
             var v = new Vector2(t.X, t.Y);
             return location.doesTileHaveProperty(t.X, t.Y, "Diggable", "Back") != null && !location.isWaterTile(t.X, t.Y)
-                && !location.terrainFeatures.ContainsKey(v) && !location.objects.ContainsKey(v) && location.CanItemBePlacedHere(v)
-                && !location.resourceClumps.Any(c => c.occupiesTile(t.X, t.Y)) && location.getBuildingAt(v) == null;
+                && Clearable(location, v) && !(location.terrainFeatures.TryGetValue(v, out var f) && f is HoeDirt)
+                && !location.resourceClumps.Any(c => c.occupiesTile(t.X, t.Y)) && location.getBuildingAt(v) == null
+                && !location.largeTerrainFeatures.Any(l => l.getBoundingBox().Intersects(new Rectangle(t.X * 64, t.Y * 64, 64, 64)))
+                && !(new Vector2(g.HomeX, g.HomeY) == v);
         }));
-        if (!Move(g, bare))
+        if (spot is not { } s)
             return false;
-        return location.makeHoeDirt(new Vector2(g.X, g.Y));
+        var at = new Vector2(s.X, s.Y);
+        if (location.terrainFeatures.ContainsKey(at))
+            location.terrainFeatures.Remove(at);
+        if (location.objects.TryGetValue(at, out var o))
+        {
+            if (o.IsWeeds() && Game1.random.NextDouble() < 0.5)
+                Carry(g, location, ItemRegistry.Create("(O)771"));
+            else if (o.IsTwig())
+                Carry(g, location, ItemRegistry.Create("(O)388"));
+            else if (o.IsBreakableStone())
+                Carry(g, location, ItemRegistry.Create("(O)390"));
+            location.objects.Remove(at);
+        }
+        Move(g, s, 'h');
+        return location.makeHoeDirt(at, ignoreChecks: true);
     }
 
     /// <summary>What a mined rock gives, by the rock: ore rocks their ore, gem rocks their gem, any rock stone.</summary>
@@ -268,17 +394,28 @@ internal sealed class GolemService
         return true;
     }
 
-    private static bool Move(Golem golem, (int X, int Y)? tile)
+    private static bool Move(Golem golem, (int X, int Y)? tile, char kind = 'w')
     {
         if (tile is not { } t)
             return false;
         golem.X = t.X;
         golem.Y = t.Y;
+        Stop(golem, kind);
         return true;
+    }
+
+    /// <summary>Notes a stop on this turn's route (what it holds after a work stop, for the renderer).</summary>
+    private static void Stop(Golem golem, char kind)
+    {
+        string held = kind == 'w' && golem.Carried.Count > 0 ? "," + golem.Carried[^1].Split('|')[0] : "";
+        golem.Route.Add($"{golem.X},{golem.Y},{kind}{held}");
     }
 
     private void Carry(Golem golem, GameLocation location, Item item)
     {
+        // The last stop now shows what it picked up there.
+        if (golem.Route.Count > 0 && golem.Route[^1].Split(',') is { Length: 3 } stop && stop[2] == "w")
+            golem.Route[^1] += "," + item.QualifiedItemId;
         var last = golem.Carried.Count > 0 ? golem.Carried[^1].Split('|') : null;
         if (last != null && last[0] == item.QualifiedItemId && last[2] == item.Quality.ToString() && int.Parse(last[1]) + item.Stack <= item.maximumStackSize())
             golem.Carried[^1] = $"{last[0]}|{int.Parse(last[1]) + item.Stack}|{last[2]}";
@@ -289,20 +426,46 @@ internal sealed class GolemService
     private static Chest? ChestAt(GameLocation location, int[]? tile)
         => tile != null && location.objects.TryGetValue(new Vector2(tile[0], tile[1]), out var o) ? o as Chest : null;
 
-    /// <summary>The give-to chest, or the nearest chest in the work area.</summary>
+    /// <summary>
+    /// The give-to chest, else the nearest chest in (or just outside) the work area. A Porter or Tender keeps
+    /// its take-from chest for taking, but any other job may fill it.
+    /// </summary>
     private Chest? Destination(Golem golem, GameLocation location)
-        => ChestAt(location, golem.Give) ?? location.objects.Pairs
-            .Where(p => p.Value is Chest c && c.playerChest.Value && GolemRules.InArea(((int)p.Key.X, (int)p.Key.Y), (golem.AreaX, golem.AreaY), GolemRules.Radius(golem.Upgrades)))
+    {
+        if (ChestAt(location, golem.Give) is { } give)
+            return give;
+        int reach = GolemRules.Radius(golem.Upgrades) * 2;
+        var take = golem.Job is GolemJob.Porter or GolemJob.Tender ? ChestAt(location, golem.Take) : null;
+        return location.objects.Pairs
+            .Where(p => p.Value is Chest c && c.playerChest.Value && c != take && GolemRules.InArea(((int)p.Key.X, (int)p.Key.Y), (golem.AreaX, golem.AreaY), reach))
             .OrderBy(p => Vector2.Distance(p.Key, new Vector2(golem.X, golem.Y)))
-            .Select(p => (Chest)p.Value).FirstOrDefault(c => golem.Take == null || ChestAt(location, golem.Take) != c);
+            .Select(p => (Chest)p.Value).FirstOrDefault()
+            ?? (golem.Job is GolemJob.Porter or GolemJob.Tender ? null : ChestAt(location, golem.Take));
+    }
 
     private bool Deliver(Golem golem, GameLocation location)
     {
         if (golem.Carried.Count == 0)
             return true;
         var chest = Destination(golem, location);
+        if (chest != null)
+        {
+            // Walk to the chest (the tile in front of it) and drop the load in.
+            golem.X = (int)chest.TileLocation.X;
+            golem.Y = (int)chest.TileLocation.Y + 1;
+            Stop(golem, 'd');
+        }
         if (chest == null)
-            return false;
+        {
+            // Nowhere to put it: set it down where the golem stands rather than lose it. (A gatherer keeps
+            // hold, or it would only pick it up again.)
+            if (golem.Job == GolemJob.Gather)
+                return false;
+            foreach (var item in golem.Carried.Select(Unpack))
+                Game1.createItemDebris(item, new Vector2(golem.X, golem.Y) * 64 + new Vector2(32, 32), -1, location);
+            golem.Carried.Clear();
+            return true;
+        }
         for (int i = golem.Carried.Count - 1; i >= 0; i--)
         {
             var item = Unpack(golem.Carried[i]);
@@ -311,6 +474,13 @@ internal sealed class GolemService
                 golem.Carried.RemoveAt(i);
             else
                 golem.Carried[i] = Pack(left);
+        }
+        if (golem.Carried.Count >= GolemRules.Carry(golem.Body, golem.Upgrades) && golem.Job != GolemJob.Gather)
+        {
+            // The chest is full and so are its hands: set the rest down beside the chest.
+            foreach (var item in golem.Carried.Select(Unpack))
+                Game1.createItemDebris(item, chest.TileLocation * 64 + new Vector2(32, 96), -1, location);
+            golem.Carried.Clear();
         }
         return golem.Carried.Count < GolemRules.Carry(golem.Body, golem.Upgrades);
     }
@@ -400,13 +570,24 @@ internal sealed class GolemService
             case GolemJob.Lumber:
             {
                 var grown = GolemRules.Nearest(from, Tiles(location.terrainFeatures.Pairs, g, radius, (TerrainFeature f) => f is Tree t && t.growthStage.Value >= 5 && !t.tapped.Value && !t.stump.Value));
-                if (!Move(g, grown))
+                if (grown is not { } trunk)
                     return false;
-                var at = new Vector2(g.X, g.Y);
+                var at = new Vector2(trunk.X, trunk.Y);
                 var tree = (Tree)location.terrainFeatures[at];
                 string type = tree.treeType.Value;
                 var data = tree.GetData();
                 var chop = data?.ChopItems?.FirstOrDefault(c => c.ItemId.Contains(Ids.Prefix));
+                if (location.farmers.Any())
+                {
+                    // Someone is watching: stand beside the trunk and swing at it; it falls, the logs drop and
+                    // the golem gathers them up (see Chopping).
+                    bool fromLeft = g.X <= trunk.X;
+                    Move(g, (trunk.X + (fromLeft ? -1 : 1), trunk.Y));
+                    g.Face = fromLeft ? 1 : 3;
+                    chops.Add(new Chop { Golem = g.Id, Location = location, Tile = at, Wood = chop?.ItemId ?? "(O)388", Type = type, Clever = clever, Timer = 30 });
+                    return true;
+                }
+                Move(g, trunk);
                 Carry(g, location, ItemRegistry.Create(chop?.ItemId ?? "(O)388", Game1.random.Next(8, 13)));
                 location.terrainFeatures.Remove(at);
                 if (clever)

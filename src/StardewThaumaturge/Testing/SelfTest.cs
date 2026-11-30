@@ -771,6 +771,28 @@ internal sealed partial class SelfTest
                 if (farm.terrainFeatures.TryGetValue(At(x, y), out var f) && f is HoeDirt { crop: null } && At(x, y) != At(-3, 0))
                     tilled = true;
         Check("with nothing ripe, Harvest keeps its area hoed", tilled);
+        Check("each step is on its route for the walk, and the drop at the chest", harvester.Route.Any(r => r.EndsWith(",h")) && harvester.Route.Any(r => r.Contains(",d")), string.Join(" ", harvester.Route));
+        foreach (var hoed in farm.terrainFeatures.Pairs.Where(p => p.Value is HoeDirt { crop: null }).Select(p => p.Key).ToList())
+            farm.terrainFeatures.Remove(hoed);
+        var diggable = Enumerable.Range(0, 121).Select(i => At(i % 11 - 5, i / 11 - 5))
+            .Where(v => farm.doesTileHaveProperty((int)v.X, (int)v.Y, "Diggable", "Back") != null && !farm.objects.ContainsKey(v) && !farm.terrainFeatures.ContainsKey(v)).ToList();
+        if (Check("there is diggable ground in the yard", diggable.Count >= 3, diggable.Count.ToString()))
+        {
+            var grassAt = diggable[0];
+            var twigAt = diggable.OrderBy(v => Vector2.Distance(v, grassAt)).Skip(1).First();
+            farm.terrainFeatures[grassAt] = new Grass(1, 4);
+            farm.objects[twigAt] = ItemRegistry.Create<SObject>("(O)294");
+            var hoer = s.Golems.Place(farm, grassAt + new Vector2(0, 1), GolemBody.Straw);
+            hoer.Job = GolemJob.Harvest;
+            s.Golems.Save(hoer);
+            for (int turn = 0; turn < 12 && !(farm.terrainFeatures.GetValueOrDefault(grassAt) is HoeDirt && farm.terrainFeatures.GetValueOrDefault(twigAt) is HoeDirt); turn++)
+                s.Golems.Work(hoer);
+            Check("it clears grass and twigs to hoe", farm.terrainFeatures.GetValueOrDefault(grassAt) is HoeDirt && farm.terrainFeatures.GetValueOrDefault(twigAt) is HoeDirt && !farm.objects.ContainsKey(twigAt),
+                $"{farm.terrainFeatures.GetValueOrDefault(grassAt)?.GetType().Name} {farm.terrainFeatures.GetValueOrDefault(twigAt)?.GetType().Name} grass at {grassAt} home {hoer.HomeX},{hoer.HomeY} route {string.Join(" ", hoer.Route)} worked {hoer.Worked}");
+            s.Golems.Remove(hoer.Id);
+        }
+        foreach (var hoed in farm.terrainFeatures.Pairs.Where(p => p.Value is HoeDirt { crop: null }).Select(p => p.Key).ToList())
+            farm.terrainFeatures.Remove(hoed);
         foreach (var hoed in farm.terrainFeatures.Pairs.Where(p => p.Value is HoeDirt { crop: null }).Select(p => p.Key).ToList())
             farm.terrainFeatures.Remove(hoed);
 
@@ -825,7 +847,24 @@ internal sealed partial class SelfTest
         lumber.Give = new[] { (int)At(0, -2).X, (int)At(0, -2).Y };
         lumber.Upgrades.Add(GolemUpgrade.Clever);
         s.Golems.Work(lumber);
-        Check("Lumber chops for wood and replants when clever", CountIn(chest, Ids.QItem("ElderwoodWood")) >= 8 && farm.terrainFeatures[At(5, 4)] is Tree { growthStage.Value: 0 }, CountIn(chest, Ids.QItem("ElderwoodWood")).ToString());
+        // The player is standing right here, so it chops in view: swings, the fall, then it gathers the logs.
+        for (int i = 0; i < 60 * 8 && s.Golems.IsChopping(lumber.Id); i++) yield return 1;
+        Check("Lumber chops in view, gathers the logs into the chest and replants when clever", CountIn(chest, Ids.QItem("ElderwoodWood")) >= 8 && farm.terrainFeatures[At(5, 4)] is Tree { growthStage.Value: 0 }, CountIn(chest, Ids.QItem("ElderwoodWood")).ToString());
+
+        // With no chest anywhere near, what a golem carries is set down, never lost.
+        farm.terrainFeatures[At(5, 4)] = new Tree("1", 5);
+        var lost = NewGolem(GolemBody.Iron, GolemJob.Lumber, 5, 6);
+        lost.Give = null;
+        foreach (var far in farm.objects.Pairs.Where(p => p.Value is Chest).Select(p => p.Key).ToList())
+            farm.objects.Remove(far);
+        farm.debris.Clear();
+        s.Golems.Work(lost);
+        for (int i = 0; i < 60 * 8 && s.Golems.IsChopping(lost.Id); i++) yield return 1;
+        int onGround = farm.debris.Count(d => d.item?.QualifiedItemId == "(O)388" || d.itemId.Value == "(O)388");
+        Check("with no chest in reach the wood is set down, not lost", onGround > 0 && s.Golems.All.First(g => g.Id == lost.Id).Carried.Count == 0, $"{onGround} on the ground");
+        s.Golems.Remove(lost.Id);
+        farm.debris.Clear();
+        chest = PlaceChest(At(0, -2));
 
         var keg = ItemRegistry.Create<SObject>("(BC)12");
         keg.TileLocation = At(-5, 4);

@@ -5,6 +5,7 @@ using StardewModdingAPI.Events;
 using StardewThaumaturge.Content;
 using StardewThaumaturge.Core;
 using StardewValley;
+using StardewValley.Menus;
 using StardewValley.Mods;
 
 namespace StardewThaumaturge.Golems;
@@ -18,6 +19,11 @@ internal sealed class GolemRenderer
         public int Facing;          // rows: down, right, up, left
         public int Worked = -1;
         public double WorkUntil;
+        /// <summary>Stops still to walk to this turn, and how many of the route it has queued.</summary>
+        public readonly Queue<(Vector2 At, char Kind, string? Item)> Stops = new();
+        public int Turn = -1, Queued;
+        public double PauseUntil;
+        public string? Holding;     // what it carries between a work stop and the chest
     }
 
     private static readonly Point[] HatAnchor = { new(7, 4), new(9, 4), new(7, 4), new(6, 4) };
@@ -45,29 +51,78 @@ internal sealed class GolemRenderer
         {
             if (!walkers.TryGetValue(golem.Id, out var w))
                 walkers[golem.Id] = w = new Walker { Position = new Vector2(golem.X, golem.Y) * 64, Worked = golem.Worked };
-            if (w.Worked != golem.Worked)
+            // Take up this turn's stops: walk to each, work there, then carry the load to the chest.
+            if (w.Turn != golem.RouteTurn)
             {
-                w.Worked = golem.Worked;
-                w.WorkUntil = -1;
+                w.Turn = golem.RouteTurn;
+                w.Queued = 0;
+                w.Stops.Clear();
             }
-            var goal = new Vector2(golem.X, golem.Y) * 64;
+            for (; w.Queued < golem.Route.Count; w.Queued++)
+            {
+                var p = golem.Route[w.Queued].Split(',');
+                if (p.Length >= 3 && int.TryParse(p[0], out int sx) && int.TryParse(p[1], out int sy))
+                    w.Stops.Enqueue((new Vector2(sx, sy) * 64, p[2][0], p.Length > 3 ? p[3] : null));
+            }
+            while (w.Stops.Count > 8)
+                w.Stops.Dequeue();   // too far behind: skip ahead
+
+            bool paused = ms < w.PauseUntil;
+            var goal = w.Stops.Count > 0 ? w.Stops.Peek().At : new Vector2(golem.X, golem.Y) * 64;
             var delta = goal - w.Position;
-            bool moving = delta.Length() > 3;
+            bool moving = !paused && delta.Length() > 3;
             if (moving)
             {
                 float speed = golem.Body == GolemBody.Straw ? 3f : golem.Body == GolemBody.Elderwood ? 2.4f : 1.8f;
                 if (delta.Length() > 640) w.Position = goal;
                 else w.Position += Vector2.Normalize(delta) * Math.Min(speed, delta.Length());
                 w.Facing = Math.Abs(delta.X) > Math.Abs(delta.Y) ? (delta.X > 0 ? 1 : 3) : (delta.Y > 0 ? 0 : 2);
-                w.WorkUntil = -1;
             }
-            else if (w.WorkUntil < 0)
-                w.WorkUntil = ms + 2500;
+            else if (!paused && w.Stops.Count > 0)
+            {
+                // Arrived at a stop: work, hoe or drop the load into the chest.
+                var stop = w.Stops.Dequeue();
+                w.PauseUntil = ms + (stop.Kind == 'd' ? 600 : 1100);
+                w.WorkUntil = w.PauseUntil;
+                if (stop.Kind == 'd')
+                {
+                    w.Facing = 2;
+                    w.Holding = null;
+                    Game1.playSound("Ship");
+                }
+                else
+                {
+                    if (stop.Item != null)
+                        w.Holding = stop.Item;
+                    if (stop.Kind == 'h')
+                    {
+                        Game1.currentLocation.temporarySprites.Add(new TemporaryAnimatedSprite(12, stop.At, Color.White, 8, false, 50f));
+                        Game1.playSound("hoeHit");
+                    }
+                }
+            }
+            else if (!paused && w.WorkUntil < 0)
+                w.WorkUntil = ms + 1500;
+            if (!moving && golem.Face >= 0)
+                w.Facing = golem.Face;
 
-            bool working = !moving && ms < w.WorkUntil && golem.Worked > 0;
+            bool working = !moving && (golems.IsChopping(golem.Id) || ms < w.WorkUntil && golem.Worked > 0);
             Draw(e.SpriteBatch, golem, w, moving, working, ms);
+            if (w.Holding != null)
+                Holding(e.SpriteBatch, w);
             DrawnLastFrame++;
         }
+    }
+
+    private static readonly Dictionary<string, Item> held = new();
+
+    /// <summary>What it carries to the chest, held up over its head.</summary>
+    private static void Holding(SpriteBatch b, Walker w)
+    {
+        if (!held.TryGetValue(w.Holding!, out var item))
+            held[w.Holding!] = item = ItemRegistry.Create(w.Holding!);
+        var at = Game1.GlobalToLocal(Game1.viewport, w.Position + new Vector2(0, -96));
+        item.drawInMenu(b, at, 0.7f, 1f, (w.Position.Y + 64) / 10000f, StackDrawType.Hide);
     }
 
     private static void Draw(SpriteBatch b, Golem golem, Walker w, bool moving, bool working, double ms)

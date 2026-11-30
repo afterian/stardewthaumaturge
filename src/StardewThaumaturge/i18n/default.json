@@ -126,6 +126,8 @@
   "item.GrassCutterHat.text": "Give it to a golem. Cuts grass for hay.",
   "item.FisherHat.text": "Give it to a golem. Fishes slowly from water in its area.",
   "job.Fisher": "Fisher",
+  "job.Miner": "Miner",
+  "job.GrassCutter": "Grass Cutter",
   "item.SwiftGem.name": "Swift Gem",
   "item.SwiftGem.text": "Use on a golem with a free socket. Works more each turn.",
   "item.FarsightedGem.name": "Farsighted Gem",
