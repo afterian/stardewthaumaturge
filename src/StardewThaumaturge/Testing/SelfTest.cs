@@ -905,6 +905,13 @@ internal sealed partial class SelfTest
         foreach (var rig in new[] { "straw", "elderwood", "stone", "iron" })
             Check($"the {rig} rig's animation sheet and seat marks are in the mod", Textures.Has($"golem-{rig}-anims") && Textures.Has($"golem-{rig}-anims-seat"));
         var showcase = new[] { GolemBody.Straw, GolemBody.Elderwood, GolemBody.Stone, GolemBody.Iron }.Select((b, i) => NewGolem(b, GolemJob.Lumber, -3 + i * 2, 3)).ToList();
+        // Dressed up: each cosmetic hat once, and gems, so the screenshot shows them riding along.
+        for (int i = 0; i < showcase.Count; i++)
+        {
+            showcase[i].Hat = Catalog.CosmeticHats.ElementAt(i);
+            showcase[i].Upgrades.AddRange(new[] { GolemUpgrade.Swift, GolemUpgrade.Fierce }.Take(i % 3));
+            s.Golems.Save(showcase[i]);
+        }
         int errorsBefore = s.GolemRenderer.Errors;
         yield return 90;
         Check("with the new animation sheets the golems draw from them", s.GolemRenderer.DrawnLastFrame >= 4 && s.GolemRenderer.Errors == errorsBefore, $"{s.GolemRenderer.DrawnLastFrame} drawn, {s.GolemRenderer.LastError}");

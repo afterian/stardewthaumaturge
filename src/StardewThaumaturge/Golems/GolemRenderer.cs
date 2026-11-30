@@ -267,8 +267,36 @@ internal sealed class GolemRenderer
             int jrow = facing switch { 0 => 0, 1 => 2, _ => 4 };
             var driver = at + new Vector2(seatX * 4 - 32, p.Y * 4 - 64);
             b.Draw(junimo, driver, new Rectangle(0, jrow * 16, 16, 16), new Color(140, 220, 110), 0f, Vector2.Zero, 4f, flip, depth + 0.000001f);
-            if (golem.Job is { } job)
+
+            // Everything worn hangs off the seat, so it rides along with every frame of every rig: the top hat
+            // and cap sit where the job hat would, the bow tie at the driver's neck, the spectacles on its face
+            // (not seen from behind), and the upgrade gems glow on the chassis front just under the seat.
+            int cosmetic = golem.Hat == null ? -1 : Catalog.CosmeticHats.ToList().IndexOf(golem.Hat);
+            bool replaces = cosmetic is 0 or 1;
+            var hatsSheet = Textures.Get("golem-cosmetic-hats");
+            if (replaces)
+                b.Draw(hatsSheet, driver + new Vector2(8, -20), new Rectangle(cosmetic * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, depth + 0.000003f);
+            else if (golem.Job is { } job)
                 DrawHat(b, job, driver + new Vector2(8, -20), depth + 0.000002f);
+            if (cosmetic is 2 or 3 && facing != 2)
+            {
+                var spot = cosmetic == 2 ? new Vector2(8, 38) : new Vector2(8, 6);
+                if (facing == 1)
+                    spot.X += flip == SpriteEffects.FlipHorizontally ? -6 : 6;
+                b.Draw(hatsSheet, driver + spot, new Rectangle(cosmetic * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, depth + 0.000003f);
+            }
+            var chest = new Vector2(seatX * 4, p.Y * 4) + at;
+            for (int i = 0; i < Math.Min(2, golem.Upgrades.Count); i++)
+            {
+                var hue = golem.Upgrades[i] switch
+                {
+                    GolemUpgrade.Swift => Hue.Air, GolemUpgrade.Farsighted => Hue.Water, GolemUpgrade.Fierce => Hue.Fire,
+                    GolemUpgrade.Backpack => Hue.Earth, GolemUpgrade.Clever => Hue.Light, _ => Hue.Shadow,
+                };
+                float side = Math.Min(2, golem.Upgrades.Count) == 1 ? -6 : i == 0 ? -20 : 8;
+                b.Draw(Textures.Get("golem-socket"), chest + new Vector2(side, 12), null, Textures.Tint(hue), 0f, Vector2.Zero, 4f, SpriteEffects.None,
+                    facing == 2 ? depth - 0.000001f : depth + 0.000004f);
+            }
         }
         if (w.Holding != null)
             Holding(b, w);
