@@ -180,14 +180,7 @@ internal sealed class FocusService
                 Color.White, 0f, new Vector2(8, 8), 4f, SpriteEffects.None, 1f);
     }
 
-    /// <summary>The foci this player can cast. Heartstring is learned by buying it in the Almanac.</summary>
-    public static HashSet<string> Learned(Farmer who)
-    {
-        var learned = PlayerData.Set(who, LearnedKey);
-        if (PlayerData.Knows(who, "focus-heartstring"))
-            learned.Add(Heartstring.Focus);
-        return learned;
-    }
+    public static HashSet<string> Learned(Farmer who) => PlayerData.Set(who, LearnedKey);
 
     public static string? Selected(Farmer who)
         => who.modData.TryGetValue(SelectedKey, out var name) && Learned(who).Contains(name) ? name : Learned(who).FirstOrDefault();

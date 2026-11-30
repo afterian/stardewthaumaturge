@@ -99,6 +99,18 @@ internal sealed class Composer
                         c.Pixels[(y + 16) * 16 + x] = altar.Pixels[(y * 2 + 1) * altar.Width + x * 2];
                 return c.ToTexture();
             }
+            case "icon-heartstring":
+            {
+                // The focus is the game's own friendship heart, doubled up to item size.
+                var cursors = Game1.content.Load<Texture2D>("LooseSprites\\Cursors");
+                var heart = new Color[7 * 6];
+                cursors.GetData(0, new Rectangle(211, 428, 7, 6), heart, 0, heart.Length);
+                var c = new Canvas(16, 16);
+                for (int y = 0; y < 12; y++)
+                    for (int x = 0; x < 14; x++)
+                        c.Pixels[(y + 2) * 16 + x + 1] = heart[y / 2 * 7 + x / 2];
+                return c.ToTexture();
+            }
             case "icon-trunk":
             {
                 var c = new Canvas(16, 16);

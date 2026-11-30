@@ -60,6 +60,7 @@ public static class Catalog
             new("StoneGolem", "golem-items", 2, 500), new("IronGolem", "golem-items", 3, 1500),
             new("SeersSpectaclesIcon", "seers-lens", 0), new("SwiftPaving", "paving", 0, 10), new("WardingPaving", "paving", 1, 10),
             new("TrottingTrunk", "icon-trunk", 0, 1000),
+            new("HeartstringFocus", "icon-heartstring", 0, 100),
         };
         list.Add(new(Crystal, "essence-crystal", 0, 40));
         list.Add(new(BeanSeeds, "magic-plants", 2, 40));
@@ -159,6 +160,8 @@ public static class Catalog
         new MagicRecipe("moonwood-seed", Station.Cauldron, "moonwood", "MoonwoodSeed", 1, I(("311", 1)), 30),
         new MagicRecipe("essence-beans", Station.Cauldron, "essence-beans", "EssenceBeanSeeds", 1, I(("M:EssenceBean", 1)), 10),
 
+        // The first thing to make at the Workbench, and the cheapest.
+        new MagicRecipe("heartstring", Station.Workbench, "focus-heartstring", "HeartstringFocus", 1, I(("771", 10)), 10),
         new MagicRecipe("elderwood-wand", Station.Workbench, "elderwood-wand", "ElderwoodWand", 1, I(("M:TwigWand", 1), ("M:ElderwoodWood", 10), ("336", 1)), 35),
         new MagicRecipe("moonwood-wand", Station.Workbench, "moonwood-wand", "MoonwoodWand", 1, I(("M:ElderwoodWand", 1), ("M:MoonwoodWood", 10), ("337", 2)), 100),
         new MagicRecipe("ember", Station.Workbench, "focus-ember", "EmberFocus", 1, I(("82", 2), ("M:ArcaneAlloy", 1)), 25),

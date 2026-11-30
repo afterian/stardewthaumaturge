@@ -956,10 +956,13 @@ internal sealed partial class SelfTest
         {
             var home = (npc!.currentLocation, npc.TilePoint);
             Game1.warpCharacter(npc, farm, Who.Tile + new Vector2(3, 0));
-            var bought = PlayerData.Bought(Who).ToList();
-            PlayerData.SaveBought(Who, bought.Append("focus-heartstring"));
             Who.modData.Remove(Ids.Prefix + "/Heartstring");
-            Check("buying the Heartstring in the Almanac learns it", FocusService.Learned(Who).Contains(Heartstring.Focus));
+            Check("the Heartstring is the Workbench's first recipe", Catalog.Magic.First(r => r.Station == Station.Workbench).Output == "HeartstringFocus");
+            var wand = Who.CurrentItem;
+            Hold(Ids.QItem("HeartstringFocus"));
+            s.Foci.UseItem(Who, Who.CurrentItem);
+            Check("using the made focus learns it", FocusService.Learned(Who).Contains(Heartstring.Focus));
+            Who.Items[0] = wand;
             FocusService.Select(Who, Heartstring.Focus);
             FillWand(150);
             if (!Who.friendshipData.ContainsKey("Abigail"))
