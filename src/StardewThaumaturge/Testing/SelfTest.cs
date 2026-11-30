@@ -141,6 +141,9 @@ internal sealed partial class SelfTest
         // The journey saves the game (into a folder of its own), so it runs only when named.
         if (only.Contains("journey"))
             queue.Enqueue(("journey", Journey));
+        // The golem showcase stays open to look around, so it too runs only when named.
+        if (only.Contains("showcase"))
+            queue.Enqueue(("showcase", Showcase));
     }
 
     private IEnumerable<(string, Func<IEnumerable<int>>)> Scenarios() => new (string, Func<IEnumerable<int>>)[]

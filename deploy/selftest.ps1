@@ -7,7 +7,8 @@
 param(
   [string]$GamePath = "",
   [int]$TimeoutMinutes = 10,
-  [string]$Only = ""          # comma-separated scenarios; "journey" plays the hand checklist (sleeps, saves a temporary farm, reloads, deletes it)
+  [string]$Only = "",         # comma-separated scenarios; "journey" plays the hand checklist (sleeps, saves a temporary farm, reloads, deletes it)
+  [switch]$Showcase           # build the golem showcase bays and leave the game open to look around
 )
 $ErrorActionPreference = "Continue"
 $root = Split-Path $PSScriptRoot -Parent
@@ -48,9 +49,14 @@ Expand-Archive -Path $zip.FullName -DestinationPath $mods -Force
 
 $env:THAUM_SELFTEST = "1"
 $env:THAUM_SELFTEST_DIR = $out
+if ($Showcase) { $Only = "showcase" }
 if ($Only) { $env:THAUM_SELFTEST_ONLY = $Only }
 Write-Host "Starting Stardew Valley for the play-test. It loads your latest save (never saved) and closes by itself."
 $proc = Start-Process -FilePath $smapi -ArgumentList @("--mods-path", "`"$mods`"") -WorkingDirectory $GamePath -PassThru
+if ($Showcase) {
+  Remove-Item Env:THAUM_SELFTEST, Env:THAUM_SELFTEST_DIR, Env:THAUM_SELFTEST_ONLY -ErrorAction SilentlyContinue
+  Stop-With 0 "The golem showcase is starting. It stays open; close the game when you're done. Your save is never written."
+}
 if (-not $proc.WaitForExit($TimeoutMinutes * 60 * 1000)) {
   Write-Host "Timed out after $TimeoutMinutes minutes; closing the game."
   Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue

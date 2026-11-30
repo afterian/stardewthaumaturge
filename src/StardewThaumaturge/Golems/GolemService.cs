@@ -31,7 +31,9 @@ internal sealed class Golem
     public List<string> Carried { get; set; } = new();   // "id|count|quality"
     public bool Paused { get; set; }
     public int Worked { get; set; }             // actions done (for animation and goals)
-    public int Face { get; set; } = -1;         // which way it faces while working (rows: down, right, up, left)
+    public int Face { get; set; } = -1;
+    /// <summary>A smaller work area than the gems give (the showcase's bays sit side by side).</summary>
+    public int? Radius { get; set; }         // which way it faces while working (rows: down, right, up, left)
     /// <summary>
     /// This turn's stops, in order, for the renderer to walk: "x,y,kind[,item]" with kind w (work), h (hoe),
     /// d (drop into a chest). Cleared each turn; <see cref="RouteTurn"/> counts the turns.
@@ -189,7 +191,7 @@ internal sealed class GolemService
         golem.Route.Clear();
         golem.RouteTurn++;
         int actions = GolemRules.Actions(golem.Body, golem.Upgrades);
-        int radius = GolemRules.Radius(golem.Upgrades);
+        int radius = golem.Radius ?? GolemRules.Radius(golem.Upgrades);
         bool clever = golem.Upgrades.Contains(GolemUpgrade.Clever);
         int done = 0;
         for (int i = 0; i < actions; i++)
@@ -412,7 +414,7 @@ internal sealed class GolemService
     {
         if (ChestAt(location, golem.Give) is { } give)
             return give;
-        int reach = GolemRules.Radius(golem.Upgrades) * 2;
+        int reach = (golem.Radius ?? GolemRules.Radius(golem.Upgrades)) * 2;
         var take = golem.Job is GolemJob.Porter or GolemJob.Tender ? ChestAt(location, golem.Take) : null;
         return location.objects.Pairs
             .Where(p => p.Value is Chest c && c.playerChest.Value && c != take && GolemRules.InArea(((int)p.Key.X, (int)p.Key.Y), (golem.AreaX, golem.AreaY), reach))
