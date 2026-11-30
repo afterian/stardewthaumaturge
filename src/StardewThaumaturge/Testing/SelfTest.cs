@@ -1008,11 +1008,24 @@ internal sealed partial class SelfTest
             Game1.warpCharacter(npc, home.currentLocation, home.TilePoint.ToVector2());
         }
 
+        FocusService.Select(Who, "Delve");
         s.Foci.OpenWheel();
         yield return 20;
         pendingShot = "focus-wheel";
         yield return 5;
+        // The pad drives it: the shoulder moves round, Y lights the bare wand, A chooses.
+        var wheel = Game1.activeClickableMenu;
+        wheel?.receiveGamePadButton(Microsoft.Xna.Framework.Input.Buttons.RightShoulder);
+        wheel?.receiveGamePadButton(Microsoft.Xna.Framework.Input.Buttons.A);
+        Check("the pad moves round the wheel and A chooses", Game1.activeClickableMenu == null && FocusService.Selected(Who) is { } moved && moved != "Delve", FocusService.Selected(Who) ?? "none");
+        s.Foci.OpenWheel();
+        Game1.activeClickableMenu?.receiveGamePadButton(Microsoft.Xna.Framework.Input.Buttons.Y);
+        Game1.activeClickableMenu?.receiveGamePadButton(Microsoft.Xna.Framework.Input.Buttons.A);
+        Check("Y then A goes back to the bare wand", FocusService.Selected(Who) == null);
         Game1.activeClickableMenu = null;
+        yield return 10;
+        pendingShot = "focus-hud";
+        yield return 5;
     }
 
     private IEnumerable<int> GearCheck()

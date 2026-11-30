@@ -33,6 +33,7 @@ internal sealed class FocusService
         this.helper = helper;
         this.effects = effects;
         heartstring = new Heartstring(helper);
+        helper.Events.Display.RenderedHud += (_, e) => DrawActive(e.SpriteBatch);
         helper.Events.GameLoop.UpdateTicked += (_, _) => MoveBolts();
         helper.Events.Display.RenderedWorld += (_, e) => DrawBolts(e.SpriteBatch);
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => bolts.Clear();
@@ -182,8 +183,17 @@ internal sealed class FocusService
 
     public static HashSet<string> Learned(Farmer who) => PlayerData.Set(who, LearnedKey);
 
+    /// <summary>Chosen on the wheel to use the bare wand (zap and charged shots) with no focus.</summary>
+    public const string NoFocus = "None";
+
     public static string? Selected(Farmer who)
-        => who.modData.TryGetValue(SelectedKey, out var name) && Learned(who).Contains(name) ? name : Learned(who).FirstOrDefault();
+    {
+        if (!who.modData.TryGetValue(SelectedKey, out var name))
+            return Learned(who).FirstOrDefault();
+        if (name == NoFocus)
+            return null;
+        return Learned(who).Contains(name) ? name : Learned(who).FirstOrDefault();
+    }
 
     public static void Select(Farmer who, string name) => who.modData[SelectedKey] = name;
 
@@ -451,39 +461,121 @@ internal sealed class FocusService
     private sealed class FocusWheel : IClickableMenu
     {
         private readonly ITranslationHelper text;
-        private readonly List<(string Name, ClickableComponent Spot)> spots = new();
+        private readonly List<(string Name, Rectangle Spot)> spots = new();
+        private readonly Rectangle centreSpot;
+        /// <summary>The highlighted choice: an index into the ring, or -1 for the bare wand in the middle.</summary>
+        private int highlight;
 
         public FocusWheel(ITranslationHelper text)
+            : base(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height)
         {
             this.text = text;
-            var centre = new Vector2(Game1.uiViewport.Width / 2f, Game1.uiViewport.Height / 2f);
+            var centre = Centre;
             var learned = Catalog.FocusNames.Append(Heartstring.Focus).Where(Learned(Game1.player).Contains).ToList();
             for (int i = 0; i < learned.Count; i++)
             {
                 double angle = -Math.PI / 2 + i * Math.PI * 2 / learned.Count;
-                var at = centre + new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle)) * 96;
-                spots.Add((learned[i], new ClickableComponent(new Rectangle((int)at.X - 32, (int)at.Y - 32, 64, 64), learned[i]) { myID = i, rightNeighborID = (i + 1) % learned.Count, leftNeighborID = (i + learned.Count - 1) % learned.Count }));
+                var at = centre + new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle)) * 108;
+                spots.Add((learned[i], new Rectangle((int)at.X - 32, (int)at.Y - 32, 64, 64)));
             }
-            allClickableComponents = spots.Select(s => s.Spot).ToList();
-            if (Game1.options.SnappyMenus && spots.Count > 0)
+            centreSpot = new Rectangle((int)centre.X - 32, (int)centre.Y - 32, 64, 64);
+            highlight = Selected(Game1.player) is { } chosen ? spots.FindIndex(p => p.Name == chosen) : -1;
+        }
+
+        private static Vector2 Centre => new(Game1.uiViewport.Width / 2f, Game1.uiViewport.Height / 2f);
+
+        private void Choose()
+        {
+            Select(Game1.player, highlight < 0 ? NoFocus : spots[highlight].Name);
+            Game1.playSound("smallSelect");
+            exitThisMenuNoSound();
+        }
+
+        /// <summary>Either stick points at a choice; at rest, the last one stays lit.</summary>
+        public override void update(GameTime time)
+        {
+            base.update(time);
+            var pad = Microsoft.Xna.Framework.Input.GamePad.GetState(PlayerIndex.One);
+            if (!pad.IsConnected || spots.Count == 0)
+                return;
+            var stick = pad.ThumbSticks.Left.Length() > pad.ThumbSticks.Right.Length() ? pad.ThumbSticks.Left : pad.ThumbSticks.Right;
+            if (stick.Length() < 0.5f)
+                return;
+            double angle = Math.Atan2(-stick.Y, stick.X);
+            int best = 0;
+            double bestGap = double.MaxValue;
+            for (int i = 0; i < spots.Count; i++)
             {
-                currentlySnappedComponent = spots[0].Spot;
-                snapCursorToCurrentSnappedComponent();
+                double at = -Math.PI / 2 + i * Math.PI * 2 / spots.Count;
+                double gap = Math.Abs(Math.IEEERemainder(angle - at, Math.PI * 2));
+                if (gap < bestGap)
+                {
+                    bestGap = gap;
+                    best = i;
+                }
             }
+            if (best != highlight)
+            {
+                highlight = best;
+                Game1.playSound("shiny4");
+            }
+        }
+
+        public override void receiveGamePadButton(Microsoft.Xna.Framework.Input.Buttons button)
+        {
+            switch (button)
+            {
+                case Microsoft.Xna.Framework.Input.Buttons.A:
+                case Microsoft.Xna.Framework.Input.Buttons.X:
+                case Microsoft.Xna.Framework.Input.Buttons.RightStick:
+                    Choose();
+                    break;
+                case Microsoft.Xna.Framework.Input.Buttons.B:
+                case Microsoft.Xna.Framework.Input.Buttons.Start:
+                    exitThisMenu();
+                    break;
+                case Microsoft.Xna.Framework.Input.Buttons.Y:
+                    // Back to the bare wand (zap) in the middle.
+                    highlight = -1;
+                    Game1.playSound("shiny4");
+                    break;
+                case Microsoft.Xna.Framework.Input.Buttons.DPadRight:
+                case Microsoft.Xna.Framework.Input.Buttons.DPadDown:
+                case Microsoft.Xna.Framework.Input.Buttons.RightShoulder:
+                    highlight = spots.Count == 0 ? -1 : (highlight + 1) % spots.Count;
+                    break;
+                case Microsoft.Xna.Framework.Input.Buttons.DPadLeft:
+                case Microsoft.Xna.Framework.Input.Buttons.DPadUp:
+                case Microsoft.Xna.Framework.Input.Buttons.LeftShoulder:
+                    highlight = spots.Count == 0 ? -1 : (highlight - 1 + spots.Count) % spots.Count;
+                    break;
+            }
+        }
+
+        public override void performHoverAction(int x, int y)
+        {
+            if (!Game1.lastCursorMotionWasMouse)
+                return;
+            if (centreSpot.Contains(x, y))
+                highlight = -1;
+            for (int i = 0; i < spots.Count; i++)
+                if (spots[i].Spot.Contains(x, y))
+                    highlight = i;
         }
 
         public override void receiveLeftClick(int x, int y, bool playSound = true)
         {
-            foreach (var (name, spot) in spots)
+            // A mouse click picks what it is on; a pad's A arrives here too, and picks the highlight.
+            if (Game1.lastCursorMotionWasMouse)
             {
-                if (spot.containsPoint(x, y))
-                {
-                    Select(Game1.player, name);
-                    Game1.playSound("smallSelect");
-                    exitThisMenuNoSound();
+                if (centreSpot.Contains(x, y))
+                    highlight = -1;
+                else if (spots.FindIndex(p => p.Spot.Contains(x, y)) is var i and >= 0)
+                    highlight = i;
+                else
                     return;
-                }
             }
+            Choose();
         }
 
         public override void receiveRightClick(int x, int y, bool playSound = true) => exitThisMenu();
@@ -496,26 +588,61 @@ internal sealed class FocusService
 
         public override void draw(SpriteBatch b)
         {
-            var centre = new Vector2(Game1.uiViewport.Width / 2f, Game1.uiViewport.Height / 2f);
-            b.Draw(Textures.Get("focus-wheel"), centre, new Rectangle(0, 0, 64, 64), Color.White, 0f, new Vector2(32, 32), 4.5f, SpriteEffects.None, 1f);
+            var centre = Centre;
+            b.Draw(Game1.fadeToBlackRect, Game1.graphics.GraphicsDevice.Viewport.Bounds, Color.Black * 0.35f);
+            b.Draw(Textures.Get("focus-wheel"), centre, new Rectangle(0, 0, 64, 64), Color.White, 0f, new Vector2(32, 32), 5f, SpriteEffects.None, 1f);
             var selected = Selected(Game1.player);
-            string? hover = null;
-            foreach (var (name, spot) in spots)
+            for (int i = 0; i < spots.Count; i++)
             {
-                int frame = Catalog.FocusNames.ToList().IndexOf(name);
-                bool over = spot.containsPoint(Game1.getMouseX(), Game1.getMouseY());
+                var (name, spot) = spots[i];
+                bool lit = i == highlight;
                 if (name == selected)
-                    b.Draw(Game1.staminaRect, spot.bounds, Color.Gold * 0.4f);
-                if (name == Heartstring.Focus)
-                    Heartstring.DrawIcon(b, new Vector2(spot.bounds.X, spot.bounds.Y), over ? 4.4f : 4f);
-                else
-                    b.Draw(Textures.Get("foci"), new Vector2(spot.bounds.X, spot.bounds.Y), new Rectangle(frame * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, over ? 4.4f : 4f, SpriteEffects.None, 1f);
-                if (over)
-                    hover = name;
+                    b.Draw(Game1.staminaRect, spot, Color.Gold * 0.35f);
+                DrawFocusIcon(b, name, new Vector2(spot.X, spot.Y), lit ? 4.6f : 4f);
+                if (lit)
+                    drawTextureBox(b, Game1.mouseCursors, new Rectangle(375, 357, 3, 3), spot.X - 8, spot.Y - 8, spot.Width + 16, spot.Height + 16, Color.White, 4f, false);
             }
-            if (hover != null)
-                drawHoverText(b, text.Get($"item.{hover}Focus.name"), Game1.smallFont);
-            drawMouse(b);
+            // The middle is the bare wand: zap and charged shots, no focus.
+            if (WandService.Best(Game1.player) is { } tier)
+                b.Draw(Textures.Get(ArtCatalog.Wands), new Vector2(centreSpot.X, centreSpot.Y), new Rectangle((int)tier * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, highlight < 0 ? 4.6f : 4f, SpriteEffects.None, 1f);
+            if (highlight < 0)
+                drawTextureBox(b, Game1.mouseCursors, new Rectangle(375, 357, 3, 3), centreSpot.X - 8, centreSpot.Y - 8, centreSpot.Width + 16, centreSpot.Height + 16, Color.White, 4f, false);
+
+            string label = highlight < 0 ? text.Get("focus.bare") : text.Get($"item.{spots[highlight].Name}Focus.name");
+            string help = text.Get(Game1.options.gamepadControls ? "focus.wheel-pad" : "focus.wheel-mouse");
+            var size = Game1.dialogueFont.MeasureString(label);
+            Utility.drawTextWithShadow(b, label, Game1.dialogueFont, new Vector2(centre.X - size.X / 2, centre.Y + 170), Game1.textColor);
+            var helpSize = Game1.smallFont.MeasureString(help);
+            Utility.drawTextWithShadow(b, help, Game1.smallFont, new Vector2(centre.X - helpSize.X / 2, centre.Y + 170 + size.Y + 4), Game1.textColor);
+            if (Game1.lastCursorMotionWasMouse)
+                drawMouse(b);
         }
+    }
+
+    /// <summary>A focus's icon at item size.</summary>
+    public static void DrawFocusIcon(SpriteBatch b, string name, Vector2 at, float scale)
+    {
+        if (name == Heartstring.Focus)
+            Heartstring.DrawIcon(b, at, scale);
+        else
+            b.Draw(Textures.Get("foci"), at, new Rectangle(Catalog.FocusNames.ToList().IndexOf(name) * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 1f);
+    }
+
+    /// <summary>While a wand is held: which focus a cast will use, beside the essence meter.</summary>
+    private void DrawActive(SpriteBatch b)
+    {
+        if (!Context.IsWorldReady || Game1.eventUp || Game1.activeClickableMenu != null || WandService.TierOf(Game1.player.CurrentItem) is not { } tier)
+            return;
+        var focus = Selected(Game1.player);
+        string name = focus == null ? helper.Translation.Get("focus.bare") : helper.Translation.Get($"item.{focus}Focus.name");
+        var size = Game1.smallFont.MeasureString(name);
+        var box = new Rectangle(64, 16, (int)size.X + 100, 72);
+        IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), box.X, box.Y, box.Width, box.Height, Color.White, 1f, false);
+        var icon = new Vector2(box.X + 16, box.Y + 12);
+        if (focus == null)
+            b.Draw(Textures.Get(ArtCatalog.Wands), icon, new Rectangle((int)tier * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 1f);
+        else
+            DrawFocusIcon(b, focus, icon, 3f);
+        Utility.drawTextWithShadow(b, name, Game1.smallFont, new Vector2(box.X + 76, box.Y + (box.Height - size.Y) / 2), Game1.textColor);
     }
 }

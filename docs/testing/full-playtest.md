@@ -47,7 +47,7 @@ Set `"TestMode": true` and `"ChapterGates": false` in `Mods/StardewThaumaturge/c
 
 **More to study (0.15.0):** furnishings painted into the maps (beds, shelves, stoves, benches, lamps, signs) can be scanned, in houses and outdoors. Each different piece counts once.
 
-**Heartstring focus (0.15.3):** buy it in Almanac chapter 5 (5 Insight), make it at the Arcane Workbench (10 fiber, 10 essence; its first recipe) and use it to learn it. Choose it on the focus wheel and cast at a villager within 8 tiles: 50 essence, once a day. +30 friendship now and +30 the first time you talk to them that day; until bed a heart floats over them, a heart at the screen edge points to them, and a box shows where they are.
+**Heartstring focus (0.15.3):** buy it in Almanac chapter 5 (5 Insight), make it at the Arcane Workbench (1 Woven Cloth, 10 essence; its first recipe) and use it to learn it. Choose it on the focus wheel and cast at a villager within 8 tiles: 50 essence, once a day. +30 friendship now and +30 the first time you talk to them that day; until bed a heart floats over them, a heart at the screen edge points to them, and a box shows where they are.
 
 Keys: **K** opens the Almanac, **R** (right stick click) chooses a focus while holding a wand.
 

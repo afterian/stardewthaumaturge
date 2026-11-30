@@ -161,23 +161,23 @@ public static class Catalog
         new MagicRecipe("essence-beans", Station.Cauldron, "essence-beans", "EssenceBeanSeeds", 1, I(("M:EssenceBean", 1)), 10),
 
         // The first thing to make at the Workbench, and the cheapest.
-        new MagicRecipe("heartstring", Station.Workbench, "focus-heartstring", "HeartstringFocus", 1, I(("771", 10)), 10),
+        new MagicRecipe("heartstring", Station.Workbench, "focus-heartstring", "HeartstringFocus", 1, I(("M:WovenCloth", 1)), 10),
         new MagicRecipe("elderwood-wand", Station.Workbench, "elderwood-wand", "ElderwoodWand", 1, I(("M:ElderwoodWood", 10)), 35),
         new MagicRecipe("moonwood-wand", Station.Workbench, "moonwood-wand", "MoonwoodWand", 1, I(("M:MoonwoodWood", 10)), 100),
         new MagicRecipe("ember", Station.Workbench, "focus-ember", "EmberFocus", 1, I(("82", 2)), 25),
         new MagicRecipe("rime", Station.Workbench, "focus-rime", "RimeFocus", 1, I(("84", 2)), 25),
-        new MagicRecipe("spark", Station.Workbench, "focus-spark", "SparkFocus", 1, I(("338", 2)), 25),
+        new MagicRecipe("spark", Station.Workbench, "focus-spark", "SparkFocus", 1, I(("787", 1)), 25),
         new MagicRecipe("delve", Station.Workbench, "focus-delve", "DelveFocus", 1, I(("86", 2)), 25),
         new MagicRecipe("lantern", Station.Workbench, "focus-lantern", "LanternFocus", 1, I(("768", 3)), 25),
         new MagicRecipe("bloom", Station.Workbench, "focus-bloom", "BloomFocus", 1, I(("M:CinderFlower", 3)), 40),
         new MagicRecipe("blink", Station.Workbench, "focus-blink", "BlinkFocus", 1, I(("769", 5)), 50),
-        new MagicRecipe("mason", Station.Workbench, "focus-mason", "MasonFocus", 1, I(("390", 50)), 30),
+        new MagicRecipe("mason", Station.Workbench, "focus-mason", "MasonFocus", 1, I(("411", 10)), 30),
         new MagicRecipe("stronger", Station.Workbench, "focus-upgrades", "StrongerCharm", 1, I(("M:ArcaneAlloy", 3)), 20),
         new MagicRecipe("thrifty", Station.Workbench, "focus-upgrades", "ThriftyCharm", 1, I(("M:EssenceCrystal", 5)), 20),
         new MagicRecipe("wider", Station.Workbench, "focus-upgrades", "WiderCharm", 1, I(("767", 5)), 20),
         new MagicRecipe("lucky", Station.Workbench, "focus-upgrades", "LuckyCharm", 1, I(("446", 1)), 20),
-        new MagicRecipe("spectacles", Station.Workbench, "spectacles", "(H)SeersSpectacles", 1, I(("80", 5)), 15),
-        new MagicRecipe("boots", Station.Workbench, "boots", "(B)WayfarerBoots", 1, I(("M:WovenCloth", 2)), 25),
+        new MagicRecipe("spectacles", Station.Workbench, "spectacles", "(H)SeersSpectacles", 1, I(("338", 2)), 15),
+        new MagicRecipe("boots", Station.Workbench, "boots", "(B)WayfarerBoots", 1, I(("428", 2)), 25),
         new MagicRecipe("locket", Station.Workbench, "locket", "(O)EssenceLocket", 1, I(("336", 2)), 30),
     };
 
