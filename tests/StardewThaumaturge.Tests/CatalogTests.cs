@@ -60,6 +60,16 @@ public class CatalogTests
     }
 
     [Fact]
+    public void GolemAnimationSheetHasARowBandForEveryAnimation()
+    {
+        Assert.Equal(GolemAnims.All.Count, GolemAnims.All.Select(a => a.Name).Distinct().Count());
+        Assert.All(GolemAnims.All, a => Assert.InRange(a.Frames, 1, GolemAnims.Columns));
+        Assert.Equal(GolemAnims.All.Count * GolemAnims.Facings, GolemAnims.Rows);
+        Assert.All(Enum.GetValues<GolemJob>(), j => Assert.Contains(GolemAnims.All, a => a.Name == GolemAnims.ForJob(j)));
+        Assert.Equal(GolemAnims.Facings, GolemAnims.Get("walk").Row);
+    }
+
+    [Fact]
     public void JarsFillUpInSteps()
     {
         Assert.Equal(0, JarRules.FillFrame(0, 0));

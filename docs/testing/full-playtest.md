@@ -43,6 +43,8 @@ Set `"TestMode": true` and `"ChapterGates": false` in `Mods/StardewThaumaturge/c
 
 **Wand controls (0.12.0):** tap Square to swing; a nearby monster gets the homing zap, or your focus goes with the swing. Hold Square and you plant your feet: by a wellspring with the left stick at rest you draw from it; otherwise you charge a shot, aim the scanner-style marker with the left stick (the mouse on PC) and let go to fire (30 to 60 damage with charge, 3 essence). Push the stick while drawing to switch to aiming. Clicking the right stick opens the focus wheel.
 
+**Golem life (0.18.0):** golems walk each stop, carry loads to the chest, and when idle amble about their home, hop, wave, look around, nap after 10 pm and greet you with a heart. They switch to the new animation sheets (art list rows 86-90) as soon as those are exported.
+
 **New golem hats (0.17.0):** Miner (10 fiber, 2 copper bars) breaks rocks and boulders in its area (try the farm quarry or the Mountain quarry) and brings stone, ore and gems to a chest. Grass Cutter (25 fiber) cuts grass; half becomes hay in the silos. The Harvest golem now hoes bare ground in its area when nothing is ripe.
 
 **Arcane Workbench (0.16.0):** works like the Cauldron. Every recipe there is one kind of item plus essence (2 Fire Quartz for Ember, 10 Elderwood for the Elderwood Wand); anything needing several items is an Imbuing Altar ritual. Hold the item and use it on the table; it takes the essence from your wand, works for half an hour, then shows a ready bubble. Collect from any tile beside it. If something is missing it says what. With anything else (or a wand, unless the upgrade's parts are all there) it opens the recipe list; picking there decides what a shared part makes.

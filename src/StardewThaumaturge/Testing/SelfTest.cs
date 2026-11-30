@@ -901,6 +901,40 @@ internal sealed partial class SelfTest
         pendingShot = "golems";
         yield return 30;
         Check("a golem's goal ticks off", PlayerData.Set(Who, Ids.Flags).Contains("golem-worked-Harvest"));
+
+        // The art team's animation sheets: drop in a blank trial sheet (in the play-test's own copy of the
+        // mod, never the repo) with a seat mark per cell, and the golems must draw from it without trouble.
+        string dir = Path.Combine(s.Helper.DirectoryPath, "assets", "sprites");
+        string sheetPath = Path.Combine(dir, "golem-straw-anims.png"), seatPath = Path.Combine(dir, "golem-straw-anims-seat.png");
+        int cw = 24, chh = 24;
+        var trial = new Texture2D(Game1.graphics.GraphicsDevice, cw * GolemAnims.Columns, chh * GolemAnims.Rows);
+        var seat = new Texture2D(Game1.graphics.GraphicsDevice, cw * GolemAnims.Columns, chh * GolemAnims.Rows);
+        var fill = new Color[trial.Width * trial.Height];
+        var marks = new Color[trial.Width * trial.Height];
+        for (int y = 0; y < trial.Height; y++)
+            for (int x = 0; x < trial.Width; x++)
+            {
+                fill[y * trial.Width + x] = (x % cw) is > 4 and < 20 && (y % chh) > 8 ? new Color(120, 90, 60) : Color.Transparent;
+                if (x % cw == 12 && y % chh == 8)
+                    marks[y * trial.Width + x] = Color.Red;
+            }
+        trial.SetData(fill);
+        seat.SetData(marks);
+        using (var f1 = File.Create(sheetPath)) trial.SaveAsPng(f1, trial.Width, trial.Height);
+        using (var f2 = File.Create(seatPath)) seat.SaveAsPng(f2, seat.Width, seat.Height);
+        Textures.Forget("golem-straw-anims");
+        Textures.Forget("golem-straw-anims-seat");
+        s.Helper.GameContent.InvalidateCache(Ids.Texture("golem-straw-anims"));
+        s.Helper.GameContent.InvalidateCache(Ids.Texture("golem-straw-anims-seat"));
+        int errorsBefore = s.GolemRenderer.Errors;
+        yield return 60;
+        Check("with the new animation sheet the golems draw from it", s.GolemRenderer.DrawnLastFrame >= 6 && s.GolemRenderer.Errors == errorsBefore, $"{s.GolemRenderer.DrawnLastFrame} drawn, {s.GolemRenderer.LastError}");
+        pendingShot = "golems-animated";
+        yield return 10;
+        File.Delete(sheetPath);
+        File.Delete(seatPath);
+        Textures.Forget("golem-straw-anims");
+        Textures.Forget("golem-straw-anims-seat");
     }
 
     private IEnumerable<int> GolemPickUp()

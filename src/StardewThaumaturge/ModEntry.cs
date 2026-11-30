@@ -58,6 +58,7 @@ public sealed class ModEntry : Mod
         config = helper.ReadConfig<ModConfig>();
         Func<ModConfig> settings = () => config;
 
+        Textures.ModFolder = helper.DirectoryPath;
         var content = new ContentEditor(helper);
         var effects = new Effects(helper);
         var wellsprings = new WellspringService(helper, Monitor, settings);

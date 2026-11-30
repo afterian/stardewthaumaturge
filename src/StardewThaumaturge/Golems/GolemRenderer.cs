@@ -24,6 +24,13 @@ internal sealed class GolemRenderer
         public int Turn = -1, Queued;
         public double PauseUntil;
         public string? Holding;     // what it carries between a work stop and the chest
+        public char StopKind = 'w'; // what it is doing at the stop it reached
+        // Idle: wandering about its home and small Junimo things.
+        public string? Idle;        // hop, wave, look, nap
+        public double IdleUntil, NextIdle, NextGreet;
+        public Vector2? Wander;
+        public string Anim = "";
+        public double AnimStart;
     }
 
     private static readonly Point[] HatAnchor = { new(7, 4), new(9, 4), new(7, 4), new(6, 4) };
@@ -40,6 +47,10 @@ internal sealed class GolemRenderer
     }
 
     public int DrawnLastFrame { get; private set; }
+
+    /// <summary>Times an animation sheet could not be drawn (it then falls back), and why, for the play-test.</summary>
+    public int Errors { get; private set; }
+    public string LastError { get; private set; } = "";
 
     private void OnRenderedStep(object? sender, RenderedStepEventArgs e)
     {
@@ -68,7 +79,7 @@ internal sealed class GolemRenderer
                 w.Stops.Dequeue();   // too far behind: skip ahead
 
             bool paused = ms < w.PauseUntil;
-            var goal = w.Stops.Count > 0 ? w.Stops.Peek().At : new Vector2(golem.X, golem.Y) * 64;
+            var goal = w.Stops.Count > 0 ? w.Stops.Peek().At : w.Wander ?? new Vector2(golem.X, golem.Y) * 64;
             var delta = goal - w.Position;
             bool moving = !paused && delta.Length() > 3;
             if (moving)
@@ -82,6 +93,9 @@ internal sealed class GolemRenderer
             {
                 // Arrived at a stop: work, hoe or drop the load into the chest.
                 var stop = w.Stops.Dequeue();
+                w.StopKind = stop.Kind;
+                w.Idle = null;
+                w.Wander = null;
                 w.PauseUntil = ms + (stop.Kind == 'd' ? 600 : 1100);
                 w.WorkUntil = w.PauseUntil;
                 if (stop.Kind == 'd')
@@ -106,12 +120,170 @@ internal sealed class GolemRenderer
             if (!moving && golem.Face >= 0)
                 w.Facing = golem.Face;
 
-            bool working = !moving && (golems.IsChopping(golem.Id) || ms < w.WorkUntil && golem.Worked > 0);
-            Draw(e.SpriteBatch, golem, w, moving, working, ms);
+            bool chopping = golems.IsChopping(golem.Id);
+            bool working = !moving && (chopping || ms < w.WorkUntil && golem.Worked > 0);
+            if (!moving && !working && w.Stops.Count == 0)
+                Idle(golem, w, ms);
+            else if (working)
+                w.Idle = null;
+            if (moving && w.Wander is { } there && Vector2.Distance(w.Position, there) < 4)
+                w.Wander = null;
+
+            string anim = moving ? (w.Holding != null ? "carry" : "walk")
+                : chopping ? "chop"
+                : working ? w.StopKind switch { 'h' => "hoe", 'd' => "deposit", _ => GolemAnims.ForJob(golem.Job) }
+                : w.Idle ?? "idle";
+            if (anim != w.Anim)
+            {
+                w.Anim = anim;
+                w.AnimStart = ms;
+            }
+            bool drawn = false;
+            if (Textures.Has($"golem-{golem.Body.ToString().ToLowerInvariant()}-anims"))
+            {
+                try
+                {
+                    DrawAnimated(e.SpriteBatch, golem, w, ms);
+                    drawn = true;
+                }
+                catch (Exception ex)
+                {
+                    // A sheet that doesn't match the layout falls back to today's art.
+                    Errors++;
+                    LastError = ex.Message;
+                }
+            }
+            if (!drawn)
+                Draw(e.SpriteBatch, golem, w, moving, working, ms);
             if (w.Holding != null)
                 Holding(e.SpriteBatch, w);
             DrawnLastFrame++;
         }
+    }
+
+    /// <summary>
+    /// Nothing to do: now and then it ambles about its home, hops, waves or looks around, naps at night, and
+    /// greets a farmer who comes close.
+    /// </summary>
+    private static void Idle(Golem golem, Walker w, double ms)
+    {
+        if (w.Idle != null && ms > w.IdleUntil)
+            w.Idle = null;
+        var me = Game1.player;
+        if (Vector2.Distance(me.Position, w.Position) < 128 && ms > w.NextGreet)
+        {
+            w.NextGreet = ms + 30000;
+            w.Facing = Math.Abs(me.Position.X - w.Position.X) > Math.Abs(me.Position.Y - w.Position.Y) ? (me.Position.X > w.Position.X ? 1 : 3) : (me.Position.Y > w.Position.Y ? 0 : 2);
+            Game1.currentLocation.temporarySprites.Add(new TemporaryAnimatedSprite("LooseSprites\\Cursors", new Rectangle(211, 428, 7, 6), 2000f, 1, 0, w.Position + new Vector2(18, -112), false, false)
+            { scale = 4f, motion = new Vector2(0, -0.5f), alphaFade = 0.012f, layerDepth = 1f });
+            Game1.playSound("junimoMeep1");
+            w.Idle = "wave";
+            w.IdleUntil = ms + 900;
+            return;
+        }
+        if (ms < w.NextIdle || w.Idle != null)
+            return;
+        var r = Game1.random;
+        w.NextIdle = ms + 3000 + r.Next(4000);
+        if (Game1.timeOfDay >= 2200)
+        {
+            w.Idle = "nap";
+            w.IdleUntil = ms + 6000;
+            return;
+        }
+        double roll = r.NextDouble();
+        if (roll < 0.45)
+        {
+            var home = new Vector2(golem.HomeX, golem.HomeY);
+            var spot = home + new Vector2(r.Next(-2, 3), r.Next(-2, 3));
+            if (Game1.currentLocation.isTilePassable(new xTile.Dimensions.Location((int)spot.X, (int)spot.Y), Game1.viewport)
+                && !Game1.currentLocation.objects.ContainsKey(spot))
+                w.Wander = spot * 64;
+        }
+        else
+        {
+            (w.Idle, double length) = roll < 0.65 ? ("hop", 600.0) : roll < 0.8 ? ("wave", 700.0) : ("look", 1100.0);
+            w.IdleUntil = ms + length;
+        }
+    }
+
+    // ---- The art team's animation sheets (golem-<rig>-anims.png), used as soon as they are delivered
+
+    private static readonly Dictionary<string, Point[]> seats = new();
+
+    /// <summary>
+    /// The driver's seat in each cell, read from <c>golem-&lt;rig&gt;-anims-seat.png</c> (one opaque pixel per
+    /// cell). Without that sheet the Junimo is part of the drawing.
+    /// </summary>
+    private static Point[]? Seats(string rig, int cellW, int cellH)
+    {
+        string sheet = $"golem-{rig}-anims-seat";
+        if (seats.TryGetValue(sheet, out var known))
+            return known.Length == 0 ? null : known;
+        if (!Textures.Has(sheet))
+        {
+            seats[sheet] = Array.Empty<Point>();
+            return null;
+        }
+        var texture = Textures.Get(sheet);
+        var pixels = new Color[texture.Width * texture.Height];
+        texture.GetData(pixels);
+        var found = new Point[GolemAnims.Columns * GolemAnims.Rows];
+        for (int y = 0; y < texture.Height; y++)
+            for (int x = 0; x < texture.Width; x++)
+                if (pixels[y * texture.Width + x].A > 0)
+                {
+                    int cell = y / cellH * GolemAnims.Columns + x / cellW;
+                    if (cell < found.Length)
+                        found[cell] = new Point(x % cellW, y % cellH);
+                }
+        return seats[sheet] = found;
+    }
+
+    private static void DrawAnimated(SpriteBatch b, Golem golem, Walker w, double ms)
+    {
+        string rig = golem.Body.ToString().ToLowerInvariant();
+        var sheet = Textures.Get($"golem-{rig}-anims");
+        int cellW = sheet.Width / GolemAnims.Columns, cellH = sheet.Height / GolemAnims.Rows;
+        var anim = GolemAnims.Get(w.Anim);
+        int step = (int)((ms - w.AnimStart) / anim.FrameMs);
+        int frame = anim.Loop ? step % anim.Frames : Math.Min(anim.Frames - 1, step);
+        // Facings on the sheet: down, right, up; left is right mirrored.
+        int facing = w.Facing switch { 0 => 0, 1 => 1, 2 => 2, _ => 1 };
+        var flip = w.Facing == 3 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+        int row = anim.Row + facing;
+        // Bottom centre of the cell stands on the bottom centre of the tile.
+        var world = w.Position + new Vector2(32 - cellW * 2, 64 - cellH * 4);
+        var at = Game1.GlobalToLocal(Game1.viewport, world);
+        float depth = (w.Position.Y + 48) / 10000f;
+        b.Draw(sheet, at, new Rectangle(frame * cellW, row * cellH, cellW, cellH), Color.White, 0f, Vector2.Zero, 4f, flip, depth);
+
+        // The Junimo driver, from the game's own sprite, in the seat the art marks.
+        if (Seats(rig, cellW, cellH) is { } seat)
+        {
+            var p = seat[row * GolemAnims.Columns + frame];
+            int seatX = flip == SpriteEffects.FlipHorizontally ? cellW - 1 - p.X : p.X;
+            var junimo = Game1.content.Load<Texture2D>("Characters\\Junimo");
+            int jrow = facing switch { 0 => 0, 1 => 2, _ => 4 };
+            var driver = at + new Vector2(seatX * 4 - 32, p.Y * 4 - 64);
+            b.Draw(junimo, driver, new Rectangle(0, jrow * 16, 16, 16), new Color(140, 220, 110), 0f, Vector2.Zero, 4f, flip, depth + 0.000001f);
+            if (golem.Job is { } job)
+                DrawHat(b, job, driver + new Vector2(8, -20), depth + 0.000002f);
+        }
+        if (w.Holding != null)
+            Holding(b, w);
+    }
+
+    private static void DrawHat(SpriteBatch b, GolemJob job, Vector2 at, float depth)
+    {
+        int hat = (int)job;
+        var (hats, index) = job switch
+        {
+            GolemJob.Miner => ("icon-hat-miner", 0),
+            GolemJob.GrassCutter => ("icon-hat-grass", 0),
+            _ => hat < 7 ? ("job-hats", hat) : ("job-hats-late", hat - 7),
+        };
+        b.Draw(Textures.Get(hats), at, new Rectangle(index * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, depth);
     }
 
     private static readonly Dictionary<string, Item> held = new();
@@ -130,8 +302,23 @@ internal sealed class GolemRenderer
         string body = golem.Body.ToString().ToLowerInvariant();
         var sheet = Textures.Get(working ? "golem-work-" + body : "golem-" + body);
         int frame = moving ? (int)(ms / 140) % 4 : working ? (int)(ms / 180) % 4 : 0;
+        // Today's art has no idle frames: a hop is a bounce, a look about turns it, a nap is a little "z".
+        float hop = 0;
+        if (!moving && !working)
+        {
+            double t = ms - w.AnimStart;
+            if (w.Idle == "hop")
+                hop = -(float)Math.Abs(Math.Sin(t / 600 * Math.PI * 2)) * 14;
+            else if (w.Idle == "look")
+                w.Facing = new[] { 0, 1, 0, 3 }.ElementAt((int)(t / 270) % 4);
+            else if (w.Idle == "wave")
+                frame = (int)(t / 120) % 2 + 1;
+            else if (w.Idle == "nap")
+                Utility.drawTextWithShadow(b, (int)(t / 700) % 2 == 0 ? "z" : "Z", Game1.smallFont,
+                    Game1.GlobalToLocal(Game1.viewport, w.Position + new Vector2(44, -64 - (float)(t % 1400) / 40)), Color.White * 0.8f);
+        }
         // 16 x 24 art at 4x, feet on the tile's lower half.
-        var world = w.Position + new Vector2(0, -32);
+        var world = w.Position + new Vector2(0, -32 + hop);
         var at = Game1.GlobalToLocal(Game1.viewport, world);
         float depth = (w.Position.Y + 48) / 10000f;
         b.Draw(sheet, at, new Rectangle(frame * 16, w.Facing * 24, 16, 24), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, depth);

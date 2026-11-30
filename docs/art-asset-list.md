@@ -195,6 +195,44 @@ Wands are now swung like weapons. The game draws the wand's 16x16 icon (`wands.p
 | --- | --- | --- | --- | --- |
 | 85 | `job-hats-more.png` | 16x16 | 2: miner, grass cutter | Two more job hats in the style of `job-hats.png`: a miner's helmet with a lamp, a wide sun hat with a sprig of grass |
 
+### Golem animation sets (asked for 2026-11-30, for the new loader-mech golems)
+
+Each rig gets one animation sheet. The game uses it as soon as it is in `artwork/exports/`; until then today's walk and work strips are used. File names and layout are fixed; the cell size is yours.
+
+| # | File | What it is |
+| --- | --- | --- |
+| 86 | `golem-straw-anims.png` | Every animation below for the Straw rig |
+| 87 | `golem-elderwood-anims.png` | The same for the Elderwood rig |
+| 88 | `golem-stone-anims.png` | The same for the Stone rig |
+| 89 | `golem-iron-anims.png` | The same for the Iron rig |
+| 90 | `golem-<rig>-anims-seat.png`, one per rig | Optional. Same size and layout, transparent except ONE opaque pixel per cell where the driver's seat is. With it, the game draws the Junimo driver itself from the game's own Junimo sprite (so we never ship game art) and puts the job hat on the driver. Without it, draw the driver into the chassis frames. |
+
+**Layout:** cells all the same size (the V02 and V03 studies suggest 24x24; 16x24 also works). **6 cells across.** Rows go in the order below, **three rows per animation: facing down, facing right, facing up.** Facing left is drawn by mirroring right. An animation with fewer than 6 frames leaves the rest of its row empty. Feet stand on the bottom centre of the cell, the same spot in every cell. So each sheet is 6 cells wide and 54 cells tall.
+
+| Rows | Animation | Frames | What it shows |
+| --- | --- | --- | --- |
+| 1-3 | idle | 4 | Breathing; the driver bobs in its seat |
+| 4-6 | walk | 4 | Walking |
+| 7-9 | carry | 4 | Walking with the claws full (the game draws the item it carries above) |
+| 10-12 | deposit | 4 | Tipping a load into a chest, once |
+| 13-15 | hop | 6 | A happy hop on the spot, once |
+| 16-18 | wave | 6 | The driver waves, once (also used to greet the farmer) |
+| 19-21 | look | 4 | Looks left and right, curious, once |
+| 22-24 | nap | 6 | Slumped and dozing, the driver asleep; at night |
+| 25-27 | chop | 6 | Swinging at a tree trunk to its side (Lumber) |
+| 28-30 | hoe | 6 | Hoeing the ground in front (Harvest) |
+| 31-33 | pick | 4 | Reaching down to pick up a crop or forage (Harvest, Gather) |
+| 34-36 | water | 6 | Pouring water on the tile in front (Water) |
+| 37-39 | mine | 6 | Smashing a rock in front (Miner) |
+| 40-42 | scythe | 6 | A wide low sweep through grass (Grass Cutter) |
+| 43-45 | fish | 6 | Casting, then waiting with a gentle bob (Fisher) |
+| 46-48 | fight | 4 | A quick claw strike (Guard) |
+| 49-51 | pet | 4 | A gentle pat on an animal in front (Rancher) |
+| 52-54 | tend | 4 | Working a machine or chest in front (Tender, Porter) |
+
+Loops: idle, walk, carry, nap and all the job animations loop; deposit, hop, wave and look play once. The job animations play for about a second at each spot the golem works, then it walks on.
+
+
 
 ### Promotion
 
