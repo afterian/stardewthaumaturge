@@ -109,10 +109,16 @@ internal sealed class WandHold
         if (mode is HoldMode.Drain or HoldMode.Charge)
         {
             helper.Input.Suppress(button);   // no more swings while it is held
+            // The tap that began this hold started a swing. Finish it off now: frozen halfway, the game
+            // never ends the swing and the farmer stays stuck after letting go.
+            if (who.UsingTool)
+                who.completelyStopAnimatingOrDoingAction();
             Root(who);
         }
         else if (rooted)
         {
+            if (who.UsingTool)
+                who.completelyStopAnimatingOrDoingAction();
             who.CanMove = true;
             rooted = false;
         }

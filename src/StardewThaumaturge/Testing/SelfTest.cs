@@ -857,6 +857,15 @@ internal sealed partial class SelfTest
         Check("with the stick pushed, it charges a shot instead", s.Hold.Mode == HoldMode.Charge);
         s.Hold.Stop();
         Check("letting go frees the farmer", Who.CanMove);
+        // The tap's swing is still going when the hold begins; letting go must still free the farmer.
+        s.Hold.Press(SButton.ControllerX);
+        Who.BeginUsingTool();
+        yield return 10;
+        s.Hold.Begin(Who, WandTier.Moonwood, null);
+        yield return 30;
+        s.Hold.Stop();
+        yield return 2;
+        Check("drawing after a swing never leaves the farmer stuck", Who.CanMove && !Who.UsingTool, $"can move {Who.CanMove}, using tool {Who.UsingTool}");
         s.Wellsprings.Write(new List<Wellspring>());
         var charged = new StardewValley.Monsters.GreenSlime(Who.Position + new Vector2(0, 4 * 64));
         farm.characters.Add(charged);
