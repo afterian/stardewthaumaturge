@@ -153,6 +153,12 @@ internal sealed partial class SelfTest
 
     private static Vector2 T(Rectangle a, int dx, int dy) => new(a.X + dx, a.Y + dy);
 
+    private static void Fence(Farm farm, Vector2 tile)
+    {
+        if (!farm.objects.ContainsKey(tile))
+            farm.objects[tile] = new Fence(tile, "322", false);
+    }
+
     private static Chest Box(Farm farm, Vector2 tile, params Item[] items)
     {
         var chest = new Chest(true, tile);
@@ -191,12 +197,20 @@ internal sealed partial class SelfTest
                 }
                 break;
             case GolemJob.Rancher:
-                foreach (int x in new[] { 3, 5 })
+                // A fenced paddock so the animals stay where the golem can reach them.
+                for (int x = 0; x < a.Width; x++)
+                    foreach (int y in new[] { 1, a.Height - 2 })
+                        Fence(farm, T(a, x, y));
+                for (int y = 1; y < a.Height - 1; y++)
+                    foreach (int x in new[] { 0, a.Width - 1 })
+                        Fence(farm, T(a, x, y));
+                foreach (var (kind, x) in new[] { ("White Cow", 2), ("Sheep", 5) })
                 {
-                    var cow = new FarmAnimal("White Cow", Game1.Multiplayer.getNewID(), Game1.player.UniqueMultiplayerID);
-                    cow.Position = T(a, x, 3) * 64;
-                    cow.currentLocation = farm;
-                    farm.animals.Add(cow.myID.Value, cow);
+                    var animal = new FarmAnimal(kind, Game1.Multiplayer.getNewID(), Game1.player.UniqueMultiplayerID);
+                    animal.age.Value = 30;   // grown, so it gives milk and wool
+                    animal.Position = T(a, x, 4) * 64;
+                    animal.currentLocation = farm;
+                    farm.animals.Add(animal.myID.Value, animal);
                 }
                 break;
             case GolemJob.GrassCutter:
@@ -272,10 +286,10 @@ internal sealed partial class SelfTest
                 }
                 break;
             case GolemJob.Rancher:
-                foreach (var cow in farm.animals.Values)
+                foreach (var animal in farm.animals.Values.Where(x => a.Contains((int)x.Tile.X, (int)x.Tile.Y)))
                 {
-                    cow.wasPet.Value = false;
-                    cow.currentProduce.Value = "184";
+                    animal.wasPet.Value = false;
+                    animal.currentProduce.Value = animal.type.Value == "Sheep" ? "440" : "184";
                 }
                 break;
             case GolemJob.Tender:

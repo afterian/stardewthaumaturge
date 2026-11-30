@@ -883,7 +883,18 @@ internal sealed partial class SelfTest
         Check("Tender collects the machine", CountIn(chest, "(O)348") == 1, CountIn(chest, "(O)348").ToString());
         Check("Tender refills it", keg.heldObject.Value != null && CountIn(supply, "(O)454") == 2, $"{keg.heldObject.Value?.Name} {CountIn(supply, "(O)454")}");
 
-        s.Golems.Work(NewGolem(GolemBody.Iron, GolemJob.Rancher, -2, 1));
+        var cow = new FarmAnimal("White Cow", Game1.Multiplayer.getNewID(), Who.UniqueMultiplayerID);
+        cow.age.Value = 30;
+        cow.currentProduce.Value = "184";
+        cow.Position = At(-2, 3) * 64;
+        cow.currentLocation = farm;
+        farm.animals.Add(cow.myID.Value, cow);
+        var rancher = NewGolem(GolemBody.Iron, GolemJob.Rancher, -2, 1);
+        rancher.Give = new[] { (int)At(0, -2).X, (int)At(0, -2).Y };
+        s.Golems.Work(rancher);
+        s.Golems.Work(rancher);
+        Check("Rancher pets and milks a cow in its area", cow.wasPet.Value && CountIn(chest, "(O)184") >= 1, $"pet {cow.wasPet.Value}, milk {CountIn(chest, "(O)184")}");
+        farm.animals.Remove(cow.myID.Value);
         var guard = NewGolem(GolemBody.Iron, GolemJob.Guard, 4, 1);
         s.Golems.Work(NewGolem(GolemBody.Straw, GolemJob.Fisher, 5, 1));
         var slime = new StardewValley.Monsters.GreenSlime(At(4, 3) * 64);

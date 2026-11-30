@@ -705,11 +705,14 @@ internal sealed class GolemService
             }
             case GolemJob.Rancher:
             {
-                var animals = location.animals.Values.ToList();
+                // Only animals in its work area, or in a barn or coop whose door is in it; nearest first.
+                var animals = location.animals.Values.Where(a => GolemRules.InArea(((int)a.Tile.X, (int)a.Tile.Y), (g.AreaX, g.AreaY), radius)).ToList();
                 foreach (var building in location.buildings)
-                    if (building.GetIndoors() is { } inside)
+                    if (building.GetIndoors() is { } inside
+                        && GolemRules.InArea((building.tileX.Value + building.humanDoor.X, building.tileY.Value + building.humanDoor.Y), (g.AreaX, g.AreaY), radius))
                         animals.AddRange(inside.animals.Values);
-                var animal = animals.FirstOrDefault(a => !a.wasPet.Value || Milkable(a));
+                var animal = animals.Where(a => !a.wasPet.Value || Milkable(a))
+                    .OrderBy(a => a.currentLocation == location ? Vector2.Distance(a.Tile, new Vector2(g.X, g.Y)) : 999).FirstOrDefault();
                 if (animal == null)
                     return false;
                 if (animal.currentLocation == location)
