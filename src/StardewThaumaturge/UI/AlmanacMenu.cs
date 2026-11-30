@@ -198,10 +198,18 @@ internal sealed class AlmanacMenu : IClickableMenu
                 ? T($"almanac.entry.{chosen.Id}.text")
                 : text.Get(log.Insight >= chosen.Cost ? "almanac.buy" : "almanac.need", new { cost = chosen.Cost });
             y = Paragraph(b, body, y) + 16;
+            // A known entry shows what it takes as a picture: the altar layout, or ingredients to result.
+            if (Book.Knows(chosen, bought))
+            {
+                int before = y;
+                y = Diagram(b, chosen, y);
+                if (y > before)
+                    y = yPositionOnScreen + height;   // the picture takes the rest of the page; goals are on the chapter's own page
+            }
         }
 
         var goals = Book.Goals.Where(g => g.Chapter == Chapter).ToList();
-        if (goals.Count > 0)
+        if (goals.Count > 0 && y < yPositionOnScreen + height - 60)
         {
             Write(b, T("almanac.goals"), RightX, y, Game1.smallFont);
             y += 36;
@@ -219,6 +227,149 @@ internal sealed class AlmanacMenu : IClickableMenu
 
         upperRightCloseButton.draw(b);
         drawMouse(b);
+    }
+
+    // ---- Pictures: what an entry takes, drawn with the items' own icons
+
+    private static readonly Dictionary<string, Item> icons = new();
+
+    private static Item Icon(string reference)
+    {
+        string id = reference switch
+        {
+            "tool:Axe" => "(T)IridiumAxe", "tool:Pickaxe" => "(T)IridiumPickaxe", "tool:Hoe" => "(T)IridiumHoe",
+            "tool:WateringCan" => "(T)IridiumWateringCan", "tool:Weapon" => "(W)4",
+            _ => Ids.Q(reference),
+        };
+        if (!icons.TryGetValue(id, out var item))
+            icons[id] = item = ItemRegistry.Create(id);
+        return item;
+    }
+
+    /// <summary>An item's icon (64 px at scale 1) with its count, drawn with its top-left at a point.</summary>
+    private static void DrawIcon(SpriteBatch b, string reference, int x, int y, int count = 0, float scale = 1f)
+    {
+        float pad = 32 * (1 - scale);
+        Icon(reference).drawInMenu(b, new Vector2(x - pad, y - pad), scale, 1f, 0.9f, StackDrawType.Hide);
+        if (count > 1)
+        {
+            int size = (int)(64 * scale);
+            float w = Utility.getWidthOfTinyDigitString(count, 3f);
+            Utility.drawTinyDigits(count, b, new Vector2(x + size - w + 4, y + size - 18), 3f, 1f, Color.White);
+        }
+    }
+
+    private void DrawEssence(SpriteBatch b, int amount, int x, int y)
+    {
+        b.Draw(Textures.Get(ArtCatalog.EssenceIcon), new Vector2(x, y), null, Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 1f);
+        Write(b, amount.ToString(), x + 52, y + 8, Game1.smallFont);
+    }
+
+    /// <summary>Draws what the entry takes; returns the y below it (unchanged if there is nothing to draw).</summary>
+    private int Diagram(SpriteBatch b, AlmanacEntry entry, int y)
+    {
+        var ritual = Catalog.Rituals.FirstOrDefault(r => r.Entry == entry.Id);
+        if (ritual != null || entry.Id == "altar")
+            return Altar(b, ritual, y);
+        var recipes = Catalog.Magic.Where(r => r.Entry == entry.Id).Take(4).ToList();
+        var crafts = entry.Recipes.Select(name => Catalog.Crafts.FirstOrDefault(c => c.Output == name)).Where(c => c != null).Take(4 - recipes.Count).ToList();
+        if (recipes.Count == 0 && crafts.Count == 0)
+            return y;
+        foreach (var r in recipes)
+        {
+            // Station, ingredient and essence, then the arrow and what it makes.
+            var station = r.Station == Station.Cauldron ? "Cauldron" : "ArcaneWorkbench";
+            DrawIcon(b, station, RightX, y);
+            Write(b, ":", RightX + 68, y + 14, Game1.dialogueFont);
+            int x = RightX + 92;
+            foreach (var (item, n) in r.Inputs)
+            {
+                DrawIcon(b, item, x, y, Math.Max(1, n));
+                x += 76;
+            }
+            Write(b, "+", x, y + 14, Game1.dialogueFont);
+            DrawEssence(b, r.Essence, x + 36, y + 8);
+            x += 136;
+            Write(b, ">", x, y + 14, Game1.dialogueFont);
+            DrawIcon(b, r.Output, x + 40, y, r.Count);
+            y += 80;
+        }
+        foreach (var c in crafts)
+        {
+            // Crafted in the game's own crafting menu: the parts, then what it makes.
+            int x = RightX;
+            foreach (var (item, n) in c!.Inputs.Take(4))
+            {
+                DrawIcon(b, item, x, y, n);
+                x += 76;
+            }
+            Write(b, ">", x + 4, y + 14, Game1.dialogueFont);
+            DrawIcon(b, c.Output, x + 44, y, c.Count);
+            y += 80;
+        }
+        return y + 8;
+    }
+
+    /// <summary>
+    /// The altar from above: the item to change on the altar, an ingredient on each corner pedestal, the
+    /// essence the jars nearby must hold, and what comes out. With no ritual, the layout itself, labelled.
+    /// </summary>
+    private int Altar(SpriteBatch b, RitualDef? ritual, int y)
+    {
+        int cx = RightX + 130, cy = y + 160;
+        var pedestal = Textures.Get(ArtCatalog.ImbuingPedestal);
+        var altar = Textures.Get(ArtCatalog.ImbuingAltar);
+        var spots = new[] { new Point(-100, -76), new Point(100, -76), new Point(100, 76), new Point(-100, 76) };
+        // Faint lines from each pedestal to the altar, as the essence flows in a ritual.
+        foreach (var p in spots)
+        {
+            var from = new Vector2(cx + p.X, cy + p.Y);
+            var to = new Vector2(cx, cy);
+            var span = to - from;
+            b.Draw(Game1.staminaRect, from, null, Color.SaddleBrown * 0.35f, (float)Math.Atan2(span.Y, span.X), Vector2.Zero, new Vector2(span.Length(), 3), SpriteEffects.None, 0.89f);
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            var p = spots[i];
+            b.Draw(pedestal, new Vector2(cx + p.X - 24, cy + p.Y - 40), new Rectangle(0, 0, 16, 32), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 0.9f);
+            if (ritual != null)
+                DrawIcon(b, ritual.Pedestals[i], cx + p.X - 24, cy + p.Y - 80, 0, 0.75f);
+            else
+                Write(b, (i + 1).ToString(), cx + p.X - 6, cy + p.Y - 64, Game1.dialogueFont);
+        }
+        b.Draw(altar, new Vector2(cx - 48, cy - 56), new Rectangle(0, 0, 32, 32), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 0.9f);
+        if (ritual != null)
+            DrawIcon(b, ritual.Center, cx - 24, cy - 96, 0, 0.75f);
+        else
+            Write(b, "?", cx - 8, cy - 86, Game1.dialogueFont);
+
+        // Beside it: the essence the jars must hold, and the result.
+        int sx = RightX + 262;
+        if (ritual != null)
+        {
+            DrawEssence(b, ritual.Essence, sx, cy - 70);
+            Write(b, T("almanac.diagram.jars"), sx, cy - 20, Game1.smallFont, Game1.textColor * 0.7f);
+            Write(b, ">", sx, cy + 26, Game1.dialogueFont);
+            if (ritual.Result.StartsWith("("))
+                DrawIcon(b, ritual.Result, sx + 36, cy + 8);
+            else
+            {
+                DrawIcon(b, ritual.Center, sx + 36, cy + 8);
+                Write(b, "+", sx + 104, cy + 20, Game1.dialogueFont);
+            }
+        }
+        else
+        {
+            // A short key beside the picture.
+            int ly = cy - 110;
+            foreach (string key in new[] { "almanac.diagram.key-altar", "almanac.diagram.key-pedestals", "almanac.diagram.key-jars", "almanac.diagram.key-wand" })
+            {
+                string line = Game1.parseText(T(key), Game1.smallFont, Math.Max(120, xPositionOnScreen + width - 48 - sx));
+                Write(b, line, sx, ly, Game1.smallFont);
+                ly += (int)Game1.smallFont.MeasureString(line).Y + 4;
+            }
+        }
+        return cy + 110;
     }
 
     private int Paragraph(SpriteBatch b, string body, int y)

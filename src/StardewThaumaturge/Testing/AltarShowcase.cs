@@ -51,6 +51,11 @@ internal sealed partial class SelfTest
         foreach (var c in RitualService.Corners)
             Place("ImbuingPedestal", altarAt + c);
 
+        // A floor of ritual stones round it.
+        for (int dx = -3; dx <= 3; dx++)
+            for (int dy = -3; dy <= 3; dy++)
+                StardewThaumaturge.Magic.GearService.Lay(farm, altarAt + new Vector2(dx, dy), 2);
+
         // A shelf of full jars behind it, and decor all round so rituals hold steady.
         for (int i = 0; i < 6; i++)
             H.SetJar(Place("EssenceJar", At(-5 + i * 2, -2)), JarRules.Capacity);
@@ -68,7 +73,7 @@ internal sealed partial class SelfTest
             chest.addItem(ItemRegistry.Create(tool));
         farm.objects[chest.TileLocation] = chest;
         var spare = new Chest(true, At(1, 6));
-        foreach (string extra in new[] { "M:ArcaneAlloy", "M:WovenCloth", "M:EssenceCrystal", "M:ElderwoodWood", "M:MoonwoodWood", "337", "336", "72", "766" })
+        foreach (string extra in new[] { "M:ArcaneAlloy", "M:WovenCloth", "M:EssenceCrystal", "M:ElderwoodWood", "M:MoonwoodWood", "337", "336", "72", "766", "M:RitualPaving" })
             spare.addItem(ItemRegistry.Create(Ids.Q(extra), 30));
         farm.objects[spare.TileLocation] = spare;
 

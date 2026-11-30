@@ -466,6 +466,16 @@ internal sealed partial class SelfTest
         menu.Choose("distiller");
         pendingShot = "almanac";
         yield return 5;
+        // The pictures: a ritual on the altar, the altar's own layout, a cauldron recipe.
+        Learn();
+        foreach (var (chapter, entry, shot) in new[] { (4, "golem-core", "almanac-ritual"), (6, "altar", "almanac-altar"), (3, "charcoal", "almanac-recipe") })
+        {
+            menu.ShowChapter(chapter);
+            menu.Choose(entry);
+            yield return 5;
+            pendingShot = shot;
+            yield return 10;
+        }
         s.Config().ChapterGates = gates;
         Game1.activeClickableMenu = null;
     }

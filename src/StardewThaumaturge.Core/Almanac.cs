@@ -62,7 +62,7 @@ public static class Almanac
         A("spectacles", 5, 15), A("boots", 5, 15), A("locket", 5, 15), A("charging-pedestal", 5, 15, "ChargingPedestal"),
         A("paving", 5, 5, "SwiftPaving", "WardingPaving"), A("arcane-lamp", 5, 10, "ArcaneLamp"),
 
-        A("altar", 6, 25, "ImbuingAltar", "ImbuingPedestal"), A("moonwood", 6, 20), A("wellspring-jar", 6, 30, "WellspringJar"),
+        A("altar", 6, 25, "ImbuingAltar", "ImbuingPedestal"), A("ritual-paving", 6, 10, "RitualPaving"), A("moonwood", 6, 20), A("wellspring-jar", 6, 30, "WellspringJar"),
         A("empower-axe", 6, 15), A("empower-pickaxe", 6, 15), A("empower-hoe", 6, 15), A("empower-can", 6, 15), A("empower-sword", 6, 15),
         A("enchants", 6, 20), A("ward-ring", 6, 20), A("growth-lamp", 6, 15, "GrowthLamp"), A("fertility-lamp", 6, 15, "FertilityLamp"),
         A("rig-iron", 6, 25, "IronGolem"), A("golem-upgrades", 6, 20, "SwiftGem", "FarsightedGem", "FierceGem", "BackpackGem", "CleverGem", "SturdyGem"),

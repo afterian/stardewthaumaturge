@@ -99,6 +99,15 @@ internal sealed class Composer
                         c.Pixels[(y + 16) * 16 + x] = altar.Pixels[(y * 2 + 1) * altar.Width + x * 2];
                 return c.ToTexture();
             }
+            case "ritual-paving":
+            {
+                // Until the ritual stones are drawn: the warding stone in essence violet, with a small rune at its centre.
+                var c = new Canvas(16, 16);
+                c.Blit(Load("paving"), new Rectangle(16, 0, 16, 16), 0, 0, new Color(200, 170, 255));
+                foreach (var (x, y) in new[] { (7, 5), (8, 5), (6, 7), (9, 7), (7, 9), (8, 9), (7, 7), (8, 7) })
+                    c.Pixels[y * 16 + x] = new Color(230, 210, 255);
+                return c.ToTexture();
+            }
             case "icon-golem-core":
             {
                 // Until its own icon is drawn: the essence crystal in warm gold, a heart of light.

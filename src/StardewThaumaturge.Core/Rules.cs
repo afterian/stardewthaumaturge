@@ -48,9 +48,18 @@ public static class Stability
     public const int Range = 6;
     public const int Full = 100;
 
-    /// <summary><paramref name="decor"/> is one kind name per steadying thing in range.</summary>
+    /// <summary>The kind name for a tile of ritual paving in range.</summary>
+    public const string Paving = "RitualPaving";
+
+    /// <summary>The most ritual paving adds: two a stone, up to 40 (a 5x5 floor round the altar, less its pedestals).</summary>
+    public const int PavingMost = 40;
+
+    /// <summary>
+    /// <paramref name="decor"/> is one kind name per steadying thing in range. Each kind adds 12, more of a
+    /// kind a little; ritual paving adds 2 a stone instead, up to <see cref="PavingMost"/>.
+    /// </summary>
     public static int Score(IEnumerable<string> decor)
-        => Math.Min(Full, decor.GroupBy(k => k).Sum(g => 12 + Math.Min(3, g.Count() - 1) * 3));
+        => Math.Min(Full, decor.GroupBy(k => k).Sum(g => g.Key == Paving ? Math.Min(PavingMost, g.Count() * 2) : 12 + Math.Min(3, g.Count() - 1) * 3));
 
     /// <summary>Chance of a mishap each check (every few seconds) for a given score.</summary>
     public static double MishapChance(int score) => Math.Max(0.02, 0.45 * (1 - score / (double)Full));

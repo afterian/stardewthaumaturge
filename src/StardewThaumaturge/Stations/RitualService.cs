@@ -39,6 +39,13 @@ internal sealed class RitualService
     private readonly IModHelper helper;
     private readonly Effects effects;
     private Active? active;
+    private readonly RitualStorm storm = new();
+
+    /// <summary>An ingredient on its way from its pedestal into the item on the altar.</summary>
+    private sealed record Flight(GameLocation Location, Item Item, Vector2 From, Vector2 To, double Start);
+    private readonly List<Flight> flights = new();
+    private double pulseAt = -10;
+    private const double FlightSeconds = 1.6;
 
     public RitualService(IModHelper helper, Effects effects)
     {
@@ -212,6 +219,8 @@ internal sealed class RitualService
                 }
                 if (location.terrainFeatures.TryGetValue(tile, out var f) && f is StardewValley.TerrainFeatures.Grass)
                     found.Add("Grass");
+                if (GearService.PavingAt(location, tile) == 2)
+                    found.Add(Stability.Paving);
             }
         foreach (var furniture in location.furniture)
             if (Vector2.Distance(furniture.TileLocation, centre) <= Stability.Range)
@@ -252,6 +261,8 @@ internal sealed class RitualService
 
     private void Update()
     {
+        if (Context.IsWorldReady)
+            storm.Update(active?.Location, active?.Tile ?? Vector2.Zero);
         if (active is not { } a || !Context.IsWorldReady)
             return;
         if (Game1.currentLocation != a.Location)
@@ -274,8 +285,7 @@ internal sealed class RitualService
             if (got < whole)
                 a.Waiting = true;
             else if (a.SinceStream > 0.25)
-                effects.Add(a.Location, "ritual-effects", new Rectangle(0, 0, 16, 16), 6, Jar(a) * 64 + new Vector2(32, 0),
-                    a.Tile * 64 + new Vector2(32, -16), Textures.EssenceColour, 3f, 0.12);
+                Streams(a);
         }
         a.SinceStream = a.SinceStream > 0.25 ? 0 : a.SinceStream + 1 / 60.0;
 
@@ -289,16 +299,87 @@ internal sealed class RitualService
 
         while (a.Consumed < a.Run.PedestalsConsumed)
         {
+            // The ingredient rises off its pedestal, hangs there glowing, then arcs into the altar's item
+            // trailing essence, shrinking into it; the item pulses as it takes it in.
             var corner = a.Tile + Corners[a.Consumed];
-            effects.Add(a.Location, "ritual-effects", new Rectangle(96, 0, 16, 16), 4, corner * 64 + new Vector2(32, -32), a.Tile * 64 + new Vector2(32, -32), null, 3f, 0.15);
+            var from = corner * 64 + new Vector2(0, -76);
+            var to = a.Tile * 64 + new Vector2(0, -80);
+            double now = Game1.currentGameTime.TotalGameTime.TotalSeconds;
+            if (Held(a.Pedestals[a.Consumed]!) is { } ingredient)
+                flights.Add(new Flight(a.Location, ingredient, from, to, now));
+            for (int i = 0; i < 14; i++)
+                effects.Add(a.Location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, from + new Vector2(32, 32), to + new Vector2(32, 32),
+                    Color.Lerp(Textures.EssenceColour, Color.White, 0.4f), 2.4f + (float)Game1.random.NextDouble(), 0.16, 0.5 + i / 14.0,
+                    swirl: 3 + Game1.random.Next(4), phase: Game1.random.NextDouble() * Math.PI * 2, arc: 90 + Game1.random.Next(30));
+            effects.Add(a.Location, "ritual-effects", new Rectangle(96, 0, 16, 16), 4, from + new Vector2(32, 32), null, null, 4f, 0.15);
+            effects.Add(a.Location, "scan-sparkle", new Rectangle(0, 0, 16, 16), 6, to + new Vector2(32, 32), null, Color.White, 6f, 0.07, FlightSeconds);
+            DelayedAction.playSoundAfterDelay("crystal", (int)(FlightSeconds * 1000), a.Location);
             a.Consumed++;
-            Game1.playSound("crystal");
+            Game1.playSound("wand");
         }
 
         if (a.Run.Collapsed)
             Collapse(a);
         else if (a.Run.Complete)
             Complete(a);
+    }
+
+    /// <summary>
+    /// The essence drawn out of every jar that holds some, the same swirling trail as drawing from a
+    /// wellspring: thick streams of big motes arcing from each jar into the altar, with a flash where they land.
+    /// </summary>
+    private void Streams(Active a)
+    {
+        var to = a.Tile * 64 + new Vector2(32, -40);
+        var jars = H.Nearby(a.Location, a.Tile, JarRules.Range, "EssenceJar").Where(p => H.JarAmount(p.Object) > 0).Select(p => p.Tile).Take(6).ToList();
+        if (jars.Count == 0)
+            jars.Add(Jar(a));
+        foreach (var jar in jars)
+            for (int i = 0; i < 3; i++)
+                effects.Add(a.Location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, jar * 64 + new Vector2(32, -24), to,
+                    Color.Lerp(Textures.EssenceColour, Color.White, 0.3f), 2.2f + 0.8f * (float)Game1.random.NextDouble(), 0.2, i / 12.0,
+                    swirl: 3 + Game1.random.Next(5), phase: Game1.random.NextDouble() * Math.PI * 2, arc: 80 + Game1.random.Next(40));
+        effects.Add(a.Location, "scan-sparkle", new Rectangle(0, 0, 16, 16), 6, to, null, Color.White, 3f, 0.06, 0.5);
+    }
+
+    /// <summary>Ingredients flying in: half a second rising and glowing, then an arc in, shrinking.</summary>
+    private void DrawFlights(SpriteBatch b)
+    {
+        double now = Game1.currentGameTime.TotalGameTime.TotalSeconds;
+        for (int i = flights.Count - 1; i >= 0; i--)
+        {
+            var f = flights[i];
+            double t = now - f.Start;
+            if (t >= FlightSeconds || f.Location != Game1.currentLocation)
+            {
+                if (t >= FlightSeconds)
+                    pulseAt = now;
+                flights.RemoveAt(i);
+                continue;
+            }
+            Vector2 pos;
+            float scale;
+            if (t < 0.5)
+            {
+                float rise = (float)(t / 0.5);
+                pos = f.From - new Vector2(0, 28 * rise) + new Vector2((float)Math.Sin(t * 40) * 2 * rise, 0);
+                scale = 0.75f + 0.15f * rise;
+            }
+            else
+            {
+                float k = (float)((t - 0.5) / (FlightSeconds - 0.5));
+                float ease = k * k * (3 - 2 * k);
+                var start = f.From - new Vector2(0, 28);
+                pos = Vector2.Lerp(start, f.To, ease) - new Vector2(0, (float)Math.Sin(ease * Math.PI) * 70);
+                scale = MathHelper.Lerp(0.9f, 0.15f, ease);
+            }
+            var screen = Game1.GlobalToLocal(Game1.viewport, pos);
+            var mid = screen + new Vector2(32, 32);
+            // A glow behind it, then the item itself, centred as it shrinks.
+            b.Draw(Textures.Get(ArtCatalog.Wellspring), mid, new Rectangle((int)(now * 12) % 8 * 32, 64, 32, 32), Textures.EssenceColour * 0.75f,
+                (float)(now * 3), new Vector2(16, 16), 2.5f * scale + 0.6f, SpriteEffects.None, 0.995f);
+            f.Item.drawInMenu(b, mid - new Vector2(32, 32) * scale, scale, 1f, 0.996f, StackDrawType.Hide, Color.White, false);
+        }
     }
 
     private Vector2 Jar(Active a)
@@ -354,6 +435,7 @@ internal sealed class RitualService
             return;
         var b = e.SpriteBatch;
         double ms = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
+        storm.Draw(b);
         foreach (var (tile, o) in Game1.currentLocation.objects.Pairs)
         {
             string? kind = H.Kind(o);
@@ -371,8 +453,23 @@ internal sealed class RitualService
                     lift += 8 + (float)Math.Sin(ms / 200 + tile.X) * 8;
             }
             var at = Game1.GlobalToLocal(Game1.viewport, tile * 64 + new Vector2(0, -lift));
-            item.drawInMenu(b, at, 0.75f, 1f, 0.9f, StackDrawType.Hide, Color.White, false);
+            float scale = 0.75f;
+            if (active?.Altar == o)
+            {
+                // Swells and glows as each ingredient lands in it.
+                double since = Game1.currentGameTime.TotalGameTime.TotalSeconds - pulseAt;
+                if (since is >= 0 and < 0.5)
+                {
+                    float bump = (float)Math.Sin(since / 0.5 * Math.PI);
+                    scale += 0.35f * bump;
+                    at -= new Vector2(32, 32) * 0.35f * bump;
+                    b.Draw(Textures.Get(ArtCatalog.Wellspring), at + new Vector2(32 + 11 * bump, 32 + 11 * bump), new Rectangle((int)(ms / 80) % 8 * 32, 64, 32, 32),
+                        Textures.EssenceColour * (0.7f * bump), 0f, new Vector2(16, 16), 3f + 2f * bump, SpriteEffects.None, 0.89f);
+                }
+            }
+            item.drawInMenu(b, at, scale, 1f, 0.9f, StackDrawType.Hide, Color.White, false);
         }
+        DrawFlights(b);
 
         if (active is { } run && run.Location == Game1.currentLocation)
         {

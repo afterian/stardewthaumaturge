@@ -96,6 +96,14 @@ public class CatalogTests
     }
 
     [Fact]
+    public void RitualPavingSteadiesUpToItsCap()
+    {
+        Assert.Equal(10, Stability.Score(Enumerable.Repeat(Stability.Paving, 5)));
+        Assert.Equal(Stability.PavingMost, Stability.Score(Enumerable.Repeat(Stability.Paving, 60)));
+        Assert.True(Stability.Score(Enumerable.Repeat(Stability.Paving, 20).Append("candle")) > Stability.Score(new[] { "candle" }));
+    }
+
+    [Fact]
     public void DecorSteadiesAndVarietyCountsMost()
     {
         int piles = Stability.Score(Enumerable.Repeat("candle", 20));

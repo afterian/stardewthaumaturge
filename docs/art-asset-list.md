@@ -89,7 +89,7 @@ Batches follow the build order. Batches 1 to 4 are the first release.
 | --- | --- | --- | --- | --- |
 | 19 | `cauldron.png` | 16x32 | empty, simmer x 2, ready | Alchemy pot |
 | 20 | `distiller.png` | 16x32 | idle, working x 3 | Melts items into liquid essence |
-| 21 | `essence-jar.png` | 16x32 | back glass, front glass, lid | **Showpiece.** See "Jar construction" |
+| 21 | `essence-jar.png` | 16x32 | back glass, front glass, lid | **Showpiece.** See "Jar construction". New art in game from 0.20.0 (the first jar art is in artwork/archive/essence-jar-v1) |
 | 22 | `essence-jar-fill.png` | 16x32 | 8 levels x 2 shimmer | Liquid inside the jar. Tintable |
 | 23 | `essence-tags.png` | 9x9 | 6 | Paper tags with essence symbols (0.9.0: archived) |
 | 24 | `witchlight.png` | 16x16 | 4 | Floating warm flame |
@@ -254,6 +254,17 @@ The Fisher gets a proper fishing sequence instead of the one-row `fish` loop. Sa
 The game plays them in a cycle: cast, wait for a few seconds, bite, reel for about a second, then catch (or a shrug back into wait when nothing bites).
 
 
+
+### Ritual storm (asked for 2026-11-30)
+
+While an Imbuing ritual runs, a storm of essence cloud rolls in from off screen, circles the whole altar and its pedestals (about 8 tiles out, just past the jars) and rolls away when it ends. Until this art arrives the game builds the storm from the wellspring swirl (`wellspring.png`, large size) drawn many times, much bigger and darker.
+
+| # | File | Size | Frames | What it is |
+| --- | --- | --- | --- | --- |
+| 95 | `ritual-storm-cloud.png` | 64x64 frames, one strip | 8, loops | One billow of dark storm cloud with essence light inside it, churning. The game places 16 of these in a ring around the altar, turning slowly, plus 12 smaller ones inside. Soft edges, so neighbours blend into one wall of cloud |
+| 96 | `ritual-storm-eye.png` | 128x128 frames, one strip | 8, loops | The swirl seen from above over the centre, like a huge faint wellspring; drawn very see-through over the whole ritual so the altar stays visible |
+| 97 | `ritual-storm-bolt.png` | 32x96 frames, one strip | 4, once | A lightning bolt striking down from the cloud ring, in essence colours; the game plays one with each thunder clap |
+| 98 | `ritual-paving.png` | 16x16 tiles, one strip | 1 to 4 variants | Ritual Stone floor tiles, unique to the mod: dark rune-cut paver stones with a faint essence glow in the carving. Laid in a floor round the altar, so they should tile edge to edge; the game picks a variant per tile so a floor is not all alike. The inventory icon is the first tile. Until it lands the game shows the Warding stone tinted violet |
 
 ### Promotion
 

@@ -182,20 +182,31 @@ internal sealed class GearService
     private static void SavePaving(GameLocation location, Dictionary<(int, int), int> paving)
         => location.modData[PavingKey] = string.Join(';', paving.Select(p => $"{p.Key.Item1},{p.Key.Item2},{p.Value}"));
 
+    /// <summary>Lays paving of a kind on a tile directly (for the showcase).</summary>
+    public static void Lay(GameLocation location, Vector2 tile, int kind)
+    {
+        var paving = Paving(location);
+        paving[((int)tile.X, (int)tile.Y)] = kind;
+        SavePaving(location, paving);
+    }
+
     public static int PavingAt(GameLocation location, Vector2 tile)
         => Paving(location).TryGetValue(((int)tile.X, (int)tile.Y), out int kind) ? kind : -1;
+
+    /// <summary>The paving kinds, in the order they are saved: swift 0, warding 1, ritual 2.</summary>
+    public static readonly string[] PavingKinds = { "SwiftPaving", "WardingPaving", "RitualPaving" };
 
     /// <summary>Lays the held paving, or lifts paving with a pickaxe or axe. True if it did.</summary>
     public bool Pave(Farmer who, GameLocation location, Vector2 tile)
     {
         string? held = Ids.NameOf(who.CurrentItem);
         var key = ((int)tile.X, (int)tile.Y);
-        if (held is "SwiftPaving" or "WardingPaving")
+        if (held is "SwiftPaving" or "WardingPaving" or "RitualPaving")
         {
             var paving = Paving(location);
             if (paving.ContainsKey(key) || location.objects.ContainsKey(tile) || !location.isTilePassable(new xTile.Dimensions.Location(key.Item1, key.Item2), Game1.viewport) || location.isWaterTile(key.Item1, key.Item2))
                 return false;
-            paving[key] = held == "SwiftPaving" ? 0 : 1;
+            paving[key] = Array.IndexOf(PavingKinds, held);
             SavePaving(location, paving);
             who.reduceActiveItemByOne();
             Game1.playSound("thudStep");
@@ -207,7 +218,7 @@ internal sealed class GearService
             if (!paving.Remove(key, out int kind) || location.objects.ContainsKey(tile))
                 return false;
             SavePaving(location, paving);
-            Game1.createItemDebris(ItemRegistry.Create(Ids.QItem(kind == 0 ? "SwiftPaving" : "WardingPaving")), tile * 64, -1, location);
+            Game1.createItemDebris(ItemRegistry.Create(Ids.QItem(PavingKinds[Math.Clamp(kind, 0, PavingKinds.Length - 1)])), tile * 64, -1, location);
             Game1.playSound("hammer");
             return true;
         }
@@ -219,8 +230,17 @@ internal sealed class GearService
         if (e.Step != RenderSteps.World_Sorted || !Context.IsWorldReady || !Game1.currentLocation.modData.ContainsKey(PavingKey))
             return;
         var sheet = Textures.Get("paving");
+        var ritual = Textures.Get("ritual-paving");
+        int variants = Math.Max(1, ritual.Width / 16);
         foreach (var ((x, y), kind) in Paving(Game1.currentLocation))
-            e.SpriteBatch.Draw(sheet, Game1.GlobalToLocal(Game1.viewport, new Vector2(x * 64, y * 64)), new Rectangle(kind * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 0.000002f);
+        {
+            var at = Game1.GlobalToLocal(Game1.viewport, new Vector2(x * 64, y * 64));
+            if (kind == 2)
+                // Ritual stones: one tile, or a strip of variants picked per tile so a floor of them is not all alike.
+                e.SpriteBatch.Draw(ritual, at, new Rectangle((x * 7 + y * 13) % variants * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 0.000002f);
+            else
+                e.SpriteBatch.Draw(sheet, at, new Rectangle(kind * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 0.000002f);
+        }
     }
 
     /// <summary>Host: deep-watered soil stays wet; warding paving keeps weeds and grass off itself.</summary>
