@@ -62,7 +62,7 @@ internal static class StationDraw
                 if (H.Text(o, "Brewing") is { } brewing)
                 {
                     bool ready = StationService.IsReady(o);
-                    Layer("cauldron", Frame(1 + (int)(ms / (ready ? 700 : 300)) % 2));
+                    Layer("cauldron", ready ? Frame(3) : Frame(1 + (int)(ms / 300) % 2));   // simmering, then the ready pot
                     if (ready && Catalog.Magic.FirstOrDefault(r => r.Id == brewing) is { } recipe)
                         ReadyBubble(b, position, recipe.Output, ms, alpha, depth);
                 }
