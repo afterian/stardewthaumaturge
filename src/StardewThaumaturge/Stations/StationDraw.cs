@@ -67,6 +67,11 @@ internal static class StationDraw
                         ReadyBubble(b, position, recipe.Output, ms, alpha, depth);
                 }
                 break;
+            case "GardenWard":
+                // The glow inside the glass turns over slowly (frame 0 is the placed sprite itself).
+                if (Textures.Get("garden-ward").Width >= 64 && (int)(ms / 260) % 4 is var f and > 0)
+                    Layer("garden-ward", Frame(f));
+                break;
             case "Distiller":
                 if (H.Text(o, "Pending") != null)
                     Layer("distiller", Frame(3));

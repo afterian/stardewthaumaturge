@@ -60,6 +60,22 @@ internal static class GardenWard
         }
     }
 
+    /// <summary>Now and then a small glint runs round the rim: one every few seconds, somewhere new each time.</summary>
+    private static void Glint(SpriteBatch b, Vector2 tile, Vector2 centre, float radius, double ms)
+    {
+        if (!Textures.Has("garden-ward-glint"))
+            return;
+        const double every = 3400, length = 600;
+        double t = (ms + tile.X * 977 + tile.Y * 613) % every;
+        if (t >= length)
+            return;
+        int cycle = (int)((ms + tile.X * 977 + tile.Y * 613) / every);
+        double angle = cycle * 2.399;   // the golden angle, so it never lands in the same place twice running
+        var at = centre + new Vector2((float)Math.Cos(angle) * radius, (float)Math.Sin(angle) * radius * 0.92f);
+        int frame = Math.Min(5, (int)(t / (length / 6)));
+        b.Draw(Textures.Get("garden-ward-glint"), at, new Rectangle(frame * 16, 0, 16, 16), Color.White * 0.8f, 0f, new Vector2(8, 8), 4f, SpriteEffects.None, 1f);
+    }
+
     /// <summary>The bubble: very faint, a slow shimmer over the area.</summary>
     private static void Draw(SpriteBatch b)
     {
@@ -76,8 +92,9 @@ internal static class GardenWard
                 var sheet = Textures.Get("garden-ward-bubble");
                 int frames = Math.Max(1, sheet.Width / sheet.Height);
                 int frame = (int)(ms / 600) % frames;
-                b.Draw(sheet, centre, new Rectangle(frame * sheet.Height, 0, sheet.Height, sheet.Height), Color.White * 0.2f, 0f,
+                b.Draw(sheet, centre, new Rectangle(frame * sheet.Height, 0, sheet.Height, sheet.Height), Color.White * 0.9f, 0f,
                     new Vector2(sheet.Height / 2f), size / sheet.Height, SpriteEffects.None, 1f);
+                Glint(b, tile, centre, size / 2f, ms);
                 continue;
             }
             // Stand-in: the faintest green wash over the area, a soft rim, and a slow glint running round it.

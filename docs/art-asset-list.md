@@ -268,7 +268,7 @@ While an Imbuing ritual runs, a storm of essence cloud rolls in from off screen,
 | 99 | `edge-marks.png` | 9x9 frames, one strip | 2 (ember, frost) | Small marks shown over the player's head while holding a sword with an Ember or Frost edge, like `empower-marks.png`. Until then nothing is shown; the burn uses the game's own flame |
 | 100 | `armor-marks.png` | 9x9 frames, one strip | 3 (warded, golem-hide, wellspring band) | Tiny badges for the HUD when imbued boots or a Wellspring Band are worn |
 
-### Garden Ward (asked for 2026-12-01)
+### Garden Ward (asked for 2026-12-01; delivered and in game from 0.23.1)
 
 A Workbench-tier placeable that shelters a 9x9 patch of crops in a faint bubble: crops inside don't die when the season changes, and crows leave them alone. The bubble must stay very subtle, so the farm still reads clearly through it. Until this art lands the game uses a tinted Arcane Lamp and draws a plain faint ring.
 
