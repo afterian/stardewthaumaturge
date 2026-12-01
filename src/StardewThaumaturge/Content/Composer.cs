@@ -170,6 +170,10 @@ internal sealed class Composer
         var canopy = new Rectangle(0, 0, 48, 96);
         c.Blit(art, canopy, 0, 0);
         c.Blit(art, canopy, 96, 0);                              // mossy copy
+        // Lantern fruit is a separate registered sprite, shared by the normal and mossy crowns.
+        var ornament = Load(sheet + "-ornament");
+        c.Blit(ornament, canopy, 0, 0);
+        c.Blit(ornament, canopy, 96, 0);
         var stump = new Rectangle(0, 96, 16, 32);
         c.Blit(art, stump, 32, 96);
         c.Blit(art, stump, 128, 96);

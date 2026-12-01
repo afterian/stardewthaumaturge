@@ -1140,9 +1140,15 @@ internal sealed partial class SelfTest
             yield return 32;
             s.Foci.Cast(Who, npc.Tile);
             Check("only once a day", PlayerData.Essence(Who).Total == 100);
+            // It lasts into tomorrow, and lets go when another focus is chosen.
+            Who.modData[Ids.Prefix + "/Heartstring"] = $"Abigail|{Game1.Date.TotalDays - 1}|-1";
+            Check("it lasts across days", Heartstring.Target(Who) == "Abigail");
             yield return 20;
             pendingShot = "heartstring";
             yield return 5;
+            FocusService.Select(Who, "Delve");
+            yield return 35;
+            Check("choosing another focus lets it go", !Who.modData.ContainsKey(Ids.Prefix + "/Heartstring"));
             Who.modData.Remove(Ids.Prefix + "/Heartstring");
             Game1.warpCharacter(npc, home.currentLocation, home.TilePoint.ToVector2());
         }

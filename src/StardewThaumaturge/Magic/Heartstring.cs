@@ -7,16 +7,17 @@ using StardewValley;
 namespace StardewThaumaturge.Magic;
 
 /// <summary>
-/// The Heartstring focus: a love potion and a tracking device for the obsessed. Cast at a villager (once a
-/// day, 50 essence): a little friendship at once, the same again the first time you chat with them that
-/// day, and until bedtime a heart over their head, a pointer to them, and the name of wherever they are.
+/// The Heartstring focus: a love potion and a tracking device for the obsessed. Cast at a villager (50
+/// essence): a little friendship at once (once a day each), the same again the first time you chat with them
+/// each day, and a heart over their head, a pointer to them and the name of wherever they are. It lasts
+/// across days, until you choose another focus or cast it at someone else.
 /// Drawn with the game's own heart from the social menu.
 /// </summary>
 internal sealed class Heartstring
 {
     public const string Focus = "Heartstring";
     public const int Bonus = 30;
-    private const string TargetKey = Ids.Prefix + "/Heartstring";   // "Abigail|day|talked"
+    private const string TargetKey = Ids.Prefix + "/Heartstring";   // "Abigail|day cast|day last talked"
     private static readonly Rectangle HeartIcon = new(211, 428, 7, 6);
 
     private readonly IModHelper helper;
@@ -24,23 +25,37 @@ internal sealed class Heartstring
     public Heartstring(IModHelper helper)
     {
         this.helper = helper;
-        helper.Events.GameLoop.UpdateTicked += (_, e) => { if (e.IsMultipleOf(30)) CheckTalk(); };
+        helper.Events.GameLoop.UpdateTicked += (_, e) => { if (e.IsMultipleOf(30)) { CheckFocus(); CheckTalk(); } };
         helper.Events.Display.RenderedWorld += (_, e) => DrawWorld(e.SpriteBatch);
         helper.Events.Display.RenderedHud += (_, e) => DrawHud(e.SpriteBatch);
     }
 
     private static int Today => Game1.Date.TotalDays;   // the world's date, not this player's days played
 
-    /// <summary>Today's sweetheart, or null.</summary>
-    public static string? Target(Farmer who)
+    private static (string Name, int Cast, int Talked)? Read(Farmer who)
     {
         if (!who.modData.TryGetValue(TargetKey, out var text))
             return null;
         var p = text.Split('|');
-        return p.Length >= 2 && int.TryParse(p[1], out int day) && day == Today ? p[0] : null;
+        if (p.Length < 2 || p[0].Length == 0 || !int.TryParse(p[1], out int cast))
+            return null;
+        return (p[0], cast, p.Length >= 3 && int.TryParse(p[2], out int talked) ? talked : -1);
     }
 
-    private static bool Talked(Farmer who) => who.modData.TryGetValue(TargetKey, out var text) && text.EndsWith("|talked");
+    private static void Write(Farmer who, string name, int cast, int talked) => who.modData[TargetKey] = $"{name}|{cast}|{talked}";
+
+    /// <summary>The sweetheart, while the Heartstring is the chosen focus; or null.</summary>
+    public static string? Target(Farmer who)
+        => FocusService.Selected(who) == Focus && Read(who) is { } t ? t.Name : null;
+
+    /// <summary>Choosing another focus lets the heartstring go.</summary>
+    private void CheckFocus()
+    {
+        if (!Context.IsWorldReady || Read(Game1.player) is not { } t || FocusService.Selected(Game1.player) == Focus)
+            return;
+        Game1.player.modData.Remove(TargetKey);
+        Say(helper.Translation.Get("heartstring.released", new { name = Name(t.Name) }));
+    }
 
     /// <summary>The villager nearest the aimed tile (or the player), within reach.</summary>
     public static NPC? Find(Farmer who, Vector2 aim, int reach)
@@ -50,20 +65,24 @@ internal sealed class Heartstring
             .OrderBy(n => Math.Min(Vector2.Distance(n.Tile, aim), Vector2.Distance(n.Tile, who.Tile) + 2))
             .FirstOrDefault();
 
-    /// <summary>Casts at a villager. False (and nothing spent) when there is nobody, or one was chosen today.</summary>
+    /// <summary>
+    /// Casts at a villager, who becomes the sweetheart (replacing any other). False (and nothing spent) when
+    /// there is nobody, or it is the same sweetheart and they were already charmed today.
+    /// </summary>
     public bool Cast(Farmer who, Vector2 aim, int reach)
     {
-        if (Target(who) is { } already)
-        {
-            Say(helper.Translation.Get("heartstring.already", new { name = Name(already) }));
-            return false;
-        }
         if (Find(who, aim, reach) is not { } npc)
         {
             Say(helper.Translation.Get("heartstring.nobody"));
             return false;
         }
-        who.modData[TargetKey] = $"{npc.Name}|{Today}";
+        var now = Read(who);
+        if (now is { } same && same.Name == npc.Name && same.Cast == Today)
+        {
+            Say(helper.Translation.Get("heartstring.already", new { name = npc.displayName }));
+            return false;
+        }
+        Write(who, npc.Name, Today, now is { } keep && keep.Name == npc.Name ? keep.Talked : -1);
         who.changeFriendship(Bonus, npc);
         npc.doEmote(20);   // the heart emote
         for (int i = 0; i < 8; i++)
@@ -82,12 +101,12 @@ internal sealed class Heartstring
 
     private void CheckTalk()
     {
-        if (!Context.IsWorldReady || Target(Game1.player) is not { } name || Talked(Game1.player))
+        if (!Context.IsWorldReady || Target(Game1.player) is not { } name || Read(Game1.player) is not { } t || t.Talked == Today)
             return;
         if (Game1.player.friendshipData.TryGetValue(name, out var friendship) && friendship.TalkedToToday && Game1.getCharacterFromName(name) is { } npc)
         {
             Game1.player.changeFriendship(Bonus, npc);
-            Game1.player.modData[TargetKey] += "|talked";
+            Write(Game1.player, t.Name, t.Cast, Today);
             Say(helper.Translation.Get("heartstring.talked", new { name = npc.displayName }));
         }
     }
