@@ -268,6 +268,16 @@ While an Imbuing ritual runs, a storm of essence cloud rolls in from off screen,
 | 99 | `edge-marks.png` | 9x9 frames, one strip | 2 (ember, frost) | Small marks shown over the player's head while holding a sword with an Ember or Frost edge, like `empower-marks.png`. Until then nothing is shown; the burn uses the game's own flame |
 | 100 | `armor-marks.png` | 9x9 frames, one strip | 3 (warded, golem-hide, wellspring band) | Tiny badges for the HUD when imbued boots or a Wellspring Band are worn |
 
+### Garden Ward (asked for 2026-12-01)
+
+A Workbench-tier placeable that shelters a 9x9 patch of crops in a faint bubble: crops inside don't die when the season changes, and crows leave them alone. The bubble must stay very subtle, so the farm still reads clearly through it. Until this art lands the game uses a tinted Arcane Lamp and draws a plain faint ring.
+
+| # | File | Size | Frames | What it is |
+| --- | --- | --- | --- | --- |
+| 101 | `garden-ward.png` | 16x32 frames, one strip | 4, loops | The ward itself, standing on its tile: a small glass bell or orb on a leafy stand with a soft green-gold glow inside. Frame 1 is also its inventory icon |
+| 102 | `garden-ward-bubble.png` | 144x144 frames, one strip | 4, loops slowly | The bubble over the 9x9 area, seen from the game's top-down camera: almost all transparent, a soft rim and two or three faint highlights. The game draws it at about 20% opacity over the crops, centred on the ward |
+| 103 | `garden-ward-glint.png` | 16x16 frames, one strip | 6, once | A small glint that runs along the bubble's rim now and then, and a ripple when a crow is turned away |
+
 ### Promotion
 
 | # | File | Size | Frames | What it is |
