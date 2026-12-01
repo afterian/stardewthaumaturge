@@ -108,6 +108,13 @@ internal sealed class Composer
                     c.Pixels[y * 16 + x] = new Color(230, 210, 255);
                 return c.ToTexture();
             }
+            case "garden-ward":
+            {
+                // Until the Garden Ward is drawn: the Arcane Lamp in leaf green.
+                var c = new Canvas(16, 32);
+                c.Blit(Load("arcane-lamp"), new Rectangle(16, 0, 16, 32), 0, 0, new Color(170, 255, 190));
+                return c.ToTexture();
+            }
             case "icon-golem-core":
             {
                 // Until its own icon is drawn: the essence crystal in warm gold, a heart of light.

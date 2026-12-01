@@ -217,6 +217,8 @@ internal sealed class ContentEditor
                 IsLamp = big.Lamp,
                 Texture = Ids.Texture(big.Sheet),
                 SpriteIndex = big.Frame,
+                // The Garden Ward keeps crows off its 9x9, as the game's own scarecrows do (radius 6 covers the corners).
+                ContextTags = big.Name == "GardenWard" ? new List<string> { "crow_scare", "crow_scare_radius_6" } : null,
             };
         }
     }

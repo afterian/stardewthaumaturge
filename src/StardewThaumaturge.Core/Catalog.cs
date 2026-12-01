@@ -95,6 +95,7 @@ public static class Catalog
         new("WellspringJar", "icon-wellspring-jar"),
         new("GrowthLamp", "garden-lamps", 0, Lamp: true), new("FertilityLamp", "garden-lamps", 1, Lamp: true),
         new("TwinMirror", "twin-mirrors"), new("SelfStirringCauldron", "self-stirring-cauldron"),
+        new("GardenWard", "garden-ward"),
     };
 
     public static readonly IReadOnlyList<CraftDef> Crafts = new[]
@@ -155,6 +156,7 @@ public static class Catalog
 
         // The first thing to make at the Workbench, and the cheapest.
         new MagicRecipe("heartstring", Station.Workbench, "focus-heartstring", "HeartstringFocus", 1, I(("M:WovenCloth", 1)), 10),
+        new MagicRecipe("garden-ward", Station.Workbench, "garden-ward", "GardenWard", 1, I(("338", 5)), 40),
         new MagicRecipe("elderwood-wand", Station.Workbench, "elderwood-wand", "ElderwoodWand", 1, I(("M:ElderwoodWood", 10)), 35),
         new MagicRecipe("ember", Station.Workbench, "focus-ember", "EmberFocus", 1, I(("82", 2)), 25),
         new MagicRecipe("rime", Station.Workbench, "focus-rime", "RimeFocus", 1, I(("84", 2)), 25),

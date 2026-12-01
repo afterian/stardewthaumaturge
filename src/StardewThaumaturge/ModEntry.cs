@@ -92,6 +92,7 @@ public sealed class ModEntry : Mod
         StationDraw.Apply(harmony, Monitor);
         StationKeep.Apply(harmony, Monitor);
         GearService.ApplyEdges(harmony);
+        GardenWard.Apply(harmony, helper, Monitor);
 
         helper.Events.GameLoop.GameLaunched += OnGameLaunched;
         helper.Events.Input.ButtonPressed += OnButtonPressed;

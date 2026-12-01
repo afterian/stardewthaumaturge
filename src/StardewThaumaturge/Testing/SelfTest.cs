@@ -156,6 +156,7 @@ internal sealed partial class SelfTest
         ("distil-to-jar", Distil), ("grow-trees", GrowTrees), ("golem-jobs", GolemJobs), ("golem-pickup", GolemPickUp),
         ("foci", FocusCasts), ("gear", GearCheck), ("ritual", Ritual), ("capture-and-use", CaptureAndUse),
         ("empowered-tools", EmpoweredTools), ("murk", Murk), ("trunk-and-hoarder", TrunkAndHoarder), ("mirrors-and-stirring", MirrorsAndStirring),
+        ("garden-ward", GardenWardCheck),
     };
 
     private bool Check(string name, bool ok, string detail = "")
@@ -434,6 +435,36 @@ internal sealed partial class SelfTest
         Check("aiming a little to one side still picks it", near?.Key == "(O)390", near?.Key ?? "nothing");
         Game1.currentLocation.objects.Remove(tile);
         Game1.activeClickableMenu = null;
+    }
+
+    private IEnumerable<int> GardenWardCheck()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        var farm = Game1.currentLocation;
+        var ward = Place("GardenWard", At(0, 2));
+        Check("the Garden Ward is a scarecrow over its 9x9", ward.IsScarecrow() && ward.GetRadiusForScarecrow() >= 6, $"radius {ward.GetRadiusForScarecrow()}");
+        // An out-of-season crop inside and one outside: only the one inside stays in season.
+        string seed = Game1.season == Season.Spring ? "487" : "472";   // corn in spring, parsnip otherwise
+        Crop Sow(Vector2 tile)
+        {
+            farm.terrainFeatures.Remove(tile);
+            farm.objects.Remove(tile);
+            var dirt = new StardewValley.TerrainFeatures.HoeDirt(0, farm);
+            farm.terrainFeatures[tile] = dirt;
+            dirt.crop = new Crop(seed, (int)tile.X, (int)tile.Y, farm);
+            return dirt.crop;
+        }
+        var inside = Sow(At(3, 3));
+        var outside = Sow(At(7, 2));
+        yield return 2;
+        Check("a crop inside the ward stays in season", inside.IsInSeason(farm));
+        Check("a crop outside does not", !outside.IsInSeason(farm));
+        yield return 20;
+        pendingShot = "garden-ward";
+        yield return 5;
+        farm.terrainFeatures.Remove(At(3, 3));
+        farm.terrainFeatures.Remove(At(7, 2));
+        farm.objects.Remove(At(0, 2));
     }
 
     private IEnumerable<int> AlmanacBook()

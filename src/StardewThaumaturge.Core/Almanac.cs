@@ -59,7 +59,7 @@ public static class Almanac
 
         A("workbench", 5, 15, "ArcaneWorkbench"), A("elderwood-wand", 5, 20), A("focus-ember", 5, 10), A("focus-rime", 5, 10),
         A("focus-delve", 5, 10), A("focus-spark", 5, 10), A("focus-lantern", 5, 10), A("focus-bloom", 5, 10), A("focus-heartstring", 5, 5),
-        A("charging-pedestal", 5, 15, "ChargingPedestal"),
+        A("charging-pedestal", 5, 15, "ChargingPedestal"), A("garden-ward", 5, 15),
         A("paving", 5, 5, "SwiftPaving", "WardingPaving"), A("arcane-lamp", 5, 10, "ArcaneLamp"),
 
         A("altar", 6, 25, "ImbuingAltar", "ImbuingPedestal"), A("ritual-paving", 6, 10, "RitualPaving"), A("moonwood", 6, 20), A("wellspring-jar", 6, 30),
