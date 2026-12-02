@@ -720,12 +720,15 @@ internal sealed partial class SelfTest
         Hold("(O)82", 2);   // Fire Quartz
         Who.Position = (At(0, 5) + new Vector2(1, 1)) * 64;
         Who.faceDirection(2);
-        Check("the distiller takes the item from beside it, wherever the button aims", s.Use(Who.Tile + new Vector2(0, 1)) && H.Text(distiller, "Input") != null && Who.Items[0]?.Stack == 1);
+        Check("the distiller takes the whole stack from beside it, wherever the button aims", s.Use(Who.Tile + new Vector2(0, 1)) && H.Text(distiller, "Input") != null && Who.Items[0] == null);
         yield return 20;
         pendingShot = "distilling";
         yield return 5;
-        s.Stations.Overnight();
-        Check("overnight the essence pours into the jar", H.JarAmount(jar) == 8, H.JarAmount(jar).ToString());
+        s.Stations.DistilDue();
+        Check("it is still melting before two hours are up", H.JarAmount(jar) == 0 && H.Text(distiller, "Input") != null);
+        H.Set(distiller, "ReadyAt", StationService.Clock - 1);
+        s.Stations.DistilDue();
+        Check("two hours later the essence pours into the jar", H.JarAmount(jar) == 20, H.JarAmount(jar).ToString());
         H.SetJar(jar, JarRules.Capacity);
         Hold(Ids.QItem(Catalog.Crystal));
         s.Stations.UseDistiller(Who, Game1.currentLocation, At(0, 5), distiller);

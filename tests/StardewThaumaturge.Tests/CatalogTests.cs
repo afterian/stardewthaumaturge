@@ -79,9 +79,12 @@ public class CatalogTests
     [Fact]
     public void MeltingGivesEssence()
     {
-        Assert.Equal(8, Distilling.Melt("82", -2));
+        Assert.Equal(10, Distilling.Melt("82", -2));
+        Assert.Equal(20, Distilling.Load("24", 35));
+        Assert.Equal(50, Distilling.Load("390", 999));
+        Assert.Equal(15, Distilling.Load("390", 17));
         Assert.Equal(10, Distilling.Melt("M:EssenceCrystal", 0));
-        Assert.Equal(3, Distilling.Melt("24", -75));
+        Assert.Equal(5, Distilling.Melt("24", -75));
         Assert.Equal(0, Distilling.Melt("709", 0));
         Assert.Equal(5, Distilling.BatchSize("390"));
     }

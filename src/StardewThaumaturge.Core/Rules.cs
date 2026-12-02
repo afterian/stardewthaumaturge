@@ -9,26 +9,36 @@ public static class Distilling
         switch (id)
         {
             case "M:EssenceCrystal": return 10;
-            case "771": return 1;                          // Fiber
-            case "390": return 1;                          // Stone (5 per batch)
-            case "766": return 1;                          // Slime
-            case "382": case "80": return 3;               // Coal, Quartz
-            case "62": case "84": case "767": return 5;    // Aquamarine, Frozen Tear, Bat Wing
-            case "M:CinderFlower": case "M:ShimmerLeaf": return 6;
-            case "M:EssenceBean": return 4;
-            case "82": case "86": case "768": case "769": case "M:BrightCoal": return 8;
+            case "771": return 1;                          // Fiber (in fives)
+            case "390": return 1;                          // Stone (in fives)
+            case "766": return 2;                          // Slime (in fives)
+            case "382": case "80": return 5;               // Coal, Quartz
+            case "62": case "84": case "767": return 8;    // Aquamarine, Frozen Tear, Bat Wing
+            case "M:CinderFlower": case "M:ShimmerLeaf": return 9;
+            case "M:EssenceBean": return 6;
+            case "82": case "86": case "768": case "769": case "M:BrightCoal": return 10;
         }
         return category switch
         {
-            -4 or -2 => 4,                       // fish, gems
-            -75 or -79 or -81 or -80 or -28 => 3,   // vegetables, fruit, forage, flowers, monster loot
-            -15 => 2,                            // metals
+            -4 or -2 => 7,                       // fish, gems
+            -75 or -79 or -81 or -80 or -28 => 5,   // vegetables, fruit, forage, flowers, monster loot
+            -15 => 4,                            // metals
             _ => 0,
         };
     }
 
-    /// <summary>How many of a stack one overnight batch takes (stone and other small things in fives).</summary>
+    /// <summary>Small things go in by fives (stone, fiber, slime); everything else one at a time.</summary>
     public static int BatchSize(string id) => id is "390" or "771" or "766" ? 5 : 1;
+
+    /// <summary>How much of a held stack one load takes: up to 20 items (50 of the things that go in by fives).</summary>
+    public static int Load(string id, int stack)
+    {
+        int batch = BatchSize(id);
+        return batch == 1 ? Math.Min(20, stack) : Math.Min(50, stack - stack % batch);
+    }
+
+    /// <summary>Game minutes a load takes: two hours.</summary>
+    public const int Minutes = 120;
 }
 
 /// <summary>An Essence Jar stores essence for the stations near it.</summary>
