@@ -142,9 +142,12 @@ public class CatalogTests
         Assert.True(GolemRules.Actions(GolemBody.Stone, new[] { GolemUpgrade.Swift }) > GolemRules.Actions(GolemBody.Stone, Array.Empty<GolemUpgrade>()));
         Assert.Equal((3, 0), GolemRules.Nearest((0, 0), new[] { (9, 9), (3, 0) }));
         Assert.True(GolemRules.InArea((6, 6), (0, 0), 6));
-        Assert.Equal(1, GolemRules.Radius(GolemBody.Straw, Array.Empty<GolemUpgrade>()));
-        Assert.True(GolemRules.Radius(GolemBody.Iron, Array.Empty<GolemUpgrade>()) > GolemRules.Radius(GolemBody.Elderwood, Array.Empty<GolemUpgrade>()));
-        Assert.Equal(3, GolemRules.Radius(GolemBody.Elderwood, new[] { GolemUpgrade.Farsighted }));
+        Assert.Equal(8, GolemRules.Radius(GolemJob.Water, Array.Empty<GolemUpgrade>()));      // 17x17, like the Garden Ward
+        Assert.Equal(8, GolemRules.Radius(GolemJob.Harvest, Array.Empty<GolemUpgrade>()));
+        Assert.Equal(4, GolemRules.Radius(GolemJob.Lumber, Array.Empty<GolemUpgrade>()));     // 9x9
+        Assert.Equal(6, GolemRules.Radius(GolemJob.Miner, Array.Empty<GolemUpgrade>()));      // 13x13
+        Assert.Equal(GolemRules.PorterRadius, GolemRules.Radius(GolemJob.Porter, new[] { GolemUpgrade.Farsighted }));
+        Assert.Equal(5, GolemRules.Radius(GolemJob.Lumber, new[] { GolemUpgrade.Farsighted }));
         Assert.False(GolemRules.InArea((7, 0), (0, 0), 6));
     }
 

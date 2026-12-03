@@ -152,7 +152,20 @@ public static class GolemRules
     /// Tiles each way from the middle of a golem's work area, by rig: Straw 3x3, Elderwood 5x5, Stone 7x7,
     /// Iron 9x9 (an iridium sprinkler waters 5x5). The Farsighted gem adds one ring.
     /// </summary>
-    public static int BaseRadius(GolemBody body) => body switch { GolemBody.Straw => 1, GolemBody.Elderwood => 2, GolemBody.Stone => 3, _ => 4 };
+    /// <summary>
+    /// Tiles each way a golem works, set by its job (user, 2026-12-03), not its rig: farm jobs share the
+    /// Garden Ward's 17x17 so they stack over one plot; lumber 9x9; mining 13x13; a porter reaches the whole farm.
+    /// </summary>
+    public static int BaseRadius(GolemJob? job) => job switch
+    {
+        GolemJob.Lumber or GolemJob.Fisher => 4,
+        GolemJob.Miner => 6,
+        GolemJob.Porter => PorterRadius,
+        null => 4,
+        _ => 8,
+    };
+
+    public const int PorterRadius = 80;
 
     public static readonly IReadOnlyList<GolemSpec> Specs = new[]
     {
@@ -167,7 +180,8 @@ public static class GolemRules
     public static int Actions(GolemBody body, IReadOnlyCollection<GolemUpgrade> up)
         => Spec(body).ActionsPerTenMinutes + (up.Contains(GolemUpgrade.Swift) ? 2 : 0);
 
-    public static int Radius(GolemBody body, IReadOnlyCollection<GolemUpgrade> up) => BaseRadius(body) + (up.Contains(GolemUpgrade.Farsighted) ? 1 : 0);
+    public static int Radius(GolemJob? job, IReadOnlyCollection<GolemUpgrade> up)
+        => BaseRadius(job) + (job != GolemJob.Porter && up.Contains(GolemUpgrade.Farsighted) ? 1 : 0);
 
     public static int Carry(GolemBody body, IReadOnlyCollection<GolemUpgrade> up)
         => Spec(body).CarryStacks + (up.Contains(GolemUpgrade.Backpack) ? 6 : 0);

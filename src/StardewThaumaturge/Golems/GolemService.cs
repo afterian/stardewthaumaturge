@@ -200,7 +200,7 @@ internal sealed class GolemService
         golem.Route.Clear();
         golem.RouteTurn++;
         int actions = GolemRules.Actions(golem.Body, golem.Upgrades);
-        int radius = golem.Radius ?? GolemRules.Radius(golem.Body, golem.Upgrades);
+        int radius = golem.Radius ?? GolemRules.Radius(golem.Job, golem.Upgrades);
         bool clever = golem.Upgrades.Contains(GolemUpgrade.Clever);
         int done = 0;
         for (int i = 0; i < actions; i++)
@@ -260,7 +260,7 @@ internal sealed class GolemService
             if (location == null || !location.farmers.Any())
                 continue;
             var from = (golem.X, golem.Y);
-            int radius = golem.Radius ?? GolemRules.Radius(golem.Body, golem.Upgrades);
+            int radius = golem.Radius ?? GolemRules.Radius(golem.Job, golem.Upgrades);
             bool clever = golem.Upgrades.Contains(GolemUpgrade.Clever);
             double wait;
             if (arriving.Remove(golem.Id, out char what))
@@ -541,7 +541,7 @@ internal sealed class GolemService
     {
         if (ChestAt(location, golem.Give) is { } give)
             return give;
-        int reach = (golem.Radius ?? GolemRules.Radius(golem.Body, golem.Upgrades)) * 2;
+        int reach = (golem.Radius ?? GolemRules.Radius(golem.Job, golem.Upgrades)) * 2;
         var take = golem.Job is GolemJob.Porter or GolemJob.Tender ? ChestAt(location, golem.Take) : null;
         return location.objects.Pairs
             .Where(p => p.Value is Chest c && c.playerChest.Value && c != take && GolemRules.InArea(((int)p.Key.X, (int)p.Key.Y), (golem.AreaX, golem.AreaY), reach))
