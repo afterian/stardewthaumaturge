@@ -9,14 +9,14 @@ using H = StardewThaumaturge.Stations.StationHelpers;
 namespace StardewThaumaturge.Magic;
 
 /// <summary>
-/// The Garden Ward: a faint bubble over the 9x9 around it. Crops inside stay in season (so they live through
+/// The Garden Ward: a faint bubble over the 17x17 around it. Crops inside stay in season (so they live through
 /// the change of season, and keep growing), and crows keep off (the ward is a scarecrow by its context tags).
 /// The bubble is drawn from garden-ward-bubble.png when it exists, else as a plain faint ring.
 /// </summary>
 internal static class GardenWard
 {
     public const string Name = "GardenWard";
-    public const int Reach = 4;   // tiles each way: 9x9
+    public const int Reach = 8;   // tiles each way: 17x17 (doubled 2026-12-03)
 
     private static IMonitor? monitor;
     private static int cachedTick = -1;

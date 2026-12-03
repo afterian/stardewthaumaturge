@@ -442,7 +442,7 @@ internal sealed partial class SelfTest
         foreach (var t in GoToYard()) yield return t;
         var farm = Game1.currentLocation;
         var ward = Place("GardenWard", At(0, 2));
-        Check("the Garden Ward is a scarecrow over its 9x9", ward.IsScarecrow() && ward.GetRadiusForScarecrow() >= 6, $"radius {ward.GetRadiusForScarecrow()}");
+        Check("the Garden Ward is a scarecrow over its 9x9", ward.IsScarecrow() && ward.GetRadiusForScarecrow() >= 12, $"radius {ward.GetRadiusForScarecrow()}");
         // An out-of-season crop inside and one outside: only the one inside stays in season.
         string seed = Game1.season == Season.Spring ? "487" : "472";   // corn in spring, parsnip otherwise
         Crop Sow(Vector2 tile)
@@ -455,7 +455,7 @@ internal sealed partial class SelfTest
             return dirt.crop;
         }
         var inside = Sow(At(3, 3));
-        var outside = Sow(At(7, 2));
+        var outside = Sow(At(10, 2));
         yield return 2;
         Check("a crop inside the ward stays in season", inside.IsInSeason(farm));
         Check("a crop outside does not", !outside.IsInSeason(farm));
@@ -463,7 +463,7 @@ internal sealed partial class SelfTest
         pendingShot = "garden-ward";
         yield return 5;
         farm.terrainFeatures.Remove(At(3, 3));
-        farm.terrainFeatures.Remove(At(7, 2));
+        farm.terrainFeatures.Remove(At(10, 2));
         farm.objects.Remove(At(0, 2));
     }
 
@@ -720,15 +720,12 @@ internal sealed partial class SelfTest
         Hold("(O)82", 2);   // Fire Quartz
         Who.Position = (At(0, 5) + new Vector2(1, 1)) * 64;
         Who.faceDirection(2);
-        Check("the distiller takes the whole stack from beside it, wherever the button aims", s.Use(Who.Tile + new Vector2(0, 1)) && H.Text(distiller, "Input") != null && Who.Items[0] == null);
+        Check("the distiller takes one item from beside it, wherever the button aims", s.Use(Who.Tile + new Vector2(0, 1)) && H.Text(distiller, "Input") != null && Who.Items[0]?.Stack == 1);
         yield return 20;
         pendingShot = "distilling";
         yield return 5;
-        s.Stations.DistilDue();
-        Check("it is still melting before two hours are up", H.JarAmount(jar) == 0 && H.Text(distiller, "Input") != null);
-        H.Set(distiller, "ReadyAt", StationService.Clock - 1);
-        s.Stations.DistilDue();
-        Check("two hours later the essence pours into the jar", H.JarAmount(jar) == 20, H.JarAmount(jar).ToString());
+        s.Stations.Overnight();
+        Check("the next morning a quarter of a jar pours in", H.JarAmount(jar) == JarRules.Capacity / 4, H.JarAmount(jar).ToString());
         H.SetJar(jar, JarRules.Capacity);
         Hold(Ids.QItem(Catalog.Crystal));
         s.Stations.UseDistiller(Who, Game1.currentLocation, At(0, 5), distiller);
@@ -736,14 +733,14 @@ internal sealed partial class SelfTest
         Check("with the jar full it waits", H.Text(distiller, "Pending") != null);
         var second = Place("EssenceJar", At(-1, 5));
         s.Stations.UseDistiller(Who, Game1.currentLocation, At(0, 5), distiller);
-        Check("and pours when there is room", H.JarAmount(second) == 10, H.JarAmount(second).ToString());
+        Check("and pours when there is room", H.JarAmount(second) == JarRules.Capacity / 4, H.JarAmount(second).ToString());
         H.SetJar(jar, 8);
         Hold(Ids.QItem("TwigWand"));
         Who.modData.Remove(Ids.Essence);
         Place("ChargingPedestal", At(0, 4));
         s.Stations.Charge(Who, Game1.currentLocation, At(0, 4));
         var bag = PlayerData.Essence(Who);
-        Check("the charging pedestal fills the wand from jars", bag.Total == 18, bag.Serialize());
+        Check("the charging pedestal fills the wand from jars", bag.Total == 8 + JarRules.Capacity / 4, bag.Serialize());
         H.SetJar(jar, 70);
         H.SetJar(second, 40);
         yield return 10;

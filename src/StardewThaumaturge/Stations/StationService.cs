@@ -30,7 +30,7 @@ internal sealed class StationService
         this.config = config;
         helper.Events.GameLoop.DayStarted += (_, _) => Overnight();
         helper.Events.Display.RenderedWorld += (_, e) => DrawPour(e.SpriteBatch);
-        helper.Events.GameLoop.TimeChanged += (_, _) => { Gather(); DistilDue(); };
+        helper.Events.GameLoop.TimeChanged += (_, _) => Gather();
     }
 
     private string T(string key) => helper.Translation.Get(key);
@@ -113,14 +113,11 @@ internal sealed class StationService
             Say(yield == 0 ? T("distiller.nothing") : helper.Translation.Get("distiller.batch", new { count = batch }));
             return;
         }
-        // The whole held stack goes in (up to 20, or 50 of the small things) and melts in two hours.
-        int take = Distilling.Load(id, item.Stack);
-        H.Set(distiller, "Input", yield * take);
-        H.Set(distiller, "ReadyAt", Clock + Distilling.Minutes);
+        // One item goes in; it melts all day and pours a quarter of a jar out the next morning.
+        H.Set(distiller, "Input", Distilling.Yield);
         if (id == "M:BrightCoal")
             Finish(location, tile, distiller);
-        for (int i = 0; i < take; i++)
-            who.reduceActiveItemByOne();
+        who.reduceActiveItemByOne();
         Game1.playSound("furnace");
         PlayerData.Did(who, "distilled");
     }
@@ -130,7 +127,6 @@ internal sealed class StationService
         if (H.Text(distiller, "Input") is not { } input)
             return;
         H.Clear(distiller, "Input");
-        H.Clear(distiller, "ReadyAt");
         H.Set(distiller, "Pending", input);
         Collect(location, tile, distiller);
     }
@@ -527,21 +523,6 @@ internal sealed class StationService
                 Game1.createItemDebris(over, tile * 64, -1, location);
             return;
         }
-    }
-
-    /// <summary>Distillers whose two hours are up pour into their jars (host only; overnight finishes the rest).</summary>
-    public void DistilDue()
-    {
-        if (!Context.IsMainPlayer || !config().Enabled)
-            return;
-        int now = Clock;
-        Utility.ForEachLocation(location =>
-        {
-            foreach (var (tile, o) in location.objects.Pairs.Where(p => H.Kind(p.Value) == "Distiller").ToList())
-                if (H.Text(o, "Input") != null && H.Text(o, "ReadyAt") != null && H.Int(o, "ReadyAt") <= now)
-                    Finish(location, tile, o);
-            return true;
-        });
     }
 
     /// <summary>Hungry chests pull in loose items within two tiles.</summary>

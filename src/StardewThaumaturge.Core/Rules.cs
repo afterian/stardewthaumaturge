@@ -27,18 +27,11 @@ public static class Distilling
         };
     }
 
-    /// <summary>Small things go in by fives (stone, fiber, slime); everything else one at a time.</summary>
-    public static int BatchSize(string id) => id is "390" or "771" or "766" ? 5 : 1;
+    /// <summary>One item at a time (user, 2026-12-03).</summary>
+    public static int BatchSize(string id) => 1;
 
-    /// <summary>How much of a held stack one load takes: up to 20 items (50 of the things that go in by fives).</summary>
-    public static int Load(string id, int stack)
-    {
-        int batch = BatchSize(id);
-        return batch == 1 ? Math.Min(20, stack) : Math.Min(50, stack - stack % batch);
-    }
-
-    /// <summary>Game minutes a load takes: two hours.</summary>
-    public const int Minutes = 120;
+    /// <summary>What one item gives, whatever it is: a quarter of an Essence Jar, ready the next morning.</summary>
+    public const int Yield = JarRules.Capacity / 4;
 }
 
 /// <summary>An Essence Jar stores essence for the stations near it.</summary>
