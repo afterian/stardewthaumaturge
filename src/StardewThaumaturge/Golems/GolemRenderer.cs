@@ -295,6 +295,9 @@ internal sealed class GolemRenderer
         var at = Game1.GlobalToLocal(Game1.viewport, world);
         float depth = (w.Position.Y + 48) / 10000f;
         b.Draw(sheet, at, new Rectangle(frame * cellW, row * cellH, cellW, cellH), Color.White, 0f, Vector2.Zero, 4f, flip, depth);
+        // The seat's front lip (a -fore sheet in the same layout), over the driver and under anything worn.
+        if (Textures.Has(sheetName + "-fore"))
+            b.Draw(Textures.Get(sheetName + "-fore"), at, new Rectangle(frame * cellW, row * cellH, cellW, cellH), Color.White, 0f, Vector2.Zero, 4f, flip, depth + 0.0000015f);
 
         if (fishing)
             DrawLine(b, golem, w, rig, cellW, cellH, row, frame, flip, at, phase, phaseT, depth);
@@ -306,7 +309,10 @@ internal sealed class GolemRenderer
             int seatX = flip == SpriteEffects.FlipHorizontally ? cellW - 1 - p.X : p.X;
             var junimo = Game1.content.Load<Texture2D>("Characters\\Junimo");
             int jrow = facing switch { 0 => 0, 1 => 2, _ => 4 };
-            var driver = at + new Vector2(seatX * 4 - 32, p.Y * 4 - 64);
+            // On the compact Mini B rigs (sheets with a -fore seat lip) the driver sits down into the chassis:
+            // its lower body drops 7 px below the mark and the lip covers it.
+            int sink = Textures.Has(sheetName + "-fore") ? 7 : 0;
+            var driver = at + new Vector2(seatX * 4 - 32, (p.Y + sink) * 4 - 64);
             b.Draw(junimo, driver, new Rectangle(0, jrow * 16, 16, 16), new Color(140, 220, 110), 0f, Vector2.Zero, 4f, flip, depth + 0.000001f);
 
             // Everything worn hangs off the seat, so it rides along with every frame of every rig: the top hat
