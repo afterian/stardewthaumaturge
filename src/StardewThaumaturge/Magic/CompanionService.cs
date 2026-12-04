@@ -52,27 +52,57 @@ internal sealed class CompanionService
         if (!TrunkOut(who) || trunkLocation != who.currentLocation.NameOrUniqueName || Vector2.Distance(tile, TrunkTile) > 0.9f)
             return false;
         openUntil = Game1.currentGameTime.TotalGameTime.TotalMilliseconds + 600;
-        var inventory = who.team.GetOrCreateGlobalInventory($"{Ids.Prefix}_Trunk_{who.UniqueMultiplayerID}");
-        StationService.OpenInventory(inventory);
+        StationService.OpenInventory($"{Ids.Prefix}_Trunk_{who.UniqueMultiplayerID}");
         return true;
     }
 
+    // Following, as Stardew Meow's cat does it: hang back a few tiles, walk the player's own path (so it goes
+    // round what they went round), rest when close enough, hurry when far behind, and hop over when lost.
+    private readonly Queue<Vector2> trail = new();
+    private bool trunkMoving;
+    private const float WalkSpeed = 4f, CatchUpSpeed = 7f;
+
     private void Follow()
     {
+        trunkMoving = false;
         if (!Context.IsWorldReady || !TrunkOut(Game1.player))
             return;
         var who = Game1.player;
-        var goal = who.Position - Utility.DirectionsTileVectors[who.FacingDirection] * 72;
-        if (trunkLocation != who.currentLocation.NameOrUniqueName || Vector2.Distance(trunk, who.Position) > 640)
+        var feet = who.Position;
+        float keep = Math.Max(1f, config().TrunkDistanceTiles) * 64;
+        if (trunkLocation != who.currentLocation.NameOrUniqueName || Vector2.Distance(trunk, feet) > 15 * 64)
         {
+            // New place (or lost): appear just behind the player.
             trunkLocation = who.currentLocation.NameOrUniqueName;
-            trunk = goal;
+            trunk = feet - Utility.DirectionsTileVectors[who.FacingDirection] * keep;
+            trail.Clear();
             return;
         }
-        var delta = goal - trunk;
-        if (delta.Length() < 40)
+        if (trail.Count == 0 || Vector2.Distance(trail.Last(), feet) >= 8)
+        {
+            trail.Enqueue(feet);
+            while (trail.Count > 64)
+                trail.Dequeue();
+        }
+        float distance = Vector2.Distance(trunk, feet);
+        if (distance <= keep)
+        {
+            // Close enough: wait, and forget the old path so it doesn't wander back along it.
+            trail.Clear();
+            trail.Enqueue(feet);
             return;
-        trunk += Vector2.Normalize(delta) * Math.Min(delta.Length(), who.getMovementSpeed() * 0.95f);
+        }
+        while (trail.Count > 1 && Vector2.Distance(trail.Peek(), trunk) < 6)
+            trail.Dequeue();
+        var target = trail.Count > 0 && Vector2.Distance(trail.Peek(), feet) >= keep * 0.9f
+            ? trail.Peek()
+            : feet + Vector2.Normalize(trunk - feet) * keep;
+        var delta = target - trunk;
+        float step = distance > keep + 4 * 64 ? CatchUpSpeed : WalkSpeed;
+        if (delta.Length() < 0.5f)
+            return;
+        trunk += delta.Length() <= step ? delta : Vector2.Normalize(delta) * step;
+        trunkMoving = true;
         facing = Math.Abs(delta.X) > Math.Abs(delta.Y) ? (delta.X > 0 ? 1 : 3) : (delta.Y > 0 ? 0 : 2);
     }
 
@@ -137,7 +167,7 @@ internal sealed class CompanionService
 
         if (TrunkOut(Game1.player) && trunkLocation == Game1.currentLocation.NameOrUniqueName)
         {
-            bool moving = Vector2.Distance(trunk, Game1.player.Position) > 80;
+            bool moving = trunkMoving;
             Rectangle source = ms < openUntil
                 ? new Rectangle(ms < openUntil - 300 ? 16 : 0, 96, 16, 24)
                 : new Rectangle(moving ? (int)(ms / 130) % 4 * 16 : 0, facing * 24, 16, 24);

@@ -379,39 +379,17 @@ internal sealed class StationService
 
     public static void OpenStorage(SObject o, string kind)
     {
-        var inventory = Game1.player.team.GetOrCreateGlobalInventory(StorageId(o, kind));
-        OpenInventory(inventory);
+        OpenInventory(StorageId(o, kind));
     }
 
-    public static void OpenInventory(StardewValley.Inventories.Inventory inventory)
+    /// <summary>
+    /// Opens a shared storage with the game's own chest menu (as a Junimo Chest does), so taking and putting
+    /// items works exactly like any chest.
+    /// </summary>
+    public static void OpenInventory(string globalInventoryId)
     {
-        while (inventory.Count < 36)
-            inventory.Add(null);
-        Game1.activeClickableMenu = new ItemGrabMenu(inventory, false, true, InventoryMenu.highlightAllItems,
-            (item, who) =>
-            {
-                int slot = -1;
-                for (int i = 0; i < inventory.Count; i++)
-                {
-                    if (inventory[i] != null && inventory[i].canStackWith(item))
-                        item.Stack = inventory[i].addToStack(item);
-                    if (item.Stack <= 0) break;
-                    if (slot < 0 && inventory[i] == null) slot = i;
-                }
-                if (item.Stack > 0 && slot >= 0) { inventory[slot] = item; who.removeItemFromInventory(item); }
-                else if (item.Stack <= 0) who.removeItemFromInventory(item);
-                else return;
-                OpenInventory(inventory);
-            }, null,
-            (item, who) =>
-            {
-                if (who.couldInventoryAcceptThisItem(item))
-                {
-                    inventory[inventory.IndexOf(item)] = null;
-                    who.addItemToInventory(item);
-                    OpenInventory(inventory);
-                }
-            }, false, true, true, true, true, 0, null, -1);
+        var chest = new StardewValley.Objects.Chest(true) { GlobalInventoryId = globalInventoryId };
+        chest.ShowMenu();
     }
 
     // ---- Wellspring jar

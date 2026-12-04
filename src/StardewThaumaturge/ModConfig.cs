@@ -31,4 +31,7 @@ public sealed class ModConfig
 
     /// <summary>Writes extra detail to the SMAPI console.</summary>
     public bool VerboseLogging { get; set; } = false;
+
+    /// <summary>How many tiles behind you the Trotting Trunk waits.</summary>
+    public float TrunkDistanceTiles { get; set; } = 2.5f;
 }

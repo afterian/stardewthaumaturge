@@ -1404,7 +1404,26 @@ internal sealed partial class SelfTest
         s.Companions.ToggleTrunk(Who);
         yield return 60;
         Check("the trunk comes out and opens", s.Companions.OpenTrunk(Who, s.Companions.TrunkTile) && Game1.activeClickableMenu is ItemGrabMenu);
+        // What goes in stays in, and what is taken out stays out: the game's own chest menu does the moving.
+        var trunkItems = Who.team.GetOrCreateGlobalInventory($"{Ids.Prefix}_Trunk_{Who.UniqueMultiplayerID}");
+        trunkItems.Clear();
+        trunkItems.Add(ItemRegistry.Create("(O)388", 7));
         Game1.activeClickableMenu = null;
+        s.Companions.OpenTrunk(Who, s.Companions.TrunkTile);
+        if (Game1.activeClickableMenu is ItemGrabMenu grab && grab.ItemsToGrabMenu.inventory.Count > 0)
+        {
+            var slot = grab.ItemsToGrabMenu.inventory[0].bounds.Center;
+            grab.receiveLeftClick(slot.X, slot.Y);
+            yield return 5;
+            Check("taking an item out of the trunk keeps it out", Who.Items.Any(i => i?.QualifiedItemId == "(O)388" && i.Stack == 7) && trunkItems.All(i => i == null),
+                $"bag {Who.Items.Where(i => i?.QualifiedItemId == "(O)388").Sum(i => i!.Stack)}, trunk {trunkItems.Where(i => i != null).Sum(i => i!.Stack)}");
+        }
+        Game1.activeClickableMenu = null;
+        // It waits a couple of tiles off rather than on your heels.
+        Who.Position += new Vector2(6 * 64, 0);
+        yield return 240;
+        float gap = Vector2.Distance(s.Companions.TrunkTile * 64, Who.Tile * 64) / 64f;
+        Check("the trunk follows and waits a little way back", gap >= 1.5f && gap <= s.Config().TrunkDistanceTiles + 1.2f, $"{gap:0.0} tiles");
         yield return 45;
         pendingShot = "trunk";
         yield return 5;

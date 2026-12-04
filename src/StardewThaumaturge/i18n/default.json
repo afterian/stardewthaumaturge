@@ -500,6 +500,7 @@
   "mail.gift.5": "@,^^An artificer, now. Mind the sparks.^^   -M. Rasmodius^",
   "mail.gift.6": "@,^^You held the altar steady. Few do.^^   -M. Rasmodius^",
   "mail.gift.7": "@,^^There is little left I can teach you. For now.^^   -M. Rasmodius^",
+  "config.trunk-distance": "Trotting Trunk follow distance (tiles)",
   "config.murk": "Murk (haze and house patches)",
   "config.gates": "Chapters need progress",
   "config.focus-key": "Choose a focus",
