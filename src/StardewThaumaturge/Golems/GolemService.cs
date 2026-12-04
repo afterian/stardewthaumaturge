@@ -434,7 +434,7 @@ internal sealed class GolemService
         var spot = GolemRules.Nearest((g.AreaX, g.AreaY), Area(g, radius).Where(t =>
         {
             var v = new Vector2(t.X, t.Y);
-            return location.doesTileHaveProperty(t.X, t.Y, "Diggable", "Back") != null && !location.isWaterTile(t.X, t.Y)
+            return Tillable(location, v)
                 && !location.terrainFeatures.ContainsKey(v) && !location.objects.ContainsKey(v)
                 && !location.resourceClumps.Any(c => c.occupiesTile(t.X, t.Y)) && location.getBuildingAt(v) == null
                 && !location.largeTerrainFeatures.Any(l => l.getBoundingBox().Intersects(new Rectangle(t.X * 64, t.Y * 64, 64, 64)))
@@ -445,6 +445,25 @@ internal sealed class GolemService
         var at = new Vector2(s.X, s.Y);
         Move(g, s, 'h');
         return location.makeHoeDirt(at, ignoreChecks: true);
+    }
+
+    /// <summary>
+    /// Ground a hoe could really dig: marked diggable, walkable, not water or next to it, nothing of the map's
+    /// own built layer on it (cliff faces, fences, walls), and not under a cliff top or a building's roof.
+    /// </summary>
+    public static bool Tillable(GameLocation location, Vector2 tile)
+    {
+        int x = (int)tile.X, y = (int)tile.Y;
+        if (location.doesTileHaveProperty(x, y, "Diggable", "Back") == null || location.isWaterTile(x, y))
+            return false;
+        if (location.map.GetLayer("Buildings")?.Tiles[x, y] != null || location.map.GetLayer("Front")?.Tiles[x, y] != null)
+            return false;
+        if (location.doesTileHaveProperty(x, y, "NoSpawn", "Back") is "All" or "True" || location.doesTileHaveProperty(x, y, "Passable", "Back") == "F")
+            return false;
+        foreach (var d in Utility.DirectionsTileVectors)
+            if (location.isWaterTile(x + (int)d.X, y + (int)d.Y))
+                return false;
+        return location.isTilePassable(new xTile.Dimensions.Location(x, y), Game1.viewport);
     }
 
     /// <summary>What a mined rock gives, by the rock: ore rocks their ore, gem rocks their gem, any rock stone.</summary>

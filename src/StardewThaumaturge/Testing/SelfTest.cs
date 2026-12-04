@@ -156,7 +156,7 @@ internal sealed partial class SelfTest
         ("distil-to-jar", Distil), ("grow-trees", GrowTrees), ("golem-jobs", GolemJobs), ("golem-pickup", GolemPickUp),
         ("foci", FocusCasts), ("gear", GearCheck), ("ritual", Ritual), ("capture-and-use", CaptureAndUse),
         ("empowered-tools", EmpoweredTools), ("murk", Murk), ("trunk-and-hoarder", TrunkAndHoarder), ("mirrors-and-stirring", MirrorsAndStirring),
-        ("garden-ward", GardenWardCheck),
+        ("garden-ward", GardenWardCheck), ("tillable", TillableCheck),
     };
 
     private bool Check(string name, bool ok, string detail = "")
@@ -435,6 +435,30 @@ internal sealed partial class SelfTest
         Check("aiming a little to one side still picks it", near?.Key == "(O)390", near?.Key ?? "nothing");
         Game1.currentLocation.objects.Remove(tile);
         Game1.activeClickableMenu = null;
+    }
+
+    /// <summary>Golems (and the empowered hoe) dig only ground a hoe could: never water, shores or cliff faces.</summary>
+    private IEnumerable<int> TillableCheck()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        var farm = Game1.getFarm();
+        var water = new List<Vector2>();
+        var cliffs = new List<Vector2>();
+        var map = farm.map.GetLayer("Back");
+        for (int x = 0; x < map.LayerWidth; x++)
+            for (int y = 0; y < map.LayerHeight; y++)
+            {
+                if (farm.isWaterTile(x, y))
+                    water.Add(new Vector2(x, y));
+                else if (farm.map.GetLayer("Buildings")?.Tiles[x, y] != null && farm.getBuildingAt(new Vector2(x, y)) == null)
+                    cliffs.Add(new Vector2(x, y));
+            }
+        Check("no water tile is tillable", water.Count > 0 && water.All(t => !Golems.GolemService.Tillable(farm, t)), $"{water.Count} water tiles");
+        Check("no cliff, wall or fence tile of the map is tillable", cliffs.Count > 0 && cliffs.All(t => !Golems.GolemService.Tillable(farm, t)), $"{cliffs.Count} tiles");
+        var open = At(2, 4);
+        farm.terrainFeatures.Remove(open);
+        farm.objects.Remove(open);
+        Check("open diggable ground in the yard is still tillable", Golems.GolemService.Tillable(farm, open));
     }
 
     private IEnumerable<int> GardenWardCheck()

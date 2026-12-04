@@ -249,7 +249,7 @@ internal sealed class GearService
             for (int dy = -1; dy <= 1; dy++)
             {
                 var t = centre + new Vector2(dx, dy);
-                if (!location.terrainFeatures.ContainsKey(t))
+                if (!location.terrainFeatures.ContainsKey(t) && StardewThaumaturge.Golems.GolemService.Tillable(location, t))
                     location.makeHoeDirt(t);
             }
     }
