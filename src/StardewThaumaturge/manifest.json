@@ -1,7 +1,7 @@
 {
   "Name": "Stardew Thaumaturge",
   "Author": "afterian",
-  "Version": "0.26.0",
+  "Version": "0.26.1",
   "Description": "Find wellsprings, study the valley, brew, imbue and build golems Junimos drive. A Thaumcraft-inspired magic mod.",
   "UniqueID": "afterian.StardewThaumaturge",
   "EntryDll": "StardewThaumaturge.dll",

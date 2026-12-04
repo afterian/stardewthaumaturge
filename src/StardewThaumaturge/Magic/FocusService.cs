@@ -301,7 +301,7 @@ internal sealed class FocusService
         bool used = focus switch
         {
             "Ember" or "Rime" or "Spark" => Bolt(who, focus, line),
-            "Delve" => Delve(who, line),
+            "Delve" => Delve(who, line, target),
             "Bloom" => Bloom(who, target, wider ? 2 : 1),
             "Lantern" => Lantern(location, target),
             "Blink" => Blink(who, line),
@@ -371,12 +371,31 @@ internal sealed class FocusService
         return true;
     }
 
-    private bool Delve(Farmer who, List<Vector2> line)
+    private bool Delve(Farmer who, List<Vector2> line, Vector2 target)
     {
+        // The beam stops where it is aimed, if that is within reach.
+        if (line.Count > 1)
+        {
+            int stop = line.FindIndex(t => Vector2.Distance(t, target) < 0.75f);
+            if (stop >= 0)
+                line = line.Take(stop + 1).ToList();
+        }
         var location = who.currentLocation;
         var pick = new StardewValley.Tools.Pickaxe { UpgradeLevel = HasUpgrade(who, "Delve", "Stronger") ? 4 : 2 };
         bool any = false;
-        foreach (var tile in line)
+        // A three-tile-wide beam along the line, then a 5x5 burst where it ends (7x7 with the Wider charm).
+        int burst = HasUpgrade(who, "Delve", "Wider") ? 3 : 2;
+        var hit = new HashSet<Vector2>();
+        foreach (var t in line)
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                    hit.Add(t + new Vector2(dx, dy));
+        if (line.Count > 0)
+            for (int dx = -burst; dx <= burst; dx++)
+                for (int dy = -burst; dy <= burst; dy++)
+                    hit.Add(line[^1] + new Vector2(dx, dy));
+        hit.Remove(who.Tile);
+        foreach (var tile in hit)
         {
             if (location.objects.TryGetValue(tile, out var o) && o.IsBreakableStone())
             {

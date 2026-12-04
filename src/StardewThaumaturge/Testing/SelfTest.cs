@@ -1144,10 +1144,16 @@ internal sealed partial class SelfTest
             Check($"{focus} casts and costs essence", PlayerData.Essence(Who).Total < before);
         }
 
-        farm.objects[At(0, 6)] = ItemRegistry.Create<SObject>("(O)450");
+        var rocks = new[] { At(0, 6), At(-2, 6), At(2, 7), At(1, 5) };
+        foreach (var r in rocks)
+        {
+            farm.terrainFeatures.Remove(r);
+            farm.objects[r] = ItemRegistry.Create<SObject>("(O)450");
+        }
         foreach (var t in Cast("Delve", At(0, 6))) yield return t;
         yield return 10;
         Check("Delve breaks a rock", !farm.objects.ContainsKey(At(0, 6)));
+        Check("and the rocks around where it lands", rocks.All(r => !farm.objects.ContainsKey(r)), string.Join(" ", rocks.Where(r => farm.objects.ContainsKey(r))));
         farm.objects[At(0, 6)] = ItemRegistry.Create<SObject>("(O)674");
         foreach (var t in Cast("Ember", At(0, 6))) yield return t;
         Check("Ember clears weeds", !farm.objects.ContainsKey(At(0, 6)));
