@@ -265,6 +265,38 @@ internal sealed class GolemRenderer
         return seats[sheet] = found;
     }
 
+    private static readonly Dictionary<string, int[]> drawnFrames = new();
+
+    /// <summary>How many frames of a row are drawn, counting from the left until the first blank cell.</summary>
+    private static int DrawnFrames(string name, Texture2D sheet, int cellW, int cellH, int row)
+    {
+        if (!drawnFrames.TryGetValue(name, out var counts))
+        {
+            var pixels = new Color[sheet.Width * sheet.Height];
+            sheet.GetData(pixels);
+            int rows = sheet.Height / cellH;
+            counts = new int[rows];
+            for (int r = 0; r < rows; r++)
+            {
+                int n = 0;
+                while (n < GolemAnims.Columns && CellHasPixels(pixels, sheet.Width, n * cellW, r * cellH, cellW, cellH))
+                    n++;
+                counts[r] = n;
+            }
+            drawnFrames[name] = counts;
+        }
+        return row < counts.Length ? counts[row] : GolemAnims.Columns;
+    }
+
+    private static bool CellHasPixels(Color[] pixels, int width, int x0, int y0, int w, int h)
+    {
+        for (int y = y0; y < y0 + h; y++)
+            for (int x = x0; x < x0 + w; x++)
+                if (pixels[y * width + x].A > 0)
+                    return true;
+        return false;
+    }
+
     private static void DrawAnimated(SpriteBatch b, Golem golem, Walker w, double ms)
     {
         string rig = golem.Body.ToString().ToLowerInvariant();
@@ -286,9 +318,12 @@ internal sealed class GolemRenderer
         else
         {
             var anim = GolemAnims.Get(w.Anim);
-            int step = (int)((ms - w.AnimStart) / anim.FrameMs);
-            frame = anim.Loop ? step % anim.Frames : Math.Min(anim.Frames - 1, step);
             row = anim.Row + facing;
+            // Only the frames the art actually drew: a clip may have fewer than its slot holds (blank cells
+            // would make the golem blink out of sight).
+            int frames = Math.Max(1, Math.Min(anim.Frames, DrawnFrames(sheetName, sheet, cellW, cellH, row)));
+            int step = (int)((ms - w.AnimStart) / anim.FrameMs);
+            frame = anim.Loop ? step % frames : Math.Min(frames - 1, step);
         }
         // Bottom centre of the cell stands on the bottom centre of the tile.
         var world = w.Position + new Vector2(32 - cellW * 2, 64 - cellH * 4);
