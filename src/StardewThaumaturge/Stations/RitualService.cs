@@ -55,7 +55,8 @@ internal sealed class RitualService
         helper.Events.Display.RenderedWorld += OnRendered;
         helper.Events.GameLoop.DayEnding += (_, _) => Cancel();
         helper.Events.GameLoop.Saving += (_, _) => Cancel();
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => active = null;
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) => { active = null; seen.Clear(); };
+        helper.Events.Multiplayer.ModMessageReceived += OnMessage;
     }
 
     /// <summary>The running ritual's state, for the play-test.</summary>
@@ -151,6 +152,15 @@ internal sealed class RitualService
                 return;   // pedestals are in use
             }
         }
+        foreach (var v in Views().Where(v => v.Altar != active?.Altar))
+        {
+            int corner = Array.FindIndex(Corners, c => v.Tile + c == tile);
+            if (corner < 0)
+                continue;
+            if (v.Mishap == Mishap.FallenItem && v.MishapPedestal == corner)
+                AskFix(v, "fallen");
+            return;   // in use by another player's ritual
+        }
         if (!PlaceOrTake(who, pedestal, onAltar: false))
             Say(T("pedestal.help"));
     }
@@ -163,6 +173,14 @@ internal sealed class RitualService
                 Game1.playSound("cut");
             return;
         }
+        if (Views().FirstOrDefault(v => v.Altar == altar && v.Runner != who.UniqueMultiplayerID) is { } other)
+        {
+            if (other.Mishap == Mishap.MurkPuff)
+                AskFix(other, "puff");
+            return;   // another player's ritual is running here
+        }
+        if (active?.Altar != altar)
+            altar.modData.Remove(RunKey);   // left over from a player who has gone
         if (WandService.TierOf(who.CurrentItem) != null)
         {
             Start(who, location, tile, altar);
@@ -265,14 +283,112 @@ internal sealed class RitualService
     }
 
     /// <summary>Stops a running ritual; nothing is used up.</summary>
-    public void Cancel() => active = null;
+    public void Cancel()
+    {
+        if (active != null)
+            active.Altar.modData.Remove(RunKey);
+        active = null;
+    }
+
+    // ---- Co-op: the running ritual is shared through the altar's own data, so every player sees it
+
+    /// <summary>Altar modData while a ritual runs: "progress|consumed|mishap|pedestal|steadiness|waiting|runner".</summary>
+    private const string RunKey = Ids.Prefix + "/RitualRun";
+    private const string FixMessage = "RitualFix";
+
+    /// <summary>A ritual as everyone sees it, whoever is running it.</summary>
+    private sealed record View(GameLocation Location, Vector2 Tile, SObject Altar, double Progress, int Consumed, Mishap Mishap,
+        int MishapPedestal, int Steadiness, bool Waiting, long Runner);
+
+    /// <summary>What this player has already shown of other players' rituals (ingredients flown, last stream).</summary>
+    private sealed class Seen { public int Consumed; public double SinceStream; }
+    private readonly Dictionary<SObject, Seen> seen = new();
+    private int shareTick;
+
+    private static void Share(Active a)
+        => a.Altar.modData[RunKey] = string.Join('|', a.Run.Progress.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), a.Consumed,
+            (int)a.Run.Mishap, a.Run.MishapPedestal, a.Run.Steadiness, a.Waiting ? 1 : 0, Game1.player.UniqueMultiplayerID);
+
+    private static View? Read(GameLocation location, Vector2 tile, SObject altar)
+    {
+        if (!altar.modData.TryGetValue(RunKey, out var text))
+            return null;
+        var p = text.Split('|');
+        if (p.Length < 7)
+            return null;
+        double.TryParse(p[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double progress);
+        return new View(location, tile, altar, progress, int.Parse(p[1]), (Mishap)int.Parse(p[2]), int.Parse(p[3]), int.Parse(p[4]), p[5] == "1", long.Parse(p[6]));
+    }
+
+    /// <summary>Every ritual running where this player is: their own, and other players'.</summary>
+    private IEnumerable<View> Views()
+    {
+        if (!Context.IsWorldReady)
+            yield break;
+        if (active is { } a && a.Location == Game1.currentLocation)
+            yield return new View(a.Location, a.Tile, a.Altar, a.Run.Progress, a.Consumed, a.Run.Mishap, a.Run.MishapPedestal, a.Run.Steadiness, a.Waiting, Game1.player.UniqueMultiplayerID);
+        foreach (var (tile, o) in Game1.currentLocation.objects.Pairs)
+            if (H.Kind(o) == "ImbuingAltar" && o != active?.Altar && Read(Game1.currentLocation, tile, o) is { } view
+                && Game1.getOnlineFarmers().Any(f => f.UniqueMultiplayerID == view.Runner && f.currentLocation == Game1.currentLocation))
+                yield return view;
+    }
+
+    /// <summary>Other players' rituals: their essence streams and flying ingredients, played here too.</summary>
+    private void Watch()
+    {
+        var views = Views().Where(v => v.Altar != active?.Altar).ToList();
+        foreach (var gone in seen.Keys.Where(k => views.All(v => v.Altar != k)).ToList())
+            seen.Remove(gone);
+        foreach (var v in views)
+        {
+            if (!seen.TryGetValue(v.Altar, out var mine))
+                seen[v.Altar] = mine = new Seen { Consumed = v.Consumed };
+            var pedestals = Pedestals(v.Location, v.Tile);
+            while (mine.Consumed < Math.Min(4, v.Consumed))
+            {
+                if (pedestals[mine.Consumed] is { } ped && Held(ped) is { } ingredient)
+                    FlyIn(v.Location, v.Tile, mine.Consumed, ingredient);
+                mine.Consumed++;
+            }
+            if (!v.Waiting && v.Progress < 1 && (mine.SinceStream += 1 / 60.0) > 0.25)
+            {
+                mine.SinceStream = 0;
+                Streams(v.Location, v.Tile);
+            }
+        }
+    }
+
+    /// <summary>Another player fixes a mishap on a ritual they are not running: the runner applies it.</summary>
+    private bool AskFix(View v, string what)
+    {
+        helper.Multiplayer.SendMessage($"{v.Location.NameOrUniqueName}|{v.Tile.X}|{v.Tile.Y}|{what}", FixMessage,
+            new[] { helper.ModRegistry.ModID }, new[] { v.Runner });
+        Game1.playSound(what == "puff" ? "cut" : "coin");
+        return true;
+    }
+
+    private void OnMessage(object? sender, ModMessageReceivedEventArgs e)
+    {
+        if (e.FromModID != helper.ModRegistry.ModID || e.Type != FixMessage || active is not { } a)
+            return;
+        var p = e.ReadAs<string>().Split('|');
+        if (p.Length < 4 || p[0] != a.Location.NameOrUniqueName || (int)a.Tile.X != (int)float.Parse(p[1]) || (int)a.Tile.Y != (int)float.Parse(p[2]))
+            return;
+        a.Run.Fix(p[3] == "puff" ? Mishap.MurkPuff : Mishap.FallenItem);
+    }
 
     private void Update()
     {
         if (Context.IsWorldReady)
-            storm.Update(active?.Location, active?.Tile ?? Vector2.Zero);
+        {
+            var shown = Views().FirstOrDefault();
+            storm.Update(shown?.Location, shown?.Tile ?? Vector2.Zero);
+            Watch();
+        }
         if (active is not { } a || !Context.IsWorldReady)
             return;
+        if (++shareTick % 10 == 0)
+            Share(a);
         if (Game1.currentLocation != a.Location)
         {
             Say(T("altar.abandoned"));
@@ -293,7 +409,7 @@ internal sealed class RitualService
             if (got < whole)
                 a.Waiting = true;
             else if (a.SinceStream > 0.25)
-                Streams(a);
+                Streams(a.Location, a.Tile);
         }
         a.SinceStream = a.SinceStream > 0.25 ? 0 : a.SinceStream + 1 / 60.0;
 
@@ -309,21 +425,10 @@ internal sealed class RitualService
         {
             // The ingredient rises off its pedestal, hangs there glowing, then arcs into the altar's item
             // trailing essence, shrinking into it; the item pulses as it takes it in.
-            var corner = a.Tile + Corners[a.Consumed];
-            var from = corner * 64 + new Vector2(0, -76);
-            var to = a.Tile * 64 + new Vector2(0, -80);
-            double now = Game1.currentGameTime.TotalGameTime.TotalSeconds;
             if (Held(a.Pedestals[a.Consumed]!) is { } ingredient)
-                flights.Add(new Flight(a.Location, ingredient, from, to, now));
-            for (int i = 0; i < 14; i++)
-                effects.Add(a.Location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, from + new Vector2(32, 32), to + new Vector2(32, 32),
-                    Color.Lerp(Textures.EssenceColour, Color.White, 0.4f), 2.4f + (float)Game1.random.NextDouble(), 0.16, 0.5 + i / 14.0,
-                    swirl: 3 + Game1.random.Next(4), phase: Game1.random.NextDouble() * Math.PI * 2, arc: 90 + Game1.random.Next(30));
-            effects.Add(a.Location, "ritual-effects", new Rectangle(96, 0, 16, 16), 4, from + new Vector2(32, 32), null, null, 4f, 0.15);
-            effects.Add(a.Location, "scan-sparkle", new Rectangle(0, 0, 16, 16), 6, to + new Vector2(32, 32), null, Color.White, 6f, 0.07, FlightSeconds);
-            DelayedAction.playSoundAfterDelay("crystal", (int)(FlightSeconds * 1000), a.Location);
+                FlyIn(a.Location, a.Tile, a.Consumed, ingredient);
             a.Consumed++;
-            Game1.playSound("wand");
+            Share(a);
         }
 
         if (a.Run.Collapsed)
@@ -332,22 +437,40 @@ internal sealed class RitualService
             Complete(a);
     }
 
+    /// <summary>An ingredient lifts off its pedestal and arcs into the altar's item, trailing essence.</summary>
+    private void FlyIn(GameLocation location, Vector2 tile, int index, Item ingredient)
+    {
+        var corner = tile + Corners[index];
+        var from = corner * 64 + new Vector2(0, -76);
+        var to = tile * 64 + new Vector2(0, -80);
+        flights.Add(new Flight(location, ingredient, from, to, Game1.currentGameTime.TotalGameTime.TotalSeconds));
+        for (int i = 0; i < 14; i++)
+            effects.Add(location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, from + new Vector2(32, 32), to + new Vector2(32, 32),
+                Color.Lerp(Textures.EssenceColour, Color.White, 0.4f), 2.4f + (float)Game1.random.NextDouble(), 0.16, 0.5 + i / 14.0,
+                swirl: 3 + Game1.random.Next(4), phase: Game1.random.NextDouble() * Math.PI * 2, arc: 90 + Game1.random.Next(30));
+        effects.Add(location, "ritual-effects", new Rectangle(96, 0, 16, 16), 4, from + new Vector2(32, 32), null, null, 4f, 0.15);
+        effects.Add(location, "scan-sparkle", new Rectangle(0, 0, 16, 16), 6, to + new Vector2(32, 32), null, Color.White, 6f, 0.07, FlightSeconds);
+        DelayedAction.playSoundAfterDelay("crystal", (int)(FlightSeconds * 1000), location);
+        if (location == Game1.currentLocation)
+            Game1.playSound("wand");
+    }
+
     /// <summary>
     /// The essence drawn out of every jar that holds some, the same swirling trail as drawing from a
     /// wellspring: thick streams of big motes arcing from each jar into the altar, with a flash where they land.
     /// </summary>
-    private void Streams(Active a)
+    private void Streams(GameLocation location, Vector2 tile)
     {
-        var to = a.Tile * 64 + new Vector2(32, -40);
-        var jars = H.Nearby(a.Location, a.Tile, JarRules.Range, "EssenceJar").Where(p => H.JarAmount(p.Object) > 0).Select(p => p.Tile).Take(6).ToList();
+        var to = tile * 64 + new Vector2(32, -40);
+        var jars = H.Nearby(location, tile, JarRules.Range, "EssenceJar").Where(p => H.JarAmount(p.Object) > 0).Select(p => p.Tile).Take(6).ToList();
         if (jars.Count == 0)
-            jars.Add(Jar(a));
+            jars.Add(tile + new Vector2(0, -3));
         foreach (var jar in jars)
             for (int i = 0; i < 3; i++)
-                effects.Add(a.Location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, jar * 64 + new Vector2(32, -24), to,
+                effects.Add(location, "drain-stream", new Rectangle(0, 0, 16, 16), 6, jar * 64 + new Vector2(32, -24), to,
                     Color.Lerp(Textures.EssenceColour, Color.White, 0.3f), 2.2f + 0.8f * (float)Game1.random.NextDouble(), 0.2, i / 12.0,
                     swirl: 3 + Game1.random.Next(5), phase: Game1.random.NextDouble() * Math.PI * 2, arc: 80 + Game1.random.Next(40));
-        effects.Add(a.Location, "scan-sparkle", new Rectangle(0, 0, 16, 16), 6, to, null, Color.White, 3f, 0.06, 0.5);
+        effects.Add(location, "scan-sparkle", new Rectangle(0, 0, 16, 16), 6, to, null, Color.White, 3f, 0.06, 0.5);
     }
 
     /// <summary>Ingredients flying in: half a second rising and glowing, then an arc in, shrinking.</summary>
@@ -401,6 +524,7 @@ internal sealed class RitualService
         MurkService.Add(Game1.player, 15);
         Say(T("altar.collapsed"));
         Game1.playSound("serpentDie");
+        a.Altar.modData.Remove(RunKey);
         active = null;
     }
 
@@ -432,6 +556,7 @@ internal sealed class RitualService
         effects.Add(a.Location, "wellspring-pop", new Rectangle(0, 0, 32, 32), 6, a.Tile * 64 + new Vector2(32, -16), colour: Color.Gold, scale: 6f);
         Say(T("altar.complete"));
         Game1.playSound("newArtifact");
+        a.Altar.modData.Remove(RunKey);
         active = null;
     }
 
@@ -444,25 +569,31 @@ internal sealed class RitualService
         var b = e.SpriteBatch;
         double ms = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
         storm.Draw(b);
+        var views = Views().ToList();
         foreach (var (tile, o) in Game1.currentLocation.objects.Pairs)
         {
             string? kind = H.Kind(o);
             if (kind is not ("ImbuingAltar" or "ImbuingPedestal") || Held(o) is not { } item)
                 continue;
             float lift = kind == "ImbuingAltar" ? 72 : 76;
-            if (active is { } a)
+            bool skip = false;
+            foreach (var a in views)
             {
                 int corner = Array.FindIndex(Corners, c => a.Tile + c == tile);
-                if (corner >= 0 && corner < a.Consumed)
+                if (corner < 0 && a.Altar != o)
                     continue;
-                if (corner >= 0 && a.Run.Mishap == Mishap.FallenItem && a.Run.MishapPedestal == corner)
+                if (corner >= 0 && corner < a.Consumed)
+                    skip = true;
+                else if (corner >= 0 && a.Mishap == Mishap.FallenItem && a.MishapPedestal == corner)
                     lift = 8;
-                else if (a.Altar == o || corner >= 0)
+                else
                     lift += 8 + (float)Math.Sin(ms / 200 + tile.X) * 8;
             }
+            if (skip)
+                continue;
             var at = Game1.GlobalToLocal(Game1.viewport, tile * 64 + new Vector2(0, -lift));
             float scale = 0.75f;
-            if (active?.Altar == o)
+            if (views.Any(v => v.Altar == o))
             {
                 // Swells and glows as each ingredient lands in it.
                 double since = Game1.currentGameTime.TotalGameTime.TotalSeconds - pulseAt;
@@ -479,20 +610,20 @@ internal sealed class RitualService
         }
         DrawFlights(b);
 
-        if (active is { } run && run.Location == Game1.currentLocation)
+        foreach (var run in views)
         {
             var top = Game1.GlobalToLocal(Game1.viewport, run.Tile * 64 + new Vector2(-64, -176));
             var gauge = Textures.Get("stability-gauge");
             b.Draw(gauge, top, new Rectangle(0, 0, 48, 8), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
-            int width = Math.Clamp(48 * run.Run.Steadiness / Stability.Full, 2, 48);
+            int width = Math.Clamp(48 * run.Steadiness / Stability.Full, 2, 48);
             b.Draw(gauge, top, new Rectangle(48, 0, width, 8), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
-            b.Draw(Game1.staminaRect, new Rectangle((int)top.X, (int)top.Y + 34, (int)(192 * run.Run.Progress), 8), Color.Gold);
+            b.Draw(Game1.staminaRect, new Rectangle((int)top.X, (int)top.Y + 34, (int)(192 * run.Progress), 8), Color.Gold);
             var marks = Textures.Get("ritual-mishaps");
             int frame = (int)(ms / 150) % 4;
-            if (run.Run.Mishap == Mishap.MurkPuff)
+            if (run.Mishap == Mishap.MurkPuff)
                 b.Draw(marks, Game1.GlobalToLocal(Game1.viewport, run.Tile * 64 + new Vector2(0, -96)), new Rectangle(frame * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
-            else if (run.Run.Mishap == Mishap.FallenItem)
-                b.Draw(marks, Game1.GlobalToLocal(Game1.viewport, (run.Tile + Corners[run.Run.MishapPedestal]) * 64 + new Vector2(0, -112)), new Rectangle(80, 0, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
+            else if (run.Mishap == Mishap.FallenItem)
+                b.Draw(marks, Game1.GlobalToLocal(Game1.viewport, (run.Tile + Corners[run.MishapPedestal]) * 64 + new Vector2(0, -112)), new Rectangle(80, 0, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
             if (run.Waiting)
                 b.Draw(marks, Game1.GlobalToLocal(Game1.viewport, run.Tile * 64 + new Vector2(0, -240)), new Rectangle(64, 0, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
         }

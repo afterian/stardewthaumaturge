@@ -156,7 +156,7 @@ internal sealed partial class SelfTest
         ("distil-to-jar", Distil), ("grow-trees", GrowTrees), ("golem-jobs", GolemJobs), ("golem-pickup", GolemPickUp),
         ("foci", FocusCasts), ("gear", GearCheck), ("ritual", Ritual), ("capture-and-use", CaptureAndUse),
         ("empowered-tools", EmpoweredTools), ("murk", Murk), ("trunk-and-hoarder", TrunkAndHoarder), ("mirrors-and-stirring", MirrorsAndStirring),
-        ("garden-ward", GardenWardCheck), ("tillable", TillableCheck),
+        ("garden-ward", GardenWardCheck), ("tillable", TillableCheck), ("ritual-shared", RitualShared),
     };
 
     private bool Check(string name, bool ok, string detail = "")
@@ -438,6 +438,45 @@ internal sealed partial class SelfTest
     }
 
     /// <summary>Golems (and the empowered hoe) dig only ground a hoe could: never water, shores or cliff faces.</summary>
+    /// <summary>A running ritual is written to the altar, so other players in co-op see it; and cleared after.</summary>
+    private IEnumerable<int> RitualShared()
+    {
+        Learn();
+        foreach (var t in GoToYard()) yield return t;
+        ClearPockets();
+        var farm = Game1.currentLocation;
+        var altarAt = At(0, 2);
+        var altar = Place("ImbuingAltar", altarAt);
+        var pedestals = RitualService.Corners.Select(c => Place("ImbuingPedestal", altarAt + c)).ToList();
+        for (int i = 0; i < 6; i++)
+            H.SetJar(Place("EssenceJar", At(-3 + i, -1)), 100);
+        var ritual = Catalog.Rituals.First(r => r.Id == "golem-core");
+        Hold(Ids.Q(ritual.Center));
+        s.Rituals.UseAltar(Who, farm, altarAt, altar);
+        for (int i = 0; i < 4; i++)
+        {
+            Hold(Ids.Q(ritual.Pedestals[i]));
+            s.Rituals.UsePedestal(Who, farm, altarAt + RitualService.Corners[i], pedestals[i]);
+        }
+        ClearPockets();
+        Hold(Ids.QItem("TwigWand"));
+        Check("the ritual starts", s.Rituals.Start(Who, farm, altarAt, altar));
+        yield return 60 * 12;
+        string key = Ids.Prefix + "/RitualRun";
+        Check("while it runs, the altar carries it for other players", altar.modData.TryGetValue(key, out var shared) && shared.Split('|').Length == 7, shared ?? "none");
+        for (int tick = 0; tick < 60 * 60 && s.Rituals.Running != null; tick++)
+        {
+            var run = s.Rituals.Running;
+            if (run.Mishap == Mishap.MurkPuff) s.Rituals.UseAltar(Who, farm, altarAt, altar);
+            else if (run.Mishap == Mishap.FallenItem) s.Rituals.UsePedestal(Who, farm, altarAt + RitualService.Corners[run.MishapPedestal], pedestals[run.MishapPedestal]);
+            yield return 0;
+        }
+        Check("when it ends, the shared state is cleared", !altar.modData.ContainsKey(key));
+        farm.objects.Remove(altarAt);
+        foreach (var c in RitualService.Corners)
+            farm.objects.Remove(altarAt + c);
+    }
+
     private IEnumerable<int> TillableCheck()
     {
         foreach (var t in GoToYard()) yield return t;
