@@ -137,7 +137,7 @@ public static class Catalog
     public static readonly IReadOnlyList<MagicRecipe> Magic = new[]
     {
         new MagicRecipe("witchlight", Station.Cauldron, "witchlight", "Witchlight", 1, I(("93", 1)), 5),
-        new MagicRecipe("charcoal", Station.Cauldron, "charcoal", "382", 1, I(("388", 10)), 10),
+        new MagicRecipe("charcoal", Station.Cauldron, "charcoal", "382", 10, I(("388", 10)), 10),
         new MagicRecipe("bright-coal", Station.Cauldron, "bright-coal", "BrightCoal", 2, I(("382", 5)), 8),
         new MagicRecipe("arcane-alloy", Station.Cauldron, "arcane-alloy", "ArcaneAlloy", 1, I(("334", 1)), 13),
         new MagicRecipe("woven-cloth", Station.Cauldron, "woven-cloth", "WovenCloth", 1, I(("771", 10)), 11),
