@@ -31,6 +31,9 @@ internal sealed class Golem
     public List<string> Carried { get; set; } = new();   // "id|count|quality"
     public bool Paused { get; set; }
     public int Worked { get; set; }             // actions done (for animation and goals)
+    public int CatchDay { get; set; } = -1;     // Fisher: the day its catch count is for
+    public int Catches { get; set; }            // Fisher: fish caught that day
+    public int CatchCap { get; set; }           // Fisher: how many it will catch that day (1-5)
     public int Face { get; set; } = -1;
     /// <summary>A smaller work area than the gems give (the showcase's bays sit side by side).</summary>
     public int? Radius { get; set; }
@@ -804,8 +807,16 @@ internal sealed class GolemService
                 if (water is not { } spot)
                     return false;
                 Move(g, (spot.X, spot.Y));
-                if (Game1.random.NextDouble() < 0.25)
+                // A Fisher sits fishing all day, but lands only one to five fish a day.
+                if (g.CatchDay != Game1.Date.TotalDays)
                 {
+                    g.CatchDay = Game1.Date.TotalDays;
+                    g.Catches = 0;
+                    g.CatchCap = GolemRules.FishPerDay(Game1.random);
+                }
+                if (g.Catches < g.CatchCap && Game1.random.NextDouble() < 0.06)
+                {
+                    g.Catches++;
                     string[] fish = location.Name is "Beach" ? new[] { "129", "131", "147", "152" } : new[] { "145", "141", "702", "142" };
                     Carry(g, location, ItemRegistry.Create("(O)" + fish[Game1.random.Next(fish.Length)]));
                 }

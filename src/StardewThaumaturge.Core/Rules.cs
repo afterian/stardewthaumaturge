@@ -167,6 +167,9 @@ public static class GolemRules
 
     public const int PorterRadius = 80;
 
+    /// <summary>How many fish a Fisher golem lands in a day: one to five (user, 2026-12-04).</summary>
+    public static int FishPerDay(Random random) => random.Next(1, 6);
+
     public static readonly IReadOnlyList<GolemSpec> Specs = new[]
     {
         new GolemSpec(GolemBody.Straw, 4, 1, 0),

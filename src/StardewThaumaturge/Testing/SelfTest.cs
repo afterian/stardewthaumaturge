@@ -156,7 +156,7 @@ internal sealed partial class SelfTest
         ("distil-to-jar", Distil), ("grow-trees", GrowTrees), ("golem-jobs", GolemJobs), ("golem-pickup", GolemPickUp),
         ("foci", FocusCasts), ("gear", GearCheck), ("ritual", Ritual), ("capture-and-use", CaptureAndUse),
         ("empowered-tools", EmpoweredTools), ("murk", Murk), ("trunk-and-hoarder", TrunkAndHoarder), ("mirrors-and-stirring", MirrorsAndStirring),
-        ("garden-ward", GardenWardCheck), ("tillable", TillableCheck), ("ritual-shared", RitualShared),
+        ("garden-ward", GardenWardCheck), ("tillable", TillableCheck), ("ritual-shared", RitualShared), ("fisher-cap", FisherCap),
     };
 
     private bool Check(string name, bool ok, string detail = "")
@@ -439,6 +439,33 @@ internal sealed partial class SelfTest
 
     /// <summary>Golems (and the empowered hoe) dig only ground a hoe could: never water, shores or cliff faces.</summary>
     /// <summary>A running ritual is written to the altar, so other players in co-op see it; and cleared after.</summary>
+    /// <summary>A Fisher golem fishes all day but lands one to five fish.</summary>
+    private IEnumerable<int> FisherCap()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        var farm = Game1.getFarm();
+        // A dry, open tile beside the farm's water for it to fish from.
+        Vector2? bank = null;
+        var back = farm.map.GetLayer("Back");
+        for (int x = 1; x < back.LayerWidth - 1 && bank == null; x++)
+            for (int y = 1; y < back.LayerHeight - 1 && bank == null; y++)
+                if (!farm.isWaterTile(x, y) && farm.isWaterTile(x + 1, y) && farm.isTilePassable(new xTile.Dimensions.Location(x, y), Game1.viewport) && !farm.objects.ContainsKey(new Vector2(x, y)))
+                    bank = new Vector2(x, y);
+        if (!Check("the farm has water to fish", bank != null))
+            yield break;
+        var golem = new Golem { Body = GolemBody.Iron, Job = GolemJob.Fisher, Location = farm.NameOrUniqueName, X = (int)bank!.Value.X, Y = (int)bank.Value.Y,
+            HomeX = (int)bank.Value.X, HomeY = (int)bank.Value.Y, AreaX = (int)bank.Value.X, AreaY = (int)bank.Value.Y };
+        s.Golems.Save(golem);
+        int busy = 0;
+        for (int i = 0; i < 400; i++)
+            if (s.Golems.Work(golem) > 0)
+                busy++;
+        Check("it keeps fishing all day", busy > 300, busy.ToString());
+        Check("but lands only one to five fish", golem.Catches >= 1 && golem.Catches <= 5 && golem.Catches <= golem.CatchCap, $"{golem.Catches} of {golem.CatchCap}");
+        s.Golems.Remove(golem.Id);
+        yield return 1;
+    }
+
     private IEnumerable<int> RitualShared()
     {
         Learn();

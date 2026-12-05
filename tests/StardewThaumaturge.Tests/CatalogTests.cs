@@ -148,6 +148,8 @@ public class CatalogTests
         Assert.Equal(6, GolemRules.Radius(GolemJob.Miner, Array.Empty<GolemUpgrade>()));      // 13x13
         Assert.Equal(GolemRules.PorterRadius, GolemRules.Radius(GolemJob.Porter, new[] { GolemUpgrade.Farsighted }));
         Assert.Equal(5, GolemRules.Radius(GolemJob.Lumber, new[] { GolemUpgrade.Farsighted }));
+        var rolls = Enumerable.Range(0, 500).Select(i => GolemRules.FishPerDay(new Random(i))).ToList();
+        Assert.True(rolls.Min() == 1 && rolls.Max() == 5);
         Assert.False(GolemRules.InArea((7, 0), (0, 0), 6));
     }
 
