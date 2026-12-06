@@ -183,7 +183,7 @@ A golem is a **tiny exo-suit that a Junimo climbs into and drives**.
 | Harvest | Harvests ripe crops | Replants with Clever upgrade |
 | Water | Waters crops | Refills pet bowls and slime water |
 | Porter | Moves items between marked chests | Sorts into chests that already hold that item |
-| Lumber | Chops marked trees | Replants saplings |
+| Lumber | Chops grown wild trees (never fruit trees) in up to five 9x9 areas, always replants from the seed, carries wood, sap and seeds to its chest | - |
 | Rancher | Pets, milks, shears, collects | Fills feeders |
 | Tender | Empties and refills machines | Chooses the input by your list |
 | Guard (later) | Chases off farm monsters, follows you in the Mines | |

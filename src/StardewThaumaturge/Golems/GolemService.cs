@@ -26,6 +26,8 @@ internal sealed class Golem
     public int HomeY { get; set; }
     public int AreaX { get; set; }
     public int AreaY { get; set; }
+    /// <summary>A Lumber golem's work areas (up to five 9x9 squares), by middle tile; null or empty means AreaX, AreaY.</summary>
+    public List<int[]>? Areas { get; set; }
     public int[]? Take { get; set; }            // chest tiles
     public int[]? Give { get; set; }
     public List<string> Carried { get; set; } = new();   // "id|count|quality"
@@ -337,7 +339,35 @@ internal sealed class GolemService
     }
 
     private static IEnumerable<(int X, int Y)> Tiles<T>(IEnumerable<KeyValuePair<Vector2, T>> pairs, Golem g, int radius, Func<T, bool> wanted)
-        => pairs.Where(p => wanted(p.Value)).Select(p => ((int)p.Key.X, (int)p.Key.Y)).Where(t => GolemRules.InArea(t, (g.AreaX, g.AreaY), radius));
+    {
+        var centres = Centres(g);
+        return pairs.Where(p => wanted(p.Value)).Select(p => ((int)p.Key.X, (int)p.Key.Y)).Where(t => GolemRules.InAnyArea(t, centres, radius));
+    }
+
+    /// <summary>The middle of each of a golem's work areas: a Lumber golem may have several, the rest one.</summary>
+    public static IReadOnlyList<(int X, int Y)> Centres(Golem g)
+        => g.Job == GolemJob.Lumber && g.Areas is { Count: > 0 } areas
+            ? areas.Select(a => (a[0], a[1])).ToList()
+            : new[] { (g.AreaX, g.AreaY) };
+
+    private static HashSet<string>? forestDrops;
+
+    /// <summary>What chopping trees leaves lying about: wood, hardwood, sap, tree seeds and any tree's chop items.</summary>
+    private static HashSet<string> ForestDrops()
+    {
+        if (forestDrops != null)
+            return forestDrops;
+        var set = new HashSet<string> { "(O)388", "(O)709", "(O)92" };
+        foreach (var data in Tree.GetWildTreeDataDictionary().Values)
+        {
+            if (data.SeedItemId is { Length: > 0 } seed)
+                set.Add(ItemRegistry.QualifyItemId(seed) ?? seed);
+            foreach (var chop in data.ChopItems ?? new())
+                if (chop.ItemId is { Length: > 0 } id)
+                    set.Add(ItemRegistry.QualifyItemId(id) ?? id);
+        }
+        return forestDrops = set;
+    }
 
     // ---- Chopping a tree in view: swings, the fall, gathering the logs
 
@@ -347,7 +377,9 @@ internal sealed class GolemService
         public GameLocation Location = null!;
         public Vector2 Tile;
         public string Wood = "", Type = "";
-        public bool Clever, Fallen;
+        public string? Seed;
+        public float SeedChance;
+        public bool Fallen;
         public int Hits, Timer;
     }
 
@@ -392,8 +424,10 @@ internal sealed class GolemService
                 Game1.createRadialDebris(c.Location, 12, (int)c.Tile.X, (int)c.Tile.Y - 1, 14, false);
                 Game1.createMultipleObjectDebris(c.Wood, (int)c.Tile.X, (int)c.Tile.Y, Game1.random.Next(8, 13), c.Location);
                 Game1.createMultipleObjectDebris("(O)92", (int)c.Tile.X, (int)c.Tile.Y, Game1.random.Next(1, 3), c.Location);
-                if (c.Clever)
-                    c.Location.terrainFeatures.Add(c.Tile, new Tree(c.Type, 0));
+                if (c.Seed != null && Game1.random.NextDouble() < c.SeedChance)
+                    Game1.createMultipleObjectDebris(c.Seed, (int)c.Tile.X, (int)c.Tile.Y, 1, c.Location);
+                // It always gets the tree's seed back and plants it where the tree stood.
+                c.Location.terrainFeatures.Add(c.Tile, new Tree(c.Type, 0));
                 c.Timer = 70;
                 continue;
             }
@@ -566,7 +600,7 @@ internal sealed class GolemService
         int reach = (golem.Radius ?? GolemRules.Radius(golem.Job, golem.Upgrades)) * 2;
         var take = golem.Job is GolemJob.Porter or GolemJob.Tender ? ChestAt(location, golem.Take) : null;
         return location.objects.Pairs
-            .Where(p => p.Value is Chest c && c.playerChest.Value && c != take && GolemRules.InArea(((int)p.Key.X, (int)p.Key.Y), (golem.AreaX, golem.AreaY), reach))
+            .Where(p => p.Value is Chest c && c.playerChest.Value && c != take && GolemRules.InAnyArea(((int)p.Key.X, (int)p.Key.Y), Centres(golem), reach))
             .OrderBy(p => Vector2.Distance(p.Key, new Vector2(golem.X, golem.Y)))
             .Select(p => (Chest)p.Value).FirstOrDefault()
             ?? (golem.Job is GolemJob.Porter or GolemJob.Tender ? null : ChestAt(location, golem.Take));
@@ -700,14 +734,17 @@ internal sealed class GolemService
             }
             case GolemJob.Lumber:
             {
+                // Fruit trees are FruitTree, not Tree, so a Lumber golem never touches them.
                 var grown = GolemRules.Nearest(from, Tiles(location.terrainFeatures.Pairs, g, radius, (TerrainFeature f) => f is Tree t && t.growthStage.Value >= 5 && !t.tapped.Value && !t.stump.Value));
                 if (grown is not { } trunk)
-                    return false;
+                    return PickUpForest(g, location, radius);
                 var at = new Vector2(trunk.X, trunk.Y);
                 var tree = (Tree)location.terrainFeatures[at];
                 string type = tree.treeType.Value;
                 var data = tree.GetData();
                 var chop = data?.ChopItems?.FirstOrDefault(c => c.ItemId.Contains(Ids.Prefix));
+                string? seed = data?.SeedItemId is { Length: > 0 } s ? ItemRegistry.QualifyItemId(s) ?? s : null;
+                float seedChance = data?.SeedOnChopChance ?? 0f;
                 if (location.farmers.Any())
                 {
                     // Someone is watching: stand beside the trunk and swing at it; it falls, the logs drop and
@@ -715,14 +752,17 @@ internal sealed class GolemService
                     bool fromLeft = g.X <= trunk.X;
                     Move(g, (trunk.X + (fromLeft ? -1 : 1), trunk.Y));
                     g.Face = fromLeft ? 1 : 3;
-                    chops.Add(new Chop { Golem = g.Id, Location = location, Tile = at, Wood = chop?.ItemId ?? "(O)388", Type = type, Clever = clever, Timer = 30 });
+                    chops.Add(new Chop { Golem = g.Id, Location = location, Tile = at, Wood = chop?.ItemId ?? "(O)388", Type = type, Seed = seed, SeedChance = seedChance, Timer = 30 });
                     return true;
                 }
                 Move(g, trunk);
                 Carry(g, location, ItemRegistry.Create(chop?.ItemId ?? "(O)388", Game1.random.Next(8, 13)));
+                Carry(g, location, ItemRegistry.Create("(O)92", Game1.random.Next(1, 3)));
+                if (seed != null && Game1.random.NextDouble() < seedChance)
+                    Carry(g, location, ItemRegistry.Create(seed));
                 location.terrainFeatures.Remove(at);
-                if (clever)
-                    location.terrainFeatures.Add(at, new Tree(type, 0));
+                // It always gets the tree's seed back and plants it where the tree stood.
+                location.terrainFeatures.Add(at, new Tree(type, 0));
                 return true;
             }
             case GolemJob.Rancher:
@@ -824,6 +864,42 @@ internal sealed class GolemService
             }
         }
         return false;
+    }
+
+    /// <summary>
+    /// With no tree to chop, a Lumber golem picks up wood, sap and tree seeds lying in its areas for its chest.
+    /// Only with a chest to take them to, or it would set them down and pick them up again forever.
+    /// </summary>
+    private bool PickUpForest(Golem g, GameLocation location, int radius)
+    {
+        if (Destination(g, location) == null)
+            return false;
+        var centres = Centres(g);
+        var wanted = ForestDrops();
+        int best = -1;
+        float bestDistance = float.MaxValue;
+        for (int i = 0; i < location.debris.Count; i++)
+        {
+            var d = location.debris[i];
+            if (d.Chunks.Count == 0)
+                continue;
+            string? id = d.item?.QualifiedItemId ?? (d.itemId.Value is { } raw ? ItemRegistry.QualifyItemId(raw) ?? raw : null);
+            if (id == null || !wanted.Contains(id))
+                continue;
+            var tile = ((int)(d.Chunks[0].position.X / 64), (int)(d.Chunks[0].position.Y / 64));
+            if (!GolemRules.InAnyArea(tile, centres, radius))
+                continue;
+            float distance = Vector2.Distance(new Vector2(tile.Item1, tile.Item2), new Vector2(g.X, g.Y));
+            if (distance < bestDistance) { best = i; bestDistance = distance; }
+        }
+        if (best < 0)
+            return false;
+        var drop = location.debris[best];
+        Move(g, ((int)(drop.Chunks[0].position.X / 64), (int)(drop.Chunks[0].position.Y / 64)));
+        var item = drop.item ?? ItemRegistry.Create(drop.itemId.Value, Math.Max(1, drop.Chunks.Count));
+        location.debris.Remove(drop);
+        Carry(g, location, item);
+        return true;
     }
 
     /// <summary>Grown and holding milk or wool (something a tool collects).</summary>

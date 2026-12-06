@@ -17,7 +17,8 @@ internal sealed class GolemControls
 
     private readonly IModHelper helper;
     private readonly GolemService golems;
-    private (Pick Kind, string Id) picking;
+    /// <summary>What the bell is marking; Count is how many Lumber areas this go has marked so far.</summary>
+    private (Pick Kind, string Id, int Count) picking;
 
     public GolemControls(IModHelper helper, GolemService golems)
     {
@@ -25,6 +26,20 @@ internal sealed class GolemControls
         this.golems = golems;
         helper.Events.Display.RenderedWorld += OnRendered;
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => picking = default;
+        helper.Events.GameLoop.UpdateTicked += (_, _) =>
+        {
+            // Putting the bell away finishes marking (a Lumber golem's areas, say), on a gamepad too.
+            if (picking.Kind != Pick.None && Context.IsWorldReady && Ids.NameOf(Game1.player.CurrentItem) != "GolemBell")
+                FinishAreas();
+        };
+    }
+
+    /// <summary>Ends marking; after Lumber areas, says how many it has.</summary>
+    private void FinishAreas()
+    {
+        if (picking.Kind == Pick.Area && picking.Count > 0)
+            Say(helper.Translation.Get("golem.areas-set", new { count = picking.Count }));
+        picking = default;
     }
 
     private string T(string key) => helper.Translation.Get(key);
@@ -38,8 +53,15 @@ internal sealed class GolemControls
         {
             if (held != "GolemBell")
             {
-                picking = default;
+                FinishAreas();
                 return false;
+            }
+            // Ringing the golem itself while marking its areas means done.
+            if (picking.Kind == Pick.Area && picking.Count > 0 && golems.At(location, tile)?.Id == picking.Id)
+            {
+                Game1.playSound("junimoMeep1");
+                FinishAreas();
+                return true;
             }
             Choose(location, tile);
             return true;
@@ -108,16 +130,40 @@ internal sealed class GolemControls
     {
         var golem = golems.All.FirstOrDefault(g => g.Id == picking.Id);
         var kind = picking.Kind;
+        int count = picking.Count;
         picking = default;
         if (golem == null || golem.Location != location.NameOrUniqueName)
         {
             Say(T("golem.elsewhere"));
             return;
         }
+        if (kind == Pick.Area && golem.Job == GolemJob.Lumber)
+        {
+            // A Lumber golem gets up to five 9x9 areas. Setting areas again starts afresh: the first ring
+            // replaces the old ones, then each ring adds one until five, or the bell is put away.
+            if (count == 0)
+                golem.Areas = new();
+            golem.Areas ??= new();
+            golem.Areas.Add(new[] { (int)tile.X, (int)tile.Y });
+            golem.AreaX = golem.Areas[0][0];
+            golem.AreaY = golem.Areas[0][1];
+            golems.Save(golem);
+            Game1.playSound("coin");
+            count++;
+            if (count < GolemRules.MaxLumberAreas)
+            {
+                picking = (Pick.Area, golem.Id, count);
+                Say(helper.Translation.Get("golem.area-marked", new { count, max = GolemRules.MaxLumberAreas }));
+            }
+            else
+                Say(helper.Translation.Get("golem.areas-set", new { count }));
+            return;
+        }
         if (kind == Pick.Area)
         {
             golem.AreaX = (int)tile.X;
             golem.AreaY = (int)tile.Y;
+            golem.Areas = null;
         }
         else
         {
@@ -136,8 +182,9 @@ internal sealed class GolemControls
 
     public void BeginPick(string golemId, string kind)
     {
-        picking = (Enum.Parse<Pick>(kind), golemId);
-        Say(T("golem.pick-" + kind.ToLowerInvariant()));
+        picking = (Enum.Parse<Pick>(kind), golemId, 0);
+        bool lumber = kind == "Area" && golems.All.FirstOrDefault(g => g.Id == golemId)?.Job == GolemJob.Lumber;
+        Say(lumber ? helper.Translation.Get("golem.pick-area-lumber", new { max = GolemRules.MaxLumberAreas }) : T("golem.pick-" + kind.ToLowerInvariant()));
     }
 
     public void Pause(Golem golem)
@@ -165,11 +212,14 @@ internal sealed class GolemControls
         foreach (var g in golems.All.Where(g => g.Location == Game1.currentLocation.NameOrUniqueName))
         {
             int radius = g.Radius ?? GolemRules.Radius(g.Job, g.Upgrades);
-            var corner = Game1.GlobalToLocal(Game1.viewport, new Vector2((g.AreaX - radius) * 64, (g.AreaY - radius) * 64));
             int size = (radius * 2 + 1) * 64;
-            e.SpriteBatch.Draw(Game1.staminaRect, new Rectangle((int)corner.X, (int)corner.Y, size, size), Color.Gold * 0.07f);
+            foreach (var (ax, ay) in GolemService.Centres(g))
+            {
+                var corner = Game1.GlobalToLocal(Game1.viewport, new Vector2((ax - radius) * 64, (ay - radius) * 64));
+                e.SpriteBatch.Draw(Game1.staminaRect, new Rectangle((int)corner.X, (int)corner.Y, size, size), Color.Gold * 0.07f);
+                Mark(ax, ay, 1);
+            }
             Mark(g.HomeX, g.HomeY, 0);
-            Mark(g.AreaX, g.AreaY, 1);
             if (g.Take != null) Mark(g.Take[0], g.Take[1], 2);
             if (g.Give != null) Mark(g.Give[0], g.Give[1], 3);
             Mark(g.X, g.Y - 2, g.Job == null || g.Paused ? 5 : g.Carried.Count >= GolemRules.Carry(g.Body, g.Upgrades) ? 6 : 1);

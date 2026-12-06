@@ -183,8 +183,15 @@ public static class GolemRules
     public static int Actions(GolemBody body, IReadOnlyCollection<GolemUpgrade> up)
         => Spec(body).ActionsPerTenMinutes + (up.Contains(GolemUpgrade.Swift) ? 2 : 0);
 
+    /// <summary>A Lumber golem's areas stay 9x9 (user, 2026-12-06): it gets up to five of them instead.</summary>
     public static int Radius(GolemJob? job, IReadOnlyCollection<GolemUpgrade> up)
-        => BaseRadius(job) + (job != GolemJob.Porter && up.Contains(GolemUpgrade.Farsighted) ? 1 : 0);
+        => BaseRadius(job) + (job is not (GolemJob.Porter or GolemJob.Lumber) && up.Contains(GolemUpgrade.Farsighted) ? 1 : 0);
+
+    /// <summary>How many 9x9 work areas one Lumber golem may have (user, 2026-12-06).</summary>
+    public const int MaxLumberAreas = 5;
+
+    public static bool InAnyArea((int X, int Y) tile, IEnumerable<(int X, int Y)> centres, int radius)
+        => centres.Any(c => InArea(tile, c, radius));
 
     public static int Carry(GolemBody body, IReadOnlyCollection<GolemUpgrade> up)
         => Spec(body).CarryStacks + (up.Contains(GolemUpgrade.Backpack) ? 6 : 0);

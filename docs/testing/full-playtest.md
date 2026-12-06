@@ -43,6 +43,8 @@ Set `"TestMode": true` and `"ChapterGates": false` in `Mods/StardewThaumaturge/c
 
 **Wand controls (0.12.0):** tap Square to swing; a nearby monster gets the homing zap, or your focus goes with the swing. Hold Square and you plant your feet: by a wellspring with the left stick at rest you draw from it; otherwise you charge a shot, aim the scanner-style marker with the left stick (the mouse on PC) and let go to fire (30 to 60 damage with charge, 3 essence). Push the stick while drawing to switch to aiming. Clicking the right stick opens the focus wheel.
 
+**Forester golem (0.29.0):** give a golem the Lumber Hat, hold the Golem Bell, ring the golem, pick "Set work area", then ring up to five spots (each is the middle of a 9x9 area). Ring the golem, or switch off the bell, to finish early. Check: it chops grown trees in every area, plants a seed where each one stood, carries wood, sap and seeds to its chest, and leaves fruit trees alone. Setting the areas again replaces the old ones.
+
 **Golems come later (0.18.5):** chapter 4 opens after your first Imbuing ritual; every rig needs a Golem Core (ritual: Arcane Alloy on the altar; Woven Cloth, two Essence Crystals and a Slime on the pedestals; 30 essence). Work areas: Straw 3x3, Elderwood 5x5, Stone 7x7, Iron 9x9, Farsighted one ring more. Watched golems walk to each thing, do it, then the item goes.
 
 **Golem life (0.18.0):** golems walk each stop, carry loads to the chest, and when idle amble about their home, hop, wave, look around, nap after 10 pm and greet you with a heart. They switch to the new animation sheets (art list rows 86-90) as soon as those are exported.

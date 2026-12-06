@@ -1026,13 +1026,32 @@ internal sealed partial class SelfTest
         Check("Porter moves items between chests", CountIn(to, "(O)388") == 30 && CountIn(from, "(O)388") == 0);
 
         farm.terrainFeatures[At(5, 4)] = new Tree(Ids.Item("Elderwood"), 5);
+        farm.terrainFeatures[At(4, 4)] = new FruitTree("628", 4);   // a grown cherry tree: never chopped
         var lumber = NewGolem(GolemBody.Stone, GolemJob.Lumber, 3, 0);
         lumber.Give = new[] { (int)At(0, -2).X, (int)At(0, -2).Y };
-        lumber.Upgrades.Add(GolemUpgrade.Clever);
         s.Golems.Work(lumber);
         // The player is standing right here, so it chops in view: swings, the fall, then it gathers the logs.
         for (int i = 0; i < 60 * 8 && s.Golems.IsChopping(lumber.Id); i++) yield return 1;
-        Check("Lumber chops in view, gathers the logs into the chest and replants when clever", CountIn(chest, Ids.QItem("ElderwoodWood")) >= 8 && farm.terrainFeatures[At(5, 4)] is Tree { growthStage.Value: 0 }, CountIn(chest, Ids.QItem("ElderwoodWood")).ToString());
+        Check("Lumber chops in view, gathers the logs into the chest and always replants from the seed", CountIn(chest, Ids.QItem("ElderwoodWood")) >= 8 && farm.terrainFeatures[At(5, 4)] is Tree { growthStage.Value: 0 }, CountIn(chest, Ids.QItem("ElderwoodWood")).ToString());
+        Check("Lumber never chops a fruit tree", farm.terrainFeatures.GetValueOrDefault(At(4, 4)) is FruitTree);
+        farm.terrainFeatures.Remove(At(4, 4));
+
+        // Up to five 9x9 areas; with no tree left it picks up wood and seeds lying in them.
+        lumber = s.Golems.All.First(g => g.Id == lumber.Id);
+        lumber.Radius = null;
+        lumber.Areas = new() { new[] { lumber.AreaX, lumber.AreaY }, new[] { (int)At(-6, 6).X, (int)At(-6, 6).Y } };
+        farm.terrainFeatures[At(-6, 7)] = new Tree("1", 5);
+        Game1.createItemDebris(ItemRegistry.Create("(O)309"), At(-5, 5) * 64 + new Vector2(32, 32), -1, farm);
+        int acorns = CountIn(chest, "(O)309");
+        s.Golems.Save(lumber);
+        s.Golems.Work(lumber);
+        for (int i = 0; i < 60 * 8 && s.Golems.IsChopping(lumber.Id); i++) yield return 1;
+        for (int i = 0; i < 4; i++) s.Golems.Work(s.Golems.All.First(g => g.Id == lumber.Id));
+        Check("Lumber chops in its second area and replants it", farm.terrainFeatures.GetValueOrDefault(At(-6, 7)) is Tree { growthStage.Value: 0 });
+        Check("Lumber carries dropped seeds to its chest", CountIn(chest, "(O)309") > acorns, $"{CountIn(chest, "(O)309")} acorns");
+        Check("Lumber areas stay 9x9 with Farsighted", GolemRules.Radius(GolemJob.Lumber, new[] { GolemUpgrade.Farsighted }) == 4);
+        s.Golems.Remove(lumber.Id);
+        farm.terrainFeatures.Remove(At(-6, 7));
 
         // With no chest anywhere near, what a golem carries is set down, never lost.
         farm.terrainFeatures[At(5, 4)] = new Tree("1", 5);
