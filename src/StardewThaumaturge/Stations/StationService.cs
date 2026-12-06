@@ -29,7 +29,7 @@ internal sealed class StationService
         this.rituals = rituals;
         this.config = config;
         helper.Events.GameLoop.DayStarted += (_, _) => Overnight();
-        helper.Events.Display.RenderedWorld += (_, e) => DrawPour(e.SpriteBatch);
+        helper.Events.Display.RenderedWorld += (_, e) => { DrawPour(e.SpriteBatch); GrowthLamp.Draw(e.SpriteBatch); };
         helper.Events.GameLoop.TimeChanged += (_, _) => Gather();
     }
 
@@ -454,9 +454,7 @@ internal sealed class StationService
                         Stir(location, tile, o);
                         break;
                     case "GrowthLamp":
-                        foreach (var dirt in Dirts(location, tile, 2))
-                            if (dirt.crop != null && dirt.state.Value == HoeDirt.watered && Game1.random.NextDouble() < 0.35)
-                                dirt.crop.newDay(HoeDirt.watered);
+                        GrowthLamp.Morning(location, tile);
                         break;
                     case "FertilityLamp":
                         foreach (var animal in location.animals.Values.Where(a => Vector2.Distance(a.Tile, tile) <= 8))

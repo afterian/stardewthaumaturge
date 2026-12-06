@@ -156,7 +156,7 @@ internal sealed partial class SelfTest
         ("distil-to-jar", Distil), ("grow-trees", GrowTrees), ("golem-jobs", GolemJobs), ("golem-pickup", GolemPickUp),
         ("foci", FocusCasts), ("gear", GearCheck), ("ritual", Ritual), ("capture-and-use", CaptureAndUse),
         ("empowered-tools", EmpoweredTools), ("murk", Murk), ("trunk-and-hoarder", TrunkAndHoarder), ("mirrors-and-stirring", MirrorsAndStirring),
-        ("garden-ward", GardenWardCheck), ("tillable", TillableCheck), ("ritual-shared", RitualShared), ("fisher-cap", FisherCap),
+        ("garden-ward", GardenWardCheck), ("tillable", TillableCheck), ("ritual-shared", RitualShared), ("fisher-cap", FisherCap), ("growth-lamp", GrowthLampCheck),
     };
 
     private bool Check(string name, bool ok, string detail = "")
@@ -440,6 +440,53 @@ internal sealed partial class SelfTest
     /// <summary>Golems (and the empowered hoe) dig only ground a hoe could: never water, shores or cliff faces.</summary>
     /// <summary>A running ritual is written to the altar, so other players in co-op see it; and cleared after.</summary>
     /// <summary>A Fisher golem fishes all day but lands one to five fish.</summary>
+    /// <summary>The Growth Lamp helps crops and trees over its 19x19, and not beyond.</summary>
+    private IEnumerable<int> GrowthLampCheck()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        var farm = Game1.getFarm();
+        var lampAt = At(0, 2);
+        Place("GrowthLamp", lampAt);
+        var near = lampAt + new Vector2(0, 8);      // inside, at the edge
+        var far = lampAt + new Vector2(0, 10);      // outside
+        var sapling = lampAt + new Vector2(-8, 0);
+        var fruit = lampAt + new Vector2(8, 0);
+        foreach (var t in new[] { near, far, sapling, fruit })
+        {
+            farm.terrainFeatures.Remove(t);
+            farm.objects.Remove(t);
+        }
+        Crop Sow(Vector2 tile)
+        {
+            var dirt = new HoeDirt(HoeDirt.watered, farm);
+            farm.terrainFeatures[tile] = dirt;
+            dirt.crop = new Crop("472", (int)tile.X, (int)tile.Y, farm);   // parsnip
+            return dirt.crop;
+        }
+        var inside = Sow(near);
+        var outside = Sow(far);
+        var tree = new Tree("1", 1);
+        farm.terrainFeatures[sapling] = tree;
+        var cherry = new FruitTree("628", 0) { daysUntilMature = { Value = 28 } };
+        farm.terrainFeatures[fruit] = cherry;
+        for (int i = 0; i < 6; i++)
+        {
+            foreach (var d in new[] { near, far })
+                ((HoeDirt)farm.terrainFeatures[d]).state.Value = HoeDirt.watered;
+            Stations.GrowthLamp.Morning(farm, lampAt);
+        }
+        Check("a watered crop at the edge of the 19x19 grows faster", inside.currentPhase.Value > 0 || inside.dayOfCurrentPhase.Value > 0, $"phase {inside.currentPhase.Value} day {inside.dayOfCurrentPhase.Value}");
+        Check("one just outside does not", outside.currentPhase.Value == 0 && outside.dayOfCurrentPhase.Value == 0);
+        Check("a sapling grows", tree.growthStage.Value > 1, tree.growthStage.Value.ToString());
+        Check("a young fruit tree gets closer to grown", cherry.daysUntilMature.Value < 28, cherry.daysUntilMature.Value.ToString());
+        yield return 60;
+        pendingShot = "growth-lamp";
+        yield return 5;
+        foreach (var t in new[] { near, far, sapling, fruit })
+            farm.terrainFeatures.Remove(t);
+        farm.objects.Remove(lampAt);
+    }
+
     private IEnumerable<int> FisherCap()
     {
         foreach (var t in GoToYard()) yield return t;
