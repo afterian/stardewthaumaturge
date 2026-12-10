@@ -29,7 +29,7 @@ internal sealed class StationService
         this.rituals = rituals;
         this.config = config;
         helper.Events.GameLoop.DayStarted += (_, _) => Overnight();
-        helper.Events.Display.RenderedWorld += (_, e) => { DrawPour(e.SpriteBatch); GrowthLamp.Draw(e.SpriteBatch); };
+        helper.Events.Display.RenderedWorld += (_, e) => { DrawPour(e.SpriteBatch); GrowthLamp.Draw(e.SpriteBatch); FertilityLamp.Draw(e.SpriteBatch); };
         helper.Events.GameLoop.TimeChanged += (_, _) => Gather();
     }
 
@@ -456,15 +456,15 @@ internal sealed class StationService
                     case "GrowthLamp":
                         GrowthLamp.Morning(location, tile);
                         break;
-                    case "FertilityLamp":
-                        foreach (var animal in location.animals.Values.Where(a => Vector2.Distance(a.Tile, tile) <= 8))
-                        {
-                            animal.friendshipTowardFarmer.Value = Math.Min(1000, animal.friendshipTowardFarmer.Value + 8);
-                            animal.happiness.Value = 255;
-                        }
-                        break;
                 }
             }
+            var lamps = location.objects.Pairs.Where(p => H.Kind(p.Value) == FertilityLamp.Name).Select(p => p.Key).ToList();
+            if (lamps.Count > 0)
+                foreach (var born in FertilityLamp.Night(location, lamps))
+                {
+                    var names = born.Split('|');
+                    Say(helper.Translation.Get("fertility-lamp.born", new { parent = names[0], baby = names[1] }));
+                }
             return true;
         });
     }

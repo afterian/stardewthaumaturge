@@ -12,6 +12,7 @@ using StardewThaumaturge.Stations;
 using StardewThaumaturge.UI;
 using StardewThaumaturge.Wellsprings;
 using StardewValley;
+using StardewValley.Buildings;
 using StardewValley.Menus;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
@@ -156,7 +157,7 @@ internal sealed partial class SelfTest
         ("distil-to-jar", Distil), ("grow-trees", GrowTrees), ("golem-jobs", GolemJobs), ("golem-pickup", GolemPickUp),
         ("foci", FocusCasts), ("gear", GearCheck), ("ritual", Ritual), ("capture-and-use", CaptureAndUse),
         ("empowered-tools", EmpoweredTools), ("murk", Murk), ("trunk-and-hoarder", TrunkAndHoarder), ("mirrors-and-stirring", MirrorsAndStirring),
-        ("garden-ward", GardenWardCheck), ("tillable", TillableCheck), ("ritual-shared", RitualShared), ("fisher-cap", FisherCap), ("growth-lamp", GrowthLampCheck),
+        ("garden-ward", GardenWardCheck), ("tillable", TillableCheck), ("ritual-shared", RitualShared), ("fisher-cap", FisherCap), ("growth-lamp", GrowthLampCheck), ("fertility-lamp", FertilityLampCheck),
     };
 
     private bool Check(string name, bool ok, string detail = "")
@@ -460,7 +461,9 @@ internal sealed partial class SelfTest
         {
             var dirt = new HoeDirt(HoeDirt.watered, farm);
             farm.terrainFeatures[tile] = dirt;
-            dirt.crop = new Crop("472", (int)tile.X, (int)tile.Y, farm);   // parsnip
+            // A seed in season, or it dies overnight: parsnip, corn (summer and fall) or winter seeds.
+            string seed = Game1.season switch { Season.Spring => "472", Season.Winter => "498", _ => "487" };
+            dirt.crop = new Crop(seed, (int)tile.X, (int)tile.Y, farm);
             return dirt.crop;
         }
         var inside = Sow(near);
@@ -469,7 +472,7 @@ internal sealed partial class SelfTest
         farm.terrainFeatures[sapling] = tree;
         var cherry = new FruitTree("628", 0) { daysUntilMature = { Value = 28 } };
         farm.terrainFeatures[fruit] = cherry;
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 12; i++)   // a 50% roll each morning: 12 makes a miss about 1 in 4000
         {
             foreach (var d in new[] { near, far })
                 ((HoeDirt)farm.terrainFeatures[d]).state.Value = HoeDirt.watered;
@@ -485,6 +488,47 @@ internal sealed partial class SelfTest
         foreach (var t in new[] { near, far, sapling, fruit })
             farm.terrainFeatures.Remove(t);
         farm.objects.Remove(lampAt);
+    }
+
+    /// <summary>The Fertility Lamp: +100 friendship a night (once, however many lamps) and a sure birth with two adults and room.</summary>
+    private IEnumerable<int> FertilityLampCheck()
+    {
+        foreach (var t in GoToYard()) yield return t;
+        var farm = Game1.getFarm();
+        var barn = new Building("Barn", At(12, -12));
+        barn.daysOfConstructionLeft.Value = 0;
+        farm.buildings.Add(barn);
+        if (barn.GetIndoors() == null)
+            barn.load();
+        var house = (AnimalHouse)barn.GetIndoors();
+        FarmAnimal Cow(int age)
+        {
+            var cow = new FarmAnimal("White Cow", Game1.Multiplayer.getNewID(), Who.UniqueMultiplayerID);
+            cow.age.Value = age;
+            cow.friendshipTowardFarmer.Value = 0;
+            house.adoptAnimal(cow);
+            return cow;
+        }
+        var lamps = new[] { new Vector2(5, 5), new Vector2(10, 5) };
+        foreach (var l in lamps)
+            Place("FertilityLamp", l, house);
+        var first = Cow(30);
+        var born = Stations.FertilityLamp.Night(house, lamps);
+        Check("each animal in the barn gains 100 friendship, once with two lamps", first.friendshipTowardFarmer.Value == 100, first.friendshipTowardFarmer.Value.ToString());
+        Check("one grown animal alone has no baby", born.Count == 0 && house.animals.Count() == 1, $"{born.Count} born, {house.animals.Count()} animals");
+        Cow(30);
+        born = Stations.FertilityLamp.Night(house, lamps);
+        Check("two grown animals and room always give a baby", born.Count == 1 && house.animals.Count() == 3 && house.animals.Values.Count(a => a.isBaby()) == 1,
+            $"{born.Count} born, {house.animals.Count()} animals");
+        Check("the baby has a name and a parent", house.animals.Values.FirstOrDefault(a => a.isBaby()) is { } baby && baby.Name.Length > 0 && baby.parentId.Value != -1,
+            string.Join(", ", house.animals.Values.Select(a => $"{a.Name}({a.age.Value})")));
+        while (!house.isFull())
+            Cow(30);
+        int full = house.animals.Count();
+        born = Stations.FertilityLamp.Night(house, lamps);
+        Check("a full barn has no baby", born.Count == 0 && house.animals.Count() == full, $"{born.Count} born, {house.animals.Count()}/{full}");
+        farm.buildings.Remove(barn);
+        yield return 2;
     }
 
     private IEnumerable<int> FisherCap()

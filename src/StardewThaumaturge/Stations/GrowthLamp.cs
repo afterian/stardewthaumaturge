@@ -71,27 +71,31 @@ internal static class GrowthLamp
                 if (H.Kind(o) == Name)
                     plants[tile] = Around(location, tile).Select(p => p.Tile).ToList();
         }
+        foreach (var (lamp, tiles) in plants)
+            DrawMotes(b, lamp, tiles.Select(t => t * 64 + new Vector2(32, 24)).ToList());
+    }
+
+    /// <summary>Soft fairy-light motes drifting up from the given points (world pixels); shared with the Fertility Lamp.</summary>
+    public static void DrawMotes(SpriteBatch b, Vector2 lamp, IReadOnlyList<Vector2> from)
+    {
+        if (from.Count == 0)
+            return;
         double ms = Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
         var sparkle = Textures.Get("scan-sparkle");
-        foreach (var (lamp, tiles) in plants)
+        int motes = Math.Min(24, 4 + from.Count / 3);
+        for (int i = 0; i < motes; i++)
         {
-            if (tiles.Count == 0)
-                continue;
-            int motes = Math.Min(24, 4 + tiles.Count / 3);
-            for (int i = 0; i < motes; i++)
-            {
-                // Each mote lives 2.4 s, then reappears over another plant.
-                const double life = 2400;
-                double t = ms + i * (life / motes) + lamp.X * 131;
-                int cycle = (int)(t / life);
-                double k = t % life / life;
-                var tile = tiles[(int)((uint)(cycle * 2654435761u + (uint)i * 40503u) % (uint)tiles.Count)];
-                var start = tile * 64 + new Vector2(16 + (cycle * 37 + i * 11) % 32, 24);
-                var at = start + new Vector2((float)Math.Sin(k * Math.PI * 2 + i) * 10, (float)(-70 * k));
-                float alpha = (float)Math.Sin(k * Math.PI) * 0.8f;
-                var colour = i % 3 == 0 ? new Color(255, 236, 140) : new Color(170, 255, 190);
-                b.Draw(sparkle, Game1.GlobalToLocal(Game1.viewport, at), new Rectangle((int)(k * 6) % 6 * 16, 0, 16, 16), colour * alpha, 0f, new Vector2(8, 8), 1.6f, SpriteEffects.None, 1f);
-            }
+            // Each mote lives 2.4 s, then reappears over another one.
+            const double life = 2400;
+            double t = ms + i * (life / motes) + lamp.X * 131;
+            int cycle = (int)(t / life);
+            double k = t % life / life;
+            var origin = from[(int)((uint)(cycle * 2654435761u + (uint)i * 40503u) % (uint)from.Count)];
+            var start = origin + new Vector2(-16 + (cycle * 37 + i * 11) % 32, 0);
+            var at = start + new Vector2((float)Math.Sin(k * Math.PI * 2 + i) * 10, (float)(-70 * k));
+            float alpha = (float)Math.Sin(k * Math.PI) * 0.8f;
+            var colour = i % 3 == 0 ? new Color(255, 236, 140) : new Color(170, 255, 190);
+            b.Draw(sparkle, Game1.GlobalToLocal(Game1.viewport, at), new Rectangle((int)(k * 6) % 6 * 16, 0, 16, 16), colour * alpha, 0f, new Vector2(8, 8), 1.6f, SpriteEffects.None, 1f);
         }
     }
 }
